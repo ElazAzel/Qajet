@@ -11,6 +11,7 @@ import {
   loadPlanLinesForConcierge,
 } from '../../../lib/actions/plan-actions';
 import { formatBoardDeadline } from '../../../lib/board-row';
+import { commissionPolicyNote } from '../../../lib/commission-copy';
 import { loadRequestComparison } from '../../../lib/comparison';
 import { type OrderActor, orderActorFor, requireCurrentUser } from '../../../lib/current-user';
 import { almatyToday } from '../../../lib/dates';
@@ -345,7 +346,7 @@ function PlanCard({
  * Показывает цену
  * поставщика + комиссию по каждой строке (staff-контекст, покупатель
  * этого не видит — apps/web/app/buyer/orders/[id]/page.tsx показывает
- * только общий итог) и позволяет точечно менять % — 21-24%,
+ * только общий итог) и позволяет точечно менять % в диапазоне движка,
  * packages/engine/src/commission.
  */
 async function PlanLinesScreen({
@@ -428,8 +429,7 @@ async function PlanLinesScreen({
         </p>
         <h2 className="mt-1 text-lg font-bold text-ink">Комиссия по позициям</h2>
         <p className="mt-1 text-sm text-muted">
-          По умолчанию 23% на каждую позицию — можно точечно менять, 21-24%, по объёму и сложности
-          исполнения.
+          {commissionPolicyNote()} Основание — объём и сложность исполнения.
         </p>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-fine font-semibold">
           <Link

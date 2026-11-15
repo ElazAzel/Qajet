@@ -3,8 +3,15 @@ import { Card, StatTile } from '@qajet/ui/primitives';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { loadCommissionSuggestions } from '../../lib/actions/plan-actions';
 import { CATEGORY_LABEL, type CatalogCategory } from '../../lib/catalog';
+import { commissionPolicyNote } from '../../lib/commission-copy';
 import { formatDateTime } from '../../lib/dates';
-import { loadAliasMetrics, loadLearningMetrics } from '../../lib/learning-metrics';
+import {
+  loadAliasMetrics,
+  loadLearningMetrics,
+  loadMatcherLearningStatus,
+} from '../../lib/learning-metrics';
+import type { MatcherLearningStatus } from '../../lib/match-weights';
+import { pluralizeRu } from '../../lib/pluralize';
 import { ExplorationChart, LeadtimeChart, MapeMarginChart } from './_charts';
 
 /**
@@ -18,11 +25,13 @@ export default async function AdminLearningPage() {
     { estimator, leadtime, exploration, explorationSuppliersTotal },
     { correctionsTotal, aliases },
     commissionSuggestions,
+    matcher,
     { data: queueRows, error: queueError },
   ] = await Promise.all([
     loadLearningMetrics(supabase),
     loadAliasMetrics(supabase),
     loadCommissionSuggestions(supabase),
+    loadMatcherLearningStatus(supabase),
     supabase
       .from('learning_events')
       .select('id, type, processed_at, attempts, leased_until, last_error, created_at')
@@ -79,9 +88,27 @@ export default async function AdminLearningPage() {
         <StatTile
           title="Исправлений категории"
           value={String(correctionsTotal)}
-          note={`${aliases.filter((a) => a.autoApplied).length} алиасов применяются автоматически`}
+          note={`${aliases.filter((a) => a.autoApplied).length} алиасов показываются как подсказка`}
         />
       </Stagger>
+
+      <Reveal delay={0.1}>
+        <Card>
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h3 className="text-base font-bold text-ink">Веса подбора поставщиков</h3>
+            <Stamp tone={matcher.learned ? 'success' : 'pending'}>
+              {matcher.learned ? 'Применяются обученные веса' : 'Работают стартовые веса'}
+            </Stamp>
+          </div>
+          <p className="mt-1 text-fine text-muted">{matcherNote(matcher)}</p>
+          <p className="mt-2 text-fine text-muted">
+            Веса пересчитываются при каждом закрытом заказе и сохраняются, но в рассылку RFQ
+            попадают только после порога: один заказ даёт наблюдение на каждый разосланный запрос,
+            почти все они — проигрыши, и ранняя модель смещается вниз. Оценка цены и прогноз срока
+            уточняются с первых заказов.
+          </p>
+        </Card>
+      </Reveal>
 
       <Reveal delay={0.12}>
         <Card>
@@ -144,8 +171,9 @@ export default async function AdminLearningPage() {
         <Card>
           <h3 className="text-base font-bold text-ink">Алиасы номенклатуры</h3>
           <p className="mt-1 text-fine text-muted">
-            Каждое исправление категории консьержем (agents.md §8A) пишет или усиливает алиас — hits
-            ≥ 3 считается устойчивым сигналом и помечен как применяемый автоматически.
+            Каждое исправление категории консьержем (agents.md §8A) пишет или усиливает алиас. С
+            hits ≥ 3 сигнал считается устойчивым: покупатель видит его как подсказку категории при
+            разборе текста заявки и подтверждает сам.
           </p>
           {aliases.length > 0 ? (
             <ul className="mt-4 flex flex-col gap-2">
@@ -160,7 +188,7 @@ export default async function AdminLearningPage() {
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
                     <span className="text-muted">hits: {a.hits}</span>
-                    {a.autoApplied && <Stamp tone="progress">применяется автоматически</Stamp>}
+                    {a.autoApplied && <Stamp tone="progress">показывается как подсказка</Stamp>}
                   </span>
                 </li>
               ))}
@@ -175,9 +203,9 @@ export default async function AdminLearningPage() {
         <Card>
           <h3 className="text-base font-bold text-ink">Комиссия по категориям</h3>
           <p className="mt-1 text-fine text-muted">
-            По умолчанию 23% на позицию (agents.md §7) — консьерж правит точечно, 21-24%. Здесь —
-            усреднение прошлых правок по категории (learning_events), подсказка появляется после 3
-            похожих решений, применяется только вручную.
+            {commissionPolicyNote()} Здесь — усреднение прошлых правок по категории
+            (learning_events): подсказка появляется после 3 похожих решений и применяется только
+            вручную.
           </p>
           {commissionSuggestions.size > 0 ? (
             <ul className="mt-4 flex flex-col gap-2">
@@ -264,6 +292,17 @@ export default async function AdminLearningPage() {
       </Reveal>
     </div>
   );
+}
+
+function matcherNote(status: MatcherLearningStatus): string {
+  const learnedFrom = `${status.closedOrders} ${pluralizeRu(status.closedOrders, 'закрытом заказе', 'закрытых заказах', 'закрытых заказах')}`;
+  if (status.reason === 'applied') {
+    return `Модель обучена на ${learnedFrom}, порог ${status.threshold} пройден.`;
+  }
+  if (status.reason === 'invalid_snapshot') {
+    return `Порог ${status.threshold} пройден (${status.closedOrders}), но последний снимок весов неполный, поэтому рассылка использует стартовые веса. Проверьте очередь обучающих событий ниже.`;
+  }
+  return `Модель училась на ${learnedFrom} из ${status.threshold}. До включения обученных весов: ${status.remaining}.`;
 }
 
 function EmptyNote({ text }: { text: string }) {

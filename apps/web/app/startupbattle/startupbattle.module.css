@@ -854,8 +854,15 @@
   display: grid;
   gap: 14px;
 }
+/* Пять шагов движка: три в первом ряду, два во втором, без пустой ячейки. */
 .engineGrid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.engineGrid > * {
+  grid-column: span 2;
+}
+.engineGrid > *:nth-child(n + 4) {
+  grid-column: span 3;
 }
 .competitorGrid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -955,6 +962,10 @@
   .engineGrid,
   .competitorGrid {
     grid-template-columns: 1fr;
+  }
+  .engineGrid > *,
+  .engineGrid > *:nth-child(n + 4) {
+    grid-column: auto;
   }
   .prizeGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

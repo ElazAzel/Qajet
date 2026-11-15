@@ -1,4 +1,6 @@
+import type { MatchWeights } from '@qajet/engine/match';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { type MatcherLearningStatus, matcherLearningStatus } from './match-weights';
 
 /**
  * Данные для /admin/learning (agents.md §8G, §10): «самый сильный слайд
@@ -55,9 +57,9 @@ export interface LearningMetrics {
   explorationSuppliersTotal: number;
 }
 
-/** hits ≥ 3 — порог, с которого agents.md §8A считает алиас применяемым
- *  автоматически (сегодня это только бейдж на экране, применяет его
- *  quick-add — шаг 5 волны 1). */
+/** hits ≥ 3 — порог, с которого алиас считается устойчивым (agents.md §8A).
+ *  Такой алиас показывается покупателю как подсказка категории в превью
+ *  разбора текста (`alias-hints.ts`); молча в заявку он не подставляется. */
 const AUTO_APPLY_HITS_THRESHOLD = 3;
 
 /**
@@ -145,4 +147,34 @@ export async function loadLearningMetrics(supabase: SupabaseClient): Promise<Lea
     .map(([month, count]) => ({ month, count }));
 
   return { estimator, leadtime, exploration, explorationSuppliersTotal: supplierIds.size };
+}
+
+/**
+ * Состояние обучения подбора поставщиков для /admin/learning.
+ *
+ * Читает то же, что рассылка RFQ в `order-actions.ts`: последний снапшот
+ * `matcher` и число таких снапшотов (один на закрытый заказ). Решение
+ * «применять или нет» принимает общая `matcherLearningStatus`, чтобы экран не
+ * мог разойтись с поведением.
+ */
+export async function loadMatcherLearningStatus(
+  supabase: SupabaseClient,
+): Promise<MatcherLearningStatus> {
+  const [{ data: latest }, { count }] = await Promise.all([
+    supabase
+      .from('model_snapshots')
+      .select('params')
+      .eq('model', 'matcher')
+      .order('trained_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from('model_snapshots')
+      .select('id', { count: 'exact', head: true })
+      .eq('model', 'matcher'),
+  ]);
+  return matcherLearningStatus(
+    (latest?.params as { weights?: MatchWeights } | null)?.weights,
+    count ?? 0,
+  );
 }

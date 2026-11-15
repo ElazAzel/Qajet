@@ -1,3 +1,4 @@
+import { COMMISSION_DEFAULT_PCT } from '@qajet/engine/commission';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { checkedQuery, readInBatches, readQueryRows } from './data/query-rows';
 
@@ -172,7 +173,7 @@ export async function loadMetrics(supabase: SupabaseClient): Promise<MetricsData
     const row = (settingRows ?? []).find((r) => r.key === key);
     return typeof row?.value === 'number' ? row.value : null;
   };
-  const commissionRatePct = settingValue('commission_rate_pct') ?? 23;
+  const commissionRatePct = settingValue('commission_rate_pct') ?? COMMISSION_DEFAULT_PCT;
   const hourCostKzt = settingValue('procurement_hour_cost_kzt') ?? 0;
 
   // RFQ без сделки (§9): часы по подборам, не дошедшим до заказа,

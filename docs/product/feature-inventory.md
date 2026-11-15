@@ -15,7 +15,7 @@
 | Админ | `CONFIRMED` | `admin/**`, `jobs/*` | Не проходились живым сценарием. Cron-маршруты fail-closed |
 | Документы и вложения | `REPRODUCED` (RLS), `NOT RUN` (файлы Storage) | `api/*/download`, миграции Storage | Доступ к строкам и `storage.objects` проверен тестом; выдача подписанных ссылок и загрузка файла в локальный Storage не проходились |
 | Финансовое закрытие | `REPRODUCED` | RPC платежей, `packages/engine/settlement` | Возврат и доплата — сквозной сценарий; неизменяемость закрытого заказа — `order-write-guard.test.ts` |
-| Обучение и метрики | `CONFIRMED` | `metrics`, `admin/learning` | Учёт активного времени починен (`time-heartbeat.test.ts`), но `/metrics` живым сценарием не проверялся. Алиасы интейка пишутся, но не читаются (`docs/qa/contradictions.md`) |
+| Обучение и метрики | `CONFIRMED` | `metrics`, `admin/learning` | Учёт активного времени починен (`time-heartbeat.test.ts`), но `/metrics` живым сценарием не проверялся. Алиасы интейка читаются при разборе текста как подсказка категории, без автоподстановки (`docs/qa/contradictions.md`). Экран показывает, стартовые или обученные веса применяет подбор (`matcherLearningStatus`) |
 | Демо и публичный сайт | `CONFIRMED` | `/`, `/demo`, `/startupbattle` | Публичные маршруты не доказывают содержимое production |
 | Десктоп и мобильные оболочки | `CONFIRMED` | `apps/desktop`, `apps/mobile` | Вне основного web-контура; корневой `pnpm build` их больше не собирает (`build:all`) |
 

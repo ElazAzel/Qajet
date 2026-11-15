@@ -61,3 +61,40 @@ export function weightsForDispatch(
   }
   return { weights: learnedWeights, learned: true };
 }
+
+export type MatcherLearningReason = 'below_threshold' | 'invalid_snapshot' | 'applied';
+
+export interface MatcherLearningStatus {
+  /** То же значение, что вернёт `weightsForDispatch` для этих входных данных. */
+  learned: boolean;
+  closedOrders: number;
+  threshold: number;
+  /** Сколько закрытых заказов осталось до включения обученных весов. */
+  remaining: number;
+  reason: MatcherLearningReason;
+}
+
+/**
+ * Состояние обучения подбора для экрана «Как система учится».
+ *
+ * Считается через `weightsForDispatch`, а не отдельным условием: экран обязан
+ * показывать ровно то, что применит рассылка RFQ. Счётчик приходит из базы,
+ * поэтому приводится к целому неотрицательному числу.
+ */
+export function matcherLearningStatus(
+  learnedWeights: MatchWeights | null | undefined,
+  closedOrdersLearnedFrom: number,
+): MatcherLearningStatus {
+  const closedOrders = Number.isFinite(closedOrdersLearnedFrom)
+    ? Math.max(0, Math.floor(closedOrdersLearnedFrom))
+    : 0;
+  const threshold = MIN_CLOSED_ORDERS_BEFORE_LEARNED_WEIGHTS;
+  const remaining = Math.max(0, threshold - closedOrders);
+  const { learned } = weightsForDispatch(learnedWeights, closedOrders);
+  const reason: MatcherLearningReason = learned
+    ? 'applied'
+    : remaining > 0
+      ? 'below_threshold'
+      : 'invalid_snapshot';
+  return { learned, closedOrders, threshold, remaining, reason };
+}
