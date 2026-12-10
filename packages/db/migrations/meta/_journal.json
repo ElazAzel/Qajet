@@ -449,6 +449,13 @@
       "when": 1794406400000,
       "tag": "0063_plan_line_contract_commission_15",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1794492800000,
+      "tag": "0064_buyer_plan_confidentiality",
+      "breakpoints": true
     }
   ]
 }
