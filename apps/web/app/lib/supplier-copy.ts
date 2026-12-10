@@ -1,3 +1,4 @@
+import { formatDate } from './dates';
 import { pluralizeRu } from './pluralize';
 
 /** Строка под приветствием поставщика со склонением обеих частей. */
@@ -23,4 +24,11 @@ export function respondUrgency(respondBy: string | null, now: Date = new Date())
   const left = due - now.getTime();
   if (left < 0) return 'overdue';
   return left <= SOON_MS ? 'soon' : 'calm';
+}
+
+/** Срок заказа в списке поставщика: словами, без «ETA —» до назначения плана. */
+export function etaLine(etaDate: string | null): string {
+  return etaDate
+    ? `Срок ${formatDate(etaDate, { day: 'numeric', month: 'long' })}`
+    : 'Срок ещё не назначен';
 }

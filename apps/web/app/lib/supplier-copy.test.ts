@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { respondUrgency, supplierSummary } from './supplier-copy';
+import { etaLine, respondUrgency, supplierSummary } from './supplier-copy';
 
 describe('supplierSummary', () => {
   it('склоняет обе части', () => {
@@ -28,5 +28,14 @@ describe('respondUrgency', () => {
   it('без срока или с мусором — спокойно', () => {
     expect(respondUrgency(null, now)).toBe('calm');
     expect(respondUrgency('не дата', now)).toBe('calm');
+  });
+});
+
+describe('etaLine', () => {
+  it('пишет срок словами, а не «ETA 2026-11-20»', () => {
+    expect(etaLine('2026-11-20')).toBe('Срок 20 ноября');
+  });
+  it('без даты говорит, что срок ещё не назначен, а не «ETA —»', () => {
+    expect(etaLine(null)).toBe('Срок ещё не назначен');
   });
 });
