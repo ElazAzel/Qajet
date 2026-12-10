@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { requireCurrentUser } from '../lib/current-user';
 import { formatDate } from '../lib/dates';
 import { ORDER_STATE_LABEL, ORDER_STATE_TONE, type OrderState } from '../lib/order-state';
+import { type RespondUrgency, respondUrgency, supplierSummary } from '../lib/supplier-copy';
 import { loadSupplierHome } from '../lib/supplier-home';
 import { RfqActions } from './_rfq-actions';
 import { RfqAssignment } from './_rfq-assignment';
@@ -16,6 +17,12 @@ import { RfqAssignment } from './_rfq-assignment';
  * не мок. Мобильный сценарий первичен — оболочка уже даёт нижние табы,
  * здесь контент одной колонкой, читаемой с телефона.
  */
+
+const URGENCY_CLASS: Record<RespondUrgency, string> = {
+  overdue: 'font-semibold text-signal',
+  soon: 'font-semibold text-signal',
+  calm: 'text-muted',
+};
 
 export default async function SupplierHome({
   searchParams,
@@ -39,7 +46,7 @@ export default async function SupplierHome({
           Здравствуйте, {user.companyName ?? user.fullName}
         </h1>
         <p className="mt-1.5 text-fine text-muted">
-          У вас {home.pendingRfqs.length} новых RFQ и {home.activeOrders.length} заказов в работе.
+          {supplierSummary(home.pendingRfqs.length, home.activeOrders.length)}
         </p>
       </Reveal>
 
@@ -80,8 +87,11 @@ export default async function SupplierHome({
                     {r.buyerCompany} · {r.itemsSummary}
                   </p>
                 </div>
-                <p className="text-fine font-semibold text-signal sm:whitespace-nowrap">
-                  Ответить до {formatDate(r.respondBy)}
+                <p
+                  className={`text-fine sm:whitespace-nowrap ${URGENCY_CLASS[respondUrgency(r.respondBy)]}`}
+                >
+                  {respondUrgency(r.respondBy) === 'overdue' ? 'Срок ответа прошёл' : 'Ответить до'}{' '}
+                  {formatDate(r.respondBy)}
                 </p>
                 <RfqAssignment
                   rfqId={r.id}

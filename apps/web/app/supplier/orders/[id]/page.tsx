@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { AttachmentForm } from '../../../buyer/messages/_attachment-form';
 import { requireActor } from '../../../lib/current-user';
+import { formatDate } from '../../../lib/dates';
 import { ORDER_STATE_LABEL, ORDER_STATE_TONE, type OrderState } from '../../../lib/order-state';
 import { DeliveryConfirmButton } from './_delivery-confirm';
 
@@ -62,7 +63,9 @@ export default async function SupplierOrderPage({ params }: { params: Promise<{ 
                 <Money amountKzt={ownPayableKzt} />
               </p>
             </div>
-            <p className="text-right text-fine text-muted">ETA {plan?.eta_date ?? '—'}</p>
+            <p className="text-right text-fine text-muted">
+              Срок {formatDate(plan?.eta_date, { day: 'numeric', month: 'long' })}
+            </p>
           </div>
 
           {state === 'shipped' && (

@@ -242,6 +242,27 @@ test('консьерж: строка доски показывает срок и
 });
 
 /**
+ * Открытый заказ отмечен на доске: консьерж видит, где он, не сверяя названия
+ * в двух колонках. Отметка — aria-current, её слышит и скринридер.
+ */
+test('консьерж: открытый заказ отмечен на доске', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const { title, orderUrl } = await createRfqSentOrder(browser, { name: 'concierge-current' });
+
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  try {
+    await loginAs(page, 'concierge@demo.qajet.kz');
+    await page.goto(orderUrl);
+    const current = page.getByTestId('list').locator('[aria-current="page"]');
+    await expect(current).toHaveCount(1);
+    await expect(current).toContainText(title);
+  } finally {
+    await context.close();
+  }
+});
+
+/**
  * Экран заказа отвечает на вопросы «что это за заказ, чей ход, что делать». Раньше
  * вместо названия был общий заголовок «Текущая стадия заказа», а кнопка
  * следующего шага стояла под учётом времени и заметками.

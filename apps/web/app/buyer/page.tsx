@@ -4,10 +4,10 @@ import { FilePlus } from 'lucide-react';
 import Link from 'next/link';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { type BuyerCaseSummary, loadBuyerCases } from '../lib/buyer-case';
+import { summaryLine } from '../lib/buyer-home';
 import { hrefForAction, isBuyerTurn, waitingOnLabel } from '../lib/buyer-stage';
 import { requireActor } from '../lib/current-user';
 import { formatDate } from '../lib/dates';
-import { BuyerHero } from './_hero';
 
 /**
  * Главная покупателя — список закупок. Заявка попадает сюда сразу после
@@ -25,8 +25,24 @@ export default async function BuyerHome() {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Рабочий экран, а не витрина: заголовок, что ждёт покупателя, и одна
+          кнопка новой заявки. Список решений должен попадать в первый экран. */}
       <Reveal from="up">
-        <BuyerHero />
+        <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">Закупки</h1>
+            <p className="mt-1 text-sm text-muted">{summaryLine(waiting.length, cases.length)}</p>
+          </div>
+          {cases.length > 0 && (
+            <Link
+              href="/buyer/requests/new"
+              className={buttonClass(waiting.length > 0 ? 'secondary' : 'primary')}
+            >
+              <FilePlus size={16} aria-hidden="true" />
+              Новая заявка
+            </Link>
+          )}
+        </header>
       </Reveal>
 
       {cases.length === 0 ? (
@@ -48,27 +64,25 @@ export default async function BuyerHome() {
           {waiting.length > 0 && (
             <Reveal>
               <Card>
-                <h2 className="text-lg font-bold text-ink">Ждут вашего решения</h2>
-                <div className="mt-3 flex flex-col">
-                  {waiting.map((item) => (
-                    <WaitingRow key={item.requestId} item={item} />
-                  ))}
-                </div>
+                <section aria-labelledby="buyer-waiting">
+                  <h2 id="buyer-waiting" className="text-lg font-bold text-ink">
+                    Ждут вашего решения
+                  </h2>
+                  <div className="mt-3 flex flex-col">
+                    {waiting.map((item, index) => (
+                      <WaitingRow key={item.requestId} item={item} primary={index === 0} />
+                    ))}
+                  </div>
+                </section>
               </Card>
             </Reveal>
           )}
 
           <Reveal from="up">
             <Card>
-              <div className="flex items-center justify-between gap-4">
-                <h2 className="text-lg font-bold text-ink">
-                  {waiting.length > 0 ? 'Остальные закупки' : 'Все закупки'}
-                </h2>
-                <Link href="/buyer/requests/new" className={buttonClass('primary', 'sm')}>
-                  <FilePlus size={14} aria-hidden="true" />
-                  Новая заявка
-                </Link>
-              </div>
+              <h2 className="text-lg font-bold text-ink">
+                {waiting.length > 0 ? 'Остальные закупки' : 'Все закупки'}
+              </h2>
               {rest.length === 0 ? (
                 <p className="py-6 text-sm text-muted">Других закупок нет.</p>
               ) : (
@@ -98,7 +112,8 @@ export default async function BuyerHome() {
   );
 }
 
-function WaitingRow({ item }: { item: BuyerCaseSummary }) {
+/** Первая строка — самый срочный шаг (список уже отсортирован), её кнопка главная. */
+function WaitingRow({ item, primary }: { item: BuyerCaseSummary; primary: boolean }) {
   const { description } = item;
   const action = description.nextAction;
   return (
@@ -115,7 +130,7 @@ function WaitingRow({ item }: { item: BuyerCaseSummary }) {
       {action ? (
         <Link
           href={hrefForAction(action.kind, { requestId: item.requestId, orderId: item.orderId })}
-          className={`${buttonClass('primary', 'sm')} shrink-0`}
+          className={`${buttonClass(primary ? 'primary' : 'secondary', 'sm')} shrink-0`}
         >
           {action.label}
         </Link>
