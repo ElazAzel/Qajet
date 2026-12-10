@@ -80,7 +80,10 @@ test.describe('страница закупки и старые ссылки', ()
     await loginAs(page, 'buyer@demo.qajet.kz');
     await page.goto('/buyer');
     // Экран подтверждения плана живёт по адресу заказа; из его ссылки берём id заказа.
-    const confirmLink = page.locator('a[href^="/buyer/orders/"][href$="/confirm"]').first();
+    // Владелец видит две закупки со ссылкой на подтверждение: «план предложен» и
+    // «ждёт руководителя». Их порядок зависит от времени обновления, поэтому
+    // берём нужную по видимой метке, а не первую попавшуюся.
+    const confirmLink = page.getByRole('link', { name: 'Выбрать вариант и утвердить' }).first();
     await expect(
       confirmLink,
       'в демо-данных есть закупка, ждущая решения покупателя',

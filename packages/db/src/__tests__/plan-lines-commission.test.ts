@@ -66,6 +66,8 @@ async function insertAuthUser(admin: postgres.Sql, email: string): Promise<{ id:
 describeIfConfigured('комиссия по позиции плана (RLS + approve_plan RPC)', () => {
   it('консьерж может править commission_pct, покупатель не видит plan_lines и не может UPDATE plans напрямую', async () => {
     const admin = postgres(DATABASE_URL as string, { prepare: false });
+    // Уникальный на прогон суффикс: упавший прогон не должен ломать следующий.
+    const runId = crypto.randomUUID().slice(0, 8);
 
     try {
       const buyerCompany = one(
@@ -84,20 +86,26 @@ describeIfConfigured('комиссия по позиции плана (RLS + app
         `,
       );
 
-      const authBuyer = await insertAuthUser(admin, 'rls-test-plan-buyer@example.com');
+      const authBuyer = await insertAuthUser(admin, `rls-test-plan-buyer-${runId}@example.com`);
       await admin`
         insert into public.users (id, company_id, email, full_name, role)
-        values (${authBuyer.id}, ${buyerCompany.id}, 'rls-test-plan-buyer@example.com', 'Test Buyer', 'owner')
+        values (${authBuyer.id}, ${buyerCompany.id}, ${`rls-test-plan-buyer-${runId}@example.com`}, 'Test Buyer', 'owner')
       `;
-      const authOtherBuyer = await insertAuthUser(admin, 'rls-test-plan-other-buyer@example.com');
+      const authOtherBuyer = await insertAuthUser(
+        admin,
+        `rls-test-plan-other-buyer-${runId}@example.com`,
+      );
       await admin`
         insert into public.users (id, company_id, email, full_name, role)
-        values (${authOtherBuyer.id}, ${otherBuyerCompany.id}, 'rls-test-plan-other-buyer@example.com', 'Other Buyer', 'owner')
+        values (${authOtherBuyer.id}, ${otherBuyerCompany.id}, ${`rls-test-plan-other-buyer-${runId}@example.com`}, 'Other Buyer', 'owner')
       `;
-      const authConcierge = await insertAuthUser(admin, 'rls-test-plan-concierge@example.com');
+      const authConcierge = await insertAuthUser(
+        admin,
+        `rls-test-plan-concierge-${runId}@example.com`,
+      );
       await admin`
         insert into public.users (id, company_id, email, full_name, role)
-        values (${authConcierge.id}, null, 'rls-test-plan-concierge@example.com', 'Test Concierge', 'concierge')
+        values (${authConcierge.id}, null, ${`rls-test-plan-concierge-${runId}@example.com`}, 'Test Concierge', 'concierge')
       `;
 
       const request = one(
@@ -138,7 +146,7 @@ describeIfConfigured('комиссия по позиции плана (RLS + app
             commission_kzt, commission_base, total_kzt, supplier_count, explanation, status
           ) values (
             ${request.id}, 1, 'recommended', 100000, 5000,
-            23000, 'supplier_ex_delivery', 128000, 1, '{}'::jsonb, 'proposed'
+            15000, 'supplier_ex_delivery', 120000, 1, '{}'::jsonb, 'proposed'
           )
           returning id
         `,
@@ -150,7 +158,7 @@ describeIfConfigured('комиссия по позиции плана (RLS + app
             qty, line_total_kzt, commission_pct, commission_kzt
           ) values (
             ${plan.id}, ${item.id}, ${supplierCompany.id}, ${quoteLine.id},
-            10, 100000, 23, 23000
+            10, 100000, 15, 15000
           )
           returning id
         `,

@@ -2,7 +2,7 @@
 
 # Инвентарь маршрутов apps/web
 
-Найдено файлов маршрутизации: 61. Сегментов: 52.
+Найдено файлов маршрутизации: 62. Сегментов: 53.
 
 | Маршрут | Файлы |
 | --- | --- |
@@ -35,6 +35,7 @@
 | `/buyer/requests/new` | `page` |
 | `/buyer/settings` | `page` |
 | `/buyer/team` | `page` |
+| `/collections` | `page` |
 | `/concierge` | `layout`, `page` |
 | `/concierge/exceptions` | `page` |
 | `/concierge/orders/[id]` | `page` |

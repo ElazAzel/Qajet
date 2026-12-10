@@ -442,6 +442,13 @@
       "when": 1794320000000,
       "tag": "0062_qajet_commission_15",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1794406400000,
+      "tag": "0063_plan_line_contract_commission_15",
+      "breakpoints": true
     }
   ]
 }
