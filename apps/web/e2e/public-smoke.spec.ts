@@ -75,5 +75,42 @@ test('посадочная: шаги показаны реальными экр�
 test('service worker не предзагружает демо-видео', async ({ request }) => {
   const response = await request.get('/sw.js');
   expect(response.ok()).toBe(true);
-  expect(await response.text()).not.toContain('qajet-demo.mp4');
+  const sw = await response.text();
+  expect(sw).not.toContain('qajet-demo.mp4');
+  expect(sw).not.toMatch(/qajet-role-[a-z]+\.mp4/);
+});
+
+/**
+ * Ролики по ролям: посетитель выбирает роль и видит путь именно этой роли.
+ * Видео не грузится, пока его не попросили (preload="none"), и само не играет.
+ */
+test('посадочная: путь каждой роли — отдельный ролик по вкладке', async ({ page }) => {
+  await page.goto('/');
+  const section = page.getByRole('region', { name: 'Как это выглядит у каждой роли' });
+  const tabs = section.getByRole('tab');
+  await expect(tabs).toHaveText(['Покупатель', 'Консьерж QAJET', 'Поставщик']);
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+
+  for (const [index, role] of ['buyer', 'concierge', 'supplier'].entries()) {
+    if (index === 0) {
+      await tabs.nth(index).click();
+    } else {
+      // Клавиатура: стрелка вправо переводит на следующую роль.
+      await tabs.nth(index - 1).focus();
+      await page.keyboard.press('ArrowRight');
+    }
+    await expect(tabs.nth(index)).toHaveAttribute('aria-selected', 'true');
+    if (index > 0) await expect(tabs.nth(index)).toBeFocused();
+    const video = section.getByRole('tabpanel').locator('video');
+    await expect(video).toHaveCount(1);
+    await expect(video.locator('source')).toHaveAttribute(
+      'src',
+      `/landing/roles/qajet-role-${role}.mp4`,
+    );
+    await expect(video).toHaveAttribute('preload', 'none');
+    expect(await video.evaluate((v: HTMLVideoElement) => v.autoplay)).toBe(false);
+    expect(await video.evaluate((v: HTMLVideoElement) => v.controls)).toBe(true);
+  }
+  const response = await page.request.get('/landing/roles/qajet-role-supplier.mp4');
+  expect(response.ok()).toBe(true);
 });
