@@ -12,6 +12,7 @@ import {
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { DemoVideo } from './_landing/demo-video';
+import { RoleVideos } from './_landing/role-videos';
 import { CONTACTS } from './lib/contacts';
 import { LANDING_EXAMPLE_PHRASE } from './lib/landing-example';
 import { PROGRAMS } from './lib/program-brief';
@@ -393,6 +394,23 @@ export default function LandingPage() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section
+          id="roles"
+          className="mx-auto max-w-6xl scroll-mt-8 px-5 pt-20 sm:px-8 sm:pt-28"
+          aria-labelledby="roles-heading"
+        >
+          <h2
+            id="roles-heading"
+            className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl"
+          >
+            Как это выглядит у каждой роли
+          </h2>
+          <p className="mt-4 max-w-2xl text-base text-muted">
+            Один заказ, три стороны. Записано в рабочем интерфейсе QAJET на демо-данных.
+          </p>
+          <RoleVideos />
         </section>
 
         <section
