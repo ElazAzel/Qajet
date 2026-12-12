@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { requireCurrentUser } from '../lib/current-user';
 import { formatDate } from '../lib/dates';
 import { ORDER_STATE_LABEL, ORDER_STATE_TONE, type OrderState } from '../lib/order-state';
+import { pluralizeRu } from '../lib/pluralize';
 import {
   etaLine,
   type RespondUrgency,
@@ -68,7 +69,7 @@ export default async function SupplierHome({
 
       <Reveal delay={0.12} className="rounded-card border border-rule bg-surface">
         <div className="flex items-center justify-between border-rule border-b p-5">
-          <h3 className="text-base font-bold">Новые RFQ — быстрый ответ</h3>
+          <h3 className="text-base font-bold">Новые запросы — быстрый ответ</h3>
         </div>
         {home.pendingRfqs.length === 0 ? (
           <p className="p-5 text-fine text-muted">Сейчас нет новых запросов.</p>
@@ -135,7 +136,7 @@ export default async function SupplierHome({
                     <p className="text-micro text-muted">
                       Отправлено {formatDate(row.submittedAt)}
                       {row.unconfirmedCount > 0 &&
-                        ` · ${row.unconfirmedCount} ${row.unconfirmedCount === 1 ? 'позиция' : 'позиций'} без отметки «могу исполнить»`}
+                        ` · ${row.unconfirmedCount} ${pluralizeRu(row.unconfirmedCount, 'позиция', 'позиции', 'позиций')} без отметки «могу исполнить»`}
                     </p>
                   </div>
                   {row.unconfirmedCount > 0 ? (
@@ -181,7 +182,11 @@ export default async function SupplierHome({
       {/* Статистика — справочная, а не действие: она ниже запросов и заказов,
           чтобы на телефоне первым экраном был новый RFQ. */}
       <Stagger startIndex={3} as="div" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile value={String(home.pendingRfqs.length)} title="Новых RFQ" note="Требуют ответа" />
+        <StatTile
+          value={String(home.pendingRfqs.length)}
+          title="Новых запросов"
+          note="Требуют ответа"
+        />
         <StatTile
           value={String(home.activeOrders.length)}
           title="Заказов в работе"

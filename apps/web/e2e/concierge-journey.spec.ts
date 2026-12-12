@@ -49,7 +49,7 @@ test('консьерж: заказ с отбракованными КП → за
     const rfqUrl = supplier.url();
     await supplier.getByLabel('Цена за ед., ₸').first().fill('4500');
     await supplier.getByLabel('Срок, дней').first().fill('10');
-    await supplier.getByLabel('Setup fee, ₸').first().fill('0');
+    await supplier.getByLabel('Подготовка, разово, ₸').first().fill('0');
     await supplier.getByLabel('Мин. партия, шт.').first().fill('1');
     // Отправка без подтверждения теперь двухшаговая: первое нажатие предупреждает
     // (аудит F1), второе отправляет. Политика отбраковки при этом не изменилась,
@@ -90,7 +90,7 @@ test('консьерж: заказ с отбракованными КП → за
     await expect(supplier.getByText('Подтвердите, что можете исполнить позицию')).toBeVisible();
     await supplier.getByLabel('Цена за ед., ₸').first().fill('4500');
     await supplier.getByLabel('Срок, дней').first().fill('10');
-    await supplier.getByLabel('Setup fee, ₸').first().fill('0');
+    await supplier.getByLabel('Подготовка, разово, ₸').first().fill('0');
     await supplier.getByLabel('Мин. партия, шт.').first().fill('1');
     await supplier
       .getByRole('checkbox', {
@@ -190,7 +190,7 @@ test('консьерж: заказ с отбракованными КП виде
     await supplier.waitForURL(/\/supplier\/rfq\//);
     await supplier.getByLabel('Цена за ед., ₸').first().fill('4500');
     await supplier.getByLabel('Срок, дней').first().fill('10');
-    await supplier.getByLabel('Setup fee, ₸').first().fill('0');
+    await supplier.getByLabel('Подготовка, разово, ₸').first().fill('0');
     await supplier.getByLabel('Мин. партия, шт.').first().fill('1');
     await supplier.getByRole('button', { name: 'Отправить КП' }).click();
     await supplier.getByRole('button', { name: 'Всё равно отправить без подтверждения' }).click();

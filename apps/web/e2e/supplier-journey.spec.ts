@@ -68,7 +68,7 @@ test('поставщик: от нового RFQ до подтверждения 
     // Исправление: заполнить условия и подтвердить, что можешь исполнить.
     await supplier.getByLabel('Цена за ед., ₸').first().fill('4500');
     await supplier.getByLabel('Срок, дней').first().fill('10');
-    await supplier.getByLabel('Setup fee, ₸').first().fill('0');
+    await supplier.getByLabel('Подготовка, разово, ₸').first().fill('0');
     await supplier.getByLabel('Мин. партия, шт.').first().fill('1');
     await supplier.getByRole('checkbox', { name: CAPABILITY }).first().check();
     await supplier.getByRole('button', { name: 'Отправить КП' }).click();
@@ -169,7 +169,7 @@ test('поставщик: КП без подтверждения предупр�
     // Условия заполнены, подтверждение — нет. Раньше отправка проходила молча.
     await supplier.getByLabel('Цена за ед., ₸').first().fill('4500');
     await supplier.getByLabel('Срок, дней').first().fill('10');
-    await supplier.getByLabel('Setup fee, ₸').first().fill('0');
+    await supplier.getByLabel('Подготовка, разово, ₸').first().fill('0');
     await supplier.getByLabel('Мин. партия, шт.').first().fill('1');
     await expect(supplier.getByRole('checkbox', { name: CAPABILITY }).first()).not.toBeChecked();
 
@@ -309,4 +309,12 @@ test('поставщик на телефоне: новый запрос виде
   } finally {
     await context.close();
   }
+});
+
+test('поставщик видит русские названия, а не «RFQ» и «Setup fee»', async ({ page }) => {
+  await loginAs(page, 'supplier@demo.qajet.kz');
+  await page.goto('/supplier');
+  await expect(page.getByRole('link', { name: 'Запросы', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Новые запросы — быстрый ответ' })).toBeVisible();
+  await expect(page.getByRole('main')).not.toContainText(/\bRFQ\b/);
 });
