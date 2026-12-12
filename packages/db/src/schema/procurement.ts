@@ -521,11 +521,13 @@ export const plans = pgTable(
       sql`${t.totalSupplierKzt} >= 0 and ${t.deliveryKzt} >= 0 and ${t.commissionKzt} >= 0 and ${t.taxEffectKzt} >= 0 and ${t.supplierRebateKzt} >= 0 and ${t.totalKzt} >= 0`,
     ),
     index('plans_request_id_idx').on(t.requestId),
+    // Сырые планы с себестоимостью и комиссией читает только staff (0064).
+    // Покупатель получает безопасную проекцию через get_buyer_plans().
     pgPolicy('plans_select_via_request', {
       as: 'permissive',
       for: 'select',
       to: authenticatedRole,
-      using: visibleToBuyerOrStaff(t.requestId),
+      using: staffOnly,
     }),
     // Пишет только движок сравнения через packages/engine order/transition() —
     // agents.md §6: единственная функция переходов, прямых update из UI нет.

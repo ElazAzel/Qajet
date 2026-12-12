@@ -75,7 +75,8 @@ describeDb('client bootstrap does not trust existing auth identities', () => {
   it('detects orphan demo auth identities before client provisioning', async () =>
     fixture(async (tx) => {
       const uid = crypto.randomUUID();
-      await tx`insert into auth.users(id,email) values(${uid},'admin@demo.qajet.kz')`;
+      // В пересеянной локальной базе эта учётка уже есть; проверка та же.
+      await tx`insert into auth.users(id,email) values(${uid},'admin@demo.qajet.kz') on conflict do nothing`;
       expect((await findDemoData(tx)).join(';')).toMatch(/демо.*Auth/i);
     }));
   it('rejects an incompatible existing profile before writing client settings', async () =>

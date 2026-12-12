@@ -5,6 +5,13 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { requireCurrentUser } from '../lib/current-user';
 import { formatDate } from '../lib/dates';
 import { ORDER_STATE_LABEL, ORDER_STATE_TONE, type OrderState } from '../lib/order-state';
+import { pluralizeRu } from '../lib/pluralize';
+import {
+  etaLine,
+  type RespondUrgency,
+  respondUrgency,
+  supplierSummary,
+} from '../lib/supplier-copy';
 import { loadSupplierHome } from '../lib/supplier-home';
 import { RfqActions } from './_rfq-actions';
 import { RfqAssignment } from './_rfq-assignment';
@@ -16,6 +23,12 @@ import { RfqAssignment } from './_rfq-assignment';
  * не мок. Мобильный сценарий первичен — оболочка уже даёт нижние табы,
  * здесь контент одной колонкой, читаемой с телефона.
  */
+
+const URGENCY_CLASS: Record<RespondUrgency, string> = {
+  overdue: 'font-semibold text-signal',
+  soon: 'font-semibold text-signal',
+  calm: 'text-muted',
+};
 
 export default async function SupplierHome({
   searchParams,
@@ -39,7 +52,7 @@ export default async function SupplierHome({
           Здравствуйте, {user.companyName ?? user.fullName}
         </h1>
         <p className="mt-1.5 text-fine text-muted">
-          У вас {home.pendingRfqs.length} новых RFQ и {home.activeOrders.length} заказов в работе.
+          {supplierSummary(home.pendingRfqs.length, home.activeOrders.length)}
         </p>
       </Reveal>
 
@@ -56,7 +69,7 @@ export default async function SupplierHome({
 
       <Reveal delay={0.12} className="rounded-card border border-rule bg-surface">
         <div className="flex items-center justify-between border-rule border-b p-5">
-          <h3 className="text-base font-bold">Новые RFQ — быстрый ответ</h3>
+          <h3 className="text-base font-bold">Новые запросы — быстрый ответ</h3>
         </div>
         {home.pendingRfqs.length === 0 ? (
           <p className="p-5 text-fine text-muted">Сейчас нет новых запросов.</p>
@@ -80,8 +93,11 @@ export default async function SupplierHome({
                     {r.buyerCompany} · {r.itemsSummary}
                   </p>
                 </div>
-                <p className="text-fine font-semibold text-signal sm:whitespace-nowrap">
-                  Ответить до {formatDate(r.respondBy)}
+                <p
+                  className={`text-fine sm:whitespace-nowrap ${URGENCY_CLASS[respondUrgency(r.respondBy)]}`}
+                >
+                  {respondUrgency(r.respondBy) === 'overdue' ? 'Срок ответа прошёл' : 'Ответить до'}{' '}
+                  {formatDate(r.respondBy)}
                 </p>
                 <RfqAssignment
                   rfqId={r.id}
@@ -120,7 +136,7 @@ export default async function SupplierHome({
                     <p className="text-micro text-muted">
                       Отправлено {formatDate(row.submittedAt)}
                       {row.unconfirmedCount > 0 &&
-                        ` · ${row.unconfirmedCount} ${row.unconfirmedCount === 1 ? 'позиция' : 'позиций'} без отметки «могу исполнить»`}
+                        ` · ${row.unconfirmedCount} ${pluralizeRu(row.unconfirmedCount, 'позиция', 'позиции', 'позиций')} без отметки «могу исполнить»`}
                     </p>
                   </div>
                   {row.unconfirmedCount > 0 ? (
@@ -147,7 +163,7 @@ export default async function SupplierHome({
                   <p className="text-fine font-semibold">
                     {o.title} — {o.buyerCompany}
                   </p>
-                  <p className="text-micro text-muted">ETA {formatDate(o.etaDate)}</p>
+                  <p className="text-micro text-muted">{etaLine(o.etaDate)}</p>
                 </div>
                 <Stamp tone={ORDER_STATE_TONE[o.state as OrderState]} className="shrink-0">
                   {ORDER_STATE_LABEL[o.state as OrderState]}
@@ -166,7 +182,11 @@ export default async function SupplierHome({
       {/* Статистика — справочная, а не действие: она ниже запросов и заказов,
           чтобы на телефоне первым экраном был новый RFQ. */}
       <Stagger startIndex={3} as="div" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile value={String(home.pendingRfqs.length)} title="Новых RFQ" note="Требуют ответа" />
+        <StatTile
+          value={String(home.pendingRfqs.length)}
+          title="Новых запросов"
+          note="Требуют ответа"
+        />
         <StatTile
           value={String(home.activeOrders.length)}
           title="Заказов в работе"

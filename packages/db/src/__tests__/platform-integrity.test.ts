@@ -121,7 +121,7 @@ async function approvePlan(tx: postgres.TransactionSql, orderId: string) {
     await tx<{ id: string; version: number }[]>`
       select p.id, p.version
       from orders o
-      join plans p on p.id = o.approved_plan_id
+      join lateral public.get_buyer_plans(ARRAY[o.request_id]) p on p.id = o.approved_plan_id
       where o.id = ${orderId}
     `
   )[0];
@@ -294,7 +294,11 @@ describe.skipIf(!databaseUrl)('platform integrity under real PostgreSQL RLS', ()
       expect((await tx`select state from orders where id = ${f[11]}`)[0]?.state).toBe(
         'awaiting_internal_approval',
       );
-      expect((await tx`select status from plans where id = ${f[10]}`)[0]?.status).toBe('proposed');
+      expect(
+        (
+          await tx`select status from public.get_buyer_plans(ARRAY[${f[5]}]::uuid[]) where id = ${f[10]}`
+        )[0]?.status,
+      ).toBe('proposed');
     }));
   it('revoked approval permission still blocks the atomic RPC', async () =>
     scenario(async (tx, f) => {
@@ -305,7 +309,11 @@ describe.skipIf(!databaseUrl)('platform integrity under real PostgreSQL RLS', ()
       expect((await tx`select state from orders where id = ${f[11]}`)[0]?.state).toBe(
         'plan_proposed',
       );
-      expect((await tx`select status from plans where id = ${f[10]}`)[0]?.status).toBe('proposed');
+      expect(
+        (
+          await tx`select status from public.get_buyer_plans(ARRAY[${f[5]}]::uuid[]) where id = ${f[10]}`
+        )[0]?.status,
+      ).toBe('proposed');
     }));
   it('approved plans can be superseded without unlocking their terms', async () =>
     scenario(async (tx, f) => {
@@ -469,15 +477,22 @@ describe.skipIf(!databaseUrl)('platform integrity under real PostgreSQL RLS', ()
       await tx`insert into plan_lines(id,plan_id,request_item_id,supplier_company_id,quote_line_id,qty,line_total_kzt,commission_pct,commission_kzt)
       values(${line},${f[10]},${f[7]},${f[1]},${quoteLine},10,100000,23,23000)`;
       await asUser(tx, f[3]);
-      await tx`update plan_lines set commission_pct = 21 where id = ${line}`;
+      await tx`update plan_lines set commission_pct = 12 where id = ${line}`;
       expect(
         Number((await tx`select total_kzt from plans where id = ${f[10]}`)[0]?.total_kzt),
-      ).toBe(121000);
+      ).toBe(112000);
+      await tx`select update_plan_line_commission(${line}, 15)`;
+      expect(
+        Number((await tx`select total_kzt from plans where id = ${f[10]}`)[0]?.total_kzt),
+      ).toBe(115000);
+      await expect(
+        tx.savepoint((sp) => sp`select update_plan_line_commission(${line}, 23)`),
+      ).rejects.toThrow('от 10% до 15%');
       await asUser(tx, f[2]);
       await approvePlan(tx, f[11]);
       await asUser(tx, f[3]);
       await expect(
-        tx.savepoint((sp) => sp`update plan_lines set commission_pct = 24 where id = ${line}`),
+        tx.savepoint((sp) => sp`update plan_lines set commission_pct = 12 where id = ${line}`),
       ).rejects.toThrow();
       await expect(
         tx.savepoint((sp) => sp`update plans set total_kzt = 1 where id = ${f[10]}`),

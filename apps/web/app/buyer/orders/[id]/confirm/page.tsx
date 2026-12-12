@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { requireCurrentUser } from '../../../../lib/current-user';
+import { formatDate } from '../../../../lib/dates';
 import {
   loadOrderConfirmation,
   PAYMENT_TERMS,
@@ -96,8 +97,14 @@ export default async function ConfirmOrderPage({ params }: { params: Promise<{ i
         <Card padding="sm">
           <p className="text-fine font-semibold text-muted">Срок и доставка</p>
           <dl className="mt-2 flex flex-col gap-1.5 text-fine">
-            <Row label="Плановый срок" value={confirmation.etaDate ?? '—'} />
-            <Row label="Дедлайн заявки" value={confirmation.deadlineDate ?? '—'} />
+            <Row
+              label="Плановый срок"
+              value={formatDate(confirmation.etaDate, { day: 'numeric', month: 'long' })}
+            />
+            <Row
+              label="Дедлайн заявки"
+              value={formatDate(confirmation.deadlineDate, { day: 'numeric', month: 'long' })}
+            />
             <Row
               label="Адрес доставки"
               value={confirmation.deliveryAddress ?? confirmation.city ?? '—'}

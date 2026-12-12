@@ -80,7 +80,10 @@ test.describe('страница закупки и старые ссылки', ()
     await loginAs(page, 'buyer@demo.qajet.kz');
     await page.goto('/buyer');
     // Экран подтверждения плана живёт по адресу заказа; из его ссылки берём id заказа.
-    const confirmLink = page.locator('a[href^="/buyer/orders/"][href$="/confirm"]').first();
+    // Владелец видит две закупки со ссылкой на подтверждение: «план предложен» и
+    // «ждёт руководителя». Их порядок зависит от времени обновления, поэтому
+    // берём нужную по видимой метке, а не первую попавшуюся.
+    const confirmLink = page.getByRole('link', { name: 'Выбрать вариант и утвердить' }).first();
     await expect(
       confirmLink,
       'в демо-данных есть закупка, ждущая решения покупателя',
@@ -94,6 +97,18 @@ test.describe('страница закупки и старые ссылки', ()
     await expect(page.getByText('Нужно ваше решение', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('Сейчас ход за')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Выбрать вариант и утвердить' })).toBeVisible();
+  });
+
+  test('даты на закупке и подтверждении написаны словами, а не 2026-11-20', async ({ page }) => {
+    await loginAs(page, 'buyer@demo.qajet.kz');
+    await page.goto('/buyer');
+    const confirm = page.getByRole('link', { name: 'Выбрать вариант и утвердить' }).first();
+    const href = (await confirm.getAttribute('href')) as string;
+    for (const path of [href, href.replace(/\/confirm$/, '')]) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.locator('main')).not.toContainText(/\b20\d\d-\d\d-\d\d\b/);
+    }
   });
 
   test('чужая или несуществующая закупка даёт 404, а не чужие данные', async ({ page }) => {
@@ -122,6 +137,27 @@ test.describe('мобильная ширина', () => {
       expect(overflow.page, `${path}: скролл страницы`).toBeLessThanOrEqual(0);
       expect(overflow.tabs, `${path}: скролл нижней панели`).toBeLessThanOrEqual(0);
     }
+  });
+
+  test('главная: первое решение видно без прокрутки, главная кнопка одна', async ({ page }) => {
+    await loginAs(page, 'buyer@demo.qajet.kz');
+    await page.goto('/buyer');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Закупки', exact: true }),
+    ).toBeVisible();
+
+    const decisions = page.getByRole('region', { name: 'Ждут вашего решения' });
+    // Первая строка: ссылка-название, затем её действие.
+    await expect(decisions.getByRole('link').nth(1)).toBeInViewport({ ratio: 1 });
+
+    // Главный шаг выделен цветом один раз; остальные решения — вторичные кнопки.
+    const purple = await decisions
+      .getByRole('link')
+      .evaluateAll(
+        (links) =>
+          links.filter((a) => getComputedStyle(a).backgroundColor === 'rgb(104, 89, 203)').length,
+      );
+    expect(purple).toBe(1);
   });
 });
 

@@ -220,7 +220,7 @@ export async function createQuotesReceivedOrder(
       .fill(String(options.quotePriceKzt ?? 4500));
     await supplier.getByLabel('Срок, дней').first().fill('10');
     await supplier
-      .getByLabel('Setup fee, ₸')
+      .getByLabel('Подготовка, разово, ₸')
       .first()
       .fill(String(options.setupFeeKzt ?? 0));
     await supplier

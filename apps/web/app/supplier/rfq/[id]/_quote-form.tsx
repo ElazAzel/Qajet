@@ -193,7 +193,9 @@ export function QuoteForm({
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-micro font-semibold text-muted">Setup fee, ₸</span>
+                <span className="mb-1 block text-micro font-semibold text-muted">
+                  Подготовка, разово, ₸
+                </span>
                 <input
                   type="number"
                   min={0}
