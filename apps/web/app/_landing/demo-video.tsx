@@ -36,7 +36,7 @@ export function DemoVideo() {
   return (
     <figure
       aria-label="Как это выглядит в продукте"
-      className="overflow-hidden rounded-hero border border-white/10 bg-white/5 shadow-2xl shadow-black/40"
+      className="overflow-hidden rounded-hero border border-white/10 bg-white/5"
     >
       <div
         className="flex items-center gap-2 border-white/10 border-b px-4 py-3"

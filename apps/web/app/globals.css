@@ -18,6 +18,21 @@
    вместо теней, один явный акцент, статус — всегда цветная пилюля.
    ============================================================================ */
 
+/* Windows: у семейства Arial нет начертания 800, и браузер вместо него берёт
+   Arial Black — заголовки выходят втрое тяжелее, чем в §12. Описываем тот же
+   установленный Arial с явными весами. Файлы не загружаются: только local().
+   Где Arial нет (Android), правило не срабатывает и работает остальной стек. */
+@font-face {
+  font-family: "QAJET Arial";
+  src: local("ArialMT"), local("Arial");
+  font-weight: 100 500;
+}
+@font-face {
+  font-family: "QAJET Arial";
+  src: local("Arial-BoldMT"), local("Arial Bold");
+  font-weight: 600 900;
+}
+
 @theme {
   /* --- Палитра §12 --- */
   --color-ink: #14141a; /* текст, тёмный сайдбар админа, тёмные кнопки и hero-блоки */
@@ -50,7 +65,8 @@
   --color-status-danger-fg: #ba3838;
 
   /* --- Типографика §12: Helvetica Neue, системный стек, ноль внешней загрузки --- */
-  --font-sans: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    "Helvetica Neue", "QAJET Arial", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
 
   --text-micro: 0.6875rem; /* 11px — капс-лейблы сайдбара и секций */
   --text-micro--line-height: 1rem;

@@ -55,7 +55,7 @@ export function RoleVideos() {
   }
 
   return (
-    <div className="mt-8">
+    <div className="min-w-0">
       <div
         role="tablist"
         aria-label="Роль"
@@ -79,8 +79,8 @@ export function RoleVideos() {
               onKeyDown={onKeyDown}
               className={
                 selected
-                  ? 'flex-1 whitespace-nowrap rounded-control bg-ink px-2 py-2 text-fine font-semibold text-white sm:flex-none sm:px-4 sm:text-sm'
-                  : 'flex-1 whitespace-nowrap rounded-control px-2 py-2 text-fine font-semibold text-muted hover:bg-page hover:text-ink sm:flex-none sm:px-4 sm:text-sm'
+                  ? 'min-h-11 flex-1 whitespace-nowrap rounded-control bg-ink px-2 py-2 text-fine font-semibold text-white sm:flex-none sm:px-4 sm:text-sm'
+                  : 'min-h-11 flex-1 whitespace-nowrap rounded-control px-2 py-2 text-fine font-semibold text-muted hover:bg-page hover:text-ink sm:flex-none sm:px-4 sm:text-sm'
               }
             >
               {item.label}
@@ -92,7 +92,7 @@ export function RoleVideos() {
         role="tabpanel"
         id={`${base}-panel`}
         aria-labelledby={`${base}-tab-${role.id}`}
-        className="mt-5 overflow-hidden rounded-hero border border-rule bg-surface shadow-xl shadow-ink/10"
+        className="mt-5 overflow-hidden rounded-hero border border-rule bg-surface"
       >
         {/* key: смена роли пересоздаёт <video>, иначе браузер оставит старый источник. */}
         <video

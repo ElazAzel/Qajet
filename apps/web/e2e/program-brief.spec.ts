@@ -33,7 +33,7 @@ test('сохраняет бриф в этой вкладке и переноси
 }) => {
   await page.goto('/collections?program=event');
   await page.getByLabel('Общий бюджет, ₸').fill('720000');
-  await page.getByRole('button', { name: 'Я уже клиент: открыть заявку' }).click();
+  await page.getByRole('button', { name: 'Открыть заявку в кабинете' }).click();
   await expect(page).toHaveURL(/\/login\?prepared=program$/);
   await expect(
     page.getByText('После входа откроется подготовленная заявка.', { exact: false }),
@@ -54,8 +54,9 @@ test('доступен на мобильном экране и с клавиат
     'aria-pressed',
     'true',
   );
-  await expect(page.getByLabel('Количество получателей')).toHaveValue('100');
-  await expect(page.getByText('Баннер 2×1 м', { exact: true })).toBeVisible();
+  // Смена набора не сбрасывает уже выбранное количество (79ee92e).
+  await expect(page.getByLabel('Количество получателей')).toHaveValue('50');
+  await expect(page.getByText('Баннер 2×1 м', { exact: true }).first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );

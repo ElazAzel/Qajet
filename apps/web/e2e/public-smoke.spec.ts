@@ -58,6 +58,58 @@ test('мобильное меню и выбор набора сохраняют 
   ).toBeLessThanOrEqual(1);
 });
 
+test('посадочная на телефоне: написать в WhatsApp можно из меню и в конце страницы', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Меню' }).click();
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Основная навигация' })
+      .getByRole('link', { name: 'Обсудить задачу' }),
+  ).toHaveAttribute('href', /wa\.me/);
+  await page.keyboard.press('Escape');
+  await expect(
+    page.locator('main').getByRole('link', { name: 'Написать в WhatsApp' }),
+  ).toBeVisible();
+});
+
+test('посадочная: «Демо» в меню ведёт к тому же ролику, что и кнопка первого экрана', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const menuLink = page
+    .getByRole('navigation', { name: 'Основная навигация' })
+    .getByRole('link', { name: 'Демо' });
+  await expect(menuLink).toHaveAttribute('href', '/#demo');
+  await expect(page.getByRole('link', { name: 'Смотреть демо' })).toHaveAttribute('href', '#demo');
+});
+
+test('посадочная: заголовки разделов набраны одинаково', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const styles = await page.locator('main h2').evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { fontSize, fontWeight } = getComputedStyle(node);
+      return `${fontSize}/${fontWeight}`;
+    }),
+  );
+  expect(styles.length).toBeGreaterThan(3);
+  expect(new Set(styles).size).toBe(1);
+});
+
+test('посадочная: кнопка на тёмном фоне не сливается с ним при наведении', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const section = page.getByRole('region', { name: /Опишите задачу/ });
+  const cta = section.getByRole('link', { name: /Собрать закупку/ });
+  await cta.hover();
+  const ink = await page.evaluate(() => getComputedStyle(document.body).color);
+  await page.waitForTimeout(400);
+  expect(await cta.evaluate((node) => getComputedStyle(node).backgroundColor)).not.toBe(ink);
+});
+
 test('посадочная: демо-видео без звука, с постером и не играет само при reduced motion', async ({
   browser,
 }) => {
@@ -92,6 +144,17 @@ test('посадочная: шаги показаны реальными экр�
   await expect(
     page.getByText('150 welcome-наборов для новых сотрудников', { exact: false }).first(),
   ).toBeVisible();
+});
+
+test('посадочная: полосы вариантов показаны в общей шкале', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const bars = page.getByRole('img', { name: /^Исполнение: / });
+  await expect(bars).toHaveCount(2);
+  const [cheaper, dearer] = await bars.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().width),
+  );
+  expect((cheaper ?? 0) / (dearer ?? 1)).toBeCloseTo(1_180_000 / 1_240_000, 2);
 });
 
 test('service worker не предзагружает демо-видео', async ({ request }) => {

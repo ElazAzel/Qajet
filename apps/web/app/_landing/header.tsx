@@ -63,7 +63,7 @@ export function PublicHeader() {
           {[
             ['/#collections', 'Подборки'],
             ['/#how', 'Как это работает'],
-            ['/#roles', 'Демо'],
+            ['/#demo', 'Демо'],
             ['/terms/suppliers', 'Поставщикам'],
           ].map(([href, title]) => (
             <a
@@ -75,6 +75,15 @@ export function PublicHeader() {
               {title}
             </a>
           ))}
+          <a
+            href={CONTACTS.whatsapp}
+            target="_blank"
+            rel="noreferrer"
+            className="w-full font-semibold text-purple md:hidden!"
+            onClick={() => setOpen(false)}
+          >
+            Обсудить задачу
+          </a>
         </nav>
         <div className="ml-auto flex items-center gap-6 text-sm font-semibold md:ml-0">
           <Link href="/login" className="py-3 hover:text-purple">

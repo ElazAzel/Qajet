@@ -51,6 +51,55 @@
   background: var(--color-page);
   overflow: hidden;
 }
+.steps {
+  display: grid;
+  gap: 16px;
+  margin-top: 40px;
+}
+.step {
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+  border: 1px solid var(--color-rule);
+  border-radius: 24px;
+  background: var(--color-page);
+}
+.step:nth-child(even) {
+  background: var(--color-purple-10);
+}
+.shot {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+@media (min-width: 1024px) {
+  .steps {
+    --step-height: clamp(440px, 100svh - 172px, 540px);
+  }
+  .step {
+    grid-template-columns: 2fr 3fr;
+    gap: 56px;
+    min-height: var(--step-height);
+    padding: 40px;
+    border-radius: 30px;
+  }
+  .shot {
+    width: auto;
+    max-height: calc(var(--step-height) - 82px);
+  }
+}
+/* Карточки шагов ложатся стопкой под шапкой: следующий шаг закрывает
+   предыдущий, от него остаётся край. Только если карточка целиком помещается
+   на экране — иначе её низ нельзя было бы прочитать. */
+@media (min-width: 1024px) and (min-height: 612px) and (prefers-reduced-motion: no-preference) {
+  .step {
+    position: sticky;
+    top: calc(108px + var(--step) * 16px);
+  }
+}
 .card:focus-visible,
 .header a:focus-visible,
 .header button:focus-visible,
