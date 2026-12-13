@@ -4,7 +4,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { launchKeys, minimums } from './launch-contract.mjs';
 import { REQUIRED_RELEASE_GATES } from './release-contract.mjs';
 
 function fixture(t) {
@@ -29,7 +30,11 @@ function fixture(t) {
     writeFileSync(path, name.endsWith('readiness.json') ? '{"schemaVersion":1}' : '// E2E fixture');
   }
   const source = dirname(fileURLToPath(import.meta.url));
-  for (const name of ['check-release-readiness.mjs', 'release-contract.mjs']) {
+  for (const name of [
+    'check-release-readiness.mjs',
+    'release-contract.mjs',
+    'launch-contract.mjs',
+  ]) {
     const path = join(root, 'tools/ci', name);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, readFileSync(join(source, name)));
@@ -59,6 +64,20 @@ function fixture(t) {
     evidence,
     JSON.stringify({
       schemaVersion: 1,
+      launch: {
+        sourceSha: sha,
+        data: 'synthetic',
+        counts: minimums,
+        lostMinutes: 50,
+        recoveryMinutes: 210,
+        criticalIncidents: 0,
+        evidence: Object.fromEntries(
+          launchKeys.map((key) => [
+            key,
+            { sourceSha: sha, status: 'PASS', report: 'qa/synthetic' },
+          ]),
+        ),
+      },
       status: 'ready-for-production',
       sourceSha: sha,
       gates: Object.fromEntries(
@@ -94,7 +113,7 @@ function fixture(t) {
         process.execPath,
         [
           '--import',
-          stub,
+          pathToFileURL(stub).href,
           join(root, 'tools/ci/check-release-readiness.mjs'),
           '--strict',
           '--ready-url=https://unused.example.test',

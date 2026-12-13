@@ -11,6 +11,7 @@ test('public landing opens from the production standalone server', async ({ page
  * телефоне и на десктопе, без горизонтальной прокрутки.
  */
 for (const viewport of [
+  { width: 375, height: 812 },
   { width: 390, height: 844 },
   { width: 1440, height: 900 },
 ]) {
@@ -35,6 +36,27 @@ for (const viewport of [
     }
   });
 }
+
+test('мобильное меню и выбор набора сохраняют контекст закупки', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const menu = page.getByRole('button', { name: 'Меню' });
+  await menu.click();
+  await page.getByRole('link', { name: 'Подборки' }).click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('#collections a[href*="program=event"]').click();
+  const qty = page.getByRole('spinbutton', { name: /Количество получателей/ });
+  await qty.fill('120');
+  const welcome = page.getByRole('button', { name: /Новым сотрудникам/ });
+  await welcome.click();
+  await expect(qty).toHaveValue('120');
+  await expect(page).toHaveURL(/program=welcome/);
+  await page.reload();
+  await expect(welcome).toHaveAttribute('aria-pressed', 'true');
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(1);
+});
 
 test('посадочная: демо-видео без звука, с постером и не играет само при reduced motion', async ({
   browser,
