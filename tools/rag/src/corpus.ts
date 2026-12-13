@@ -3,6 +3,12 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { AGENTS_MD_PATH, DECISIONS_DIR, JOURNAL_DIR, STATE_DIR } from './paths.js';
 
+function repoRelative(filePath: string): string {
+  return path
+    .relative(path.resolve(AGENTS_MD_PATH, '..'), filePath)
+    .replaceAll(String.fromCharCode(92), '/');
+}
+
 /**
  * Один документ индекса. `source` определяет, как документ был получен —
  * это то, что показывается в результатах поиска, чтобы «нашлось в §8D
@@ -86,7 +92,7 @@ async function readMarkdownDir(dir: string, source: CorpusDoc['source']): Promis
       id: `${source}:${entry}`,
       source,
       title: firstLine.replace(/^#+\s*/, '').trim() || entry,
-      path: path.relative(path.join(dir, '..', '..'), filePath),
+      path: repoRelative(filePath),
       content,
       updatedAt: fileStat.mtime.toISOString(),
     });

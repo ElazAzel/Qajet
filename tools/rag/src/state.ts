@@ -33,6 +33,11 @@ interface RouteEntry {
   file: string;
 }
 
+/** Keep generated Markdown stable across Windows and POSIX workspaces. */
+function repoRelative(filePath: string): string {
+  return path.relative(REPO_ROOT, filePath).replaceAll(String.fromCharCode(92), '/');
+}
+
 async function walkAppDir(dir: string, baseSegment: string, out: RouteEntry[]): Promise<void> {
   let entries: string[];
   try {
@@ -54,7 +59,7 @@ async function walkAppDir(dir: string, baseSegment: string, out: RouteEntry[]): 
       out.push({
         segment: baseSegment || '/',
         kind: entry.replace(/\.tsx?$/, ''),
-        file: path.relative(REPO_ROOT, full),
+        file: repoRelative(full),
       });
     }
   }
@@ -110,7 +115,7 @@ async function readWorkspacePackages(root: string): Promise<WorkspacePackage[]> 
     const pkgJson = JSON.parse(await readFile(pkgJsonPath, 'utf8')) as { name?: string };
     packages.push({
       name: pkgJson.name ?? entry,
-      dir: path.relative(REPO_ROOT, path.join(root, entry)),
+      dir: repoRelative(path.join(root, entry)),
       hasSrc: existsSync(path.join(root, entry, 'src')),
     });
   }

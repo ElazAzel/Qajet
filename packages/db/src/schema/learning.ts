@@ -63,7 +63,7 @@ export const timeEntries = pgTable(
       as: 'permissive',
       for: 'insert',
       to: authenticatedRole,
-      withCheck: staffOnly,
+      withCheck: sql`${staffOnly} and ${t.userId} = (select auth.uid()) and ${t.seconds} > 0 and ${t.seconds} <= 86400 and ${t.source} in ('auto', 'manual')`,
     }),
     pgPolicy('time_entries_service_all', {
       as: 'permissive',

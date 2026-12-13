@@ -56,6 +56,7 @@ export async function requireCurrentUser(): Promise<CurrentUser> {
       .from('users')
       .select('role, company_id, companies(name, type)')
       .eq('id', authUser.id)
+      .eq('is_active', true)
       .maybeSingle<RoleRow>(),
   ]);
   if (!contact || !roleResult.data) redirect('/login');

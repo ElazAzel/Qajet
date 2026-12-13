@@ -16,10 +16,9 @@ import { percentOfKzt, roundKzt } from '@qajet/engine/money';
 import { transition } from '@qajet/engine/order';
 import { revalidatePath } from 'next/cache';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { logAutoTimeEntry } from '../autotimer';
 import { CATALOG_BY_KEY } from '../catalog';
 import { loadRequestComparison } from '../comparison';
-import { type OrderActor, orderActorFor, requireCurrentUser } from '../current-user';
+import { orderActorFor, requireCurrentUser } from '../current-user';
 import { createActDocument, createPrepayInvoiceDocument } from '../documents';
 import type { OrderState } from '../order-state';
 import { recalibrateLeadTimeForSupplier, recalibrateMatcherForOrder } from '../recalibration';
@@ -81,12 +80,8 @@ async function logStageEvent(
   fromState: OrderState,
   toState: OrderState,
   actorUserId: string,
-  actor: OrderActor,
 ): Promise<string | null> {
-  // Автотаймер (agents.md §9, autotimer.ts) — читает предыдущий
-  // order_stage_events ДО вставки нового, иначе нашёл бы сам себя.
-  // Best-effort: ошибка не должна валить сам переход стадии.
-  await logAutoTimeEntry(supabase, orderId, fromState, actor, actorUserId).catch(() => undefined);
+  // Active time is recorded by the order-screen timer, not elapsed stage time.
 
   const { error } = await supabase.from('order_stage_events').insert({
     order_id: orderId,
@@ -263,14 +258,7 @@ export async function proposePlan(requestId: string, kind: PlanKind): Promise<Ac
     .eq('id', order.id);
   if (orderError) return { ok: false, error: orderError.message };
 
-  const eventError = await logStageEvent(
-    supabase,
-    order.id,
-    order.state,
-    'plan_proposed',
-    user.id,
-    actor,
-  );
+  const eventError = await logStageEvent(supabase, order.id, order.state, 'plan_proposed', user.id);
   if (eventError) return { ok: false, error: eventError };
 
   revalidateOrder(order.id);
@@ -303,14 +291,7 @@ export async function approvePlan(orderId: string): Promise<ActionResult> {
     .eq('id', order.id);
   if (orderError) return { ok: false, error: orderError.message };
 
-  const eventError = await logStageEvent(
-    supabase,
-    order.id,
-    order.state,
-    'plan_approved',
-    user.id,
-    actor,
-  );
+  const eventError = await logStageEvent(supabase, order.id, order.state, 'plan_approved', user.id);
   if (eventError) return { ok: false, error: eventError };
 
   revalidateOrder(order.id);
@@ -406,7 +387,7 @@ export async function advanceOrderStage(
   if (orderError) return { ok: false, error: orderError.message };
   if (count === 0) return { ok: false, error: 'Нет доступа к этому заказу' };
 
-  const eventError = await logStageEvent(supabase, order.id, order.state, toState, user.id, actor);
+  const eventError = await logStageEvent(supabase, order.id, order.state, toState, user.id);
   if (eventError) return { ok: false, error: eventError };
 
   if (toState === 'closed' && closedSettlement) {
