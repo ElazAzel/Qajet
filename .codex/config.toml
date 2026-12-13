@@ -1,0 +1,37 @@
+# MCP-серверы проекта QAJET для Codex. Загружаются, только если проект отмечен
+# как доверенный. Версии локальных серверов закреплены: обновляйте их осознанно, не через @latest.
+# Секретов здесь нет и быть не должно.
+#
+# Supabase, Vercel, Figma, GitHub, Superpowers, Codex Security и Impeccable
+# подключены плагинами Codex на уровне пользователя и здесь не повторяются.
+
+# Поиск по спецификации, ADR и журналу проекта (tools/rag).
+[mcp_servers.qajet-rag]
+command = "node"
+args = ["node_modules/tsx/dist/cli.mjs", "tools/rag/src/mcp.ts"]
+startup_timeout_sec = 180
+
+# Актуальная документация Next.js, Supabase, Drizzle, Playwright и других библиотек.
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+
+# Проход сценариев ролей в чистом браузере, без входов пользователя.
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@0.0.87", "--headless", "--isolated"]
+startup_timeout_sec = 120
+
+# Производительность, сеть и консоль. Отдельный временный профиль Chrome.
+[mcp_servers.chrome-devtools]
+command = "npx"
+args = ["-y", "chrome-devtools-mcp@1.16.0", "--headless", "--isolated", "--no-usage-statistics"]
+startup_timeout_sec = 120
+
+# Примеры сайтов с Awwwards: поиск, скриншоты, разбор вёрстки и анимаций.
+# Сторонний открытый проект (MIT, github.com/INSANE0777/Awwwards-mcp), код версии просмотрен 2026-12-13.
+# Это источник идей: чужие тексты, картинки и код не копируем, правила §12 спецификации важнее.
+[mcp_servers.awwwards]
+command = "npx"
+args = ["-y", "awwwards-mcp@1.23.0"]
+env = { AWWWARDS_AUTO_UPDATE = "0" }
+startup_timeout_sec = 120
