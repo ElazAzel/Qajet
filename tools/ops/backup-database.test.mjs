@@ -4,6 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 // Execute the real CLI, intercepting every spawnSync call it currently uses.
 // No Docker, database, network, production data or inherited credentials are used.
@@ -61,7 +62,7 @@ function runBackup(t, config = {}, args = ['--verify']) {
   writeFileSync(trace, '');
   const result = spawnSync(
     process.execPath,
-    ['--import', hook, script, '--url=postgresql://postgres@127.0.0.1:54322/postgres', ...args],
+    ['--import', pathToFileURL(hook).href, script, '--url=postgresql://postgres@127.0.0.1:54322/postgres', ...args],
     {
       encoding: 'utf8',
       timeout: 10000,

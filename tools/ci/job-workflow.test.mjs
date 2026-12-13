@@ -3,7 +3,11 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import test from 'node:test';
+import nodeTest from 'node:test';
+
+// The workflow body runs in the Linux runner's shell; on Windows it is skipped, not proven.
+const isWindows = process.platform === 'win32';
+const test = isWindows ? nodeTest.skip : nodeTest;
 
 const workflow = readFileSync(new URL('../../.github/workflows/jobs.yml', import.meta.url), 'utf8');
 const marker = '        run: |\n';
@@ -16,7 +20,7 @@ const block = workflow
 const clean = { status: '200', body: { ok: true, claimed: 0, failed: 0, errors: [] } };
 const privateMarker = 'E2E-private-job-response@example.test';
 const inheritedPath = process.env.PATH ?? '/usr/bin:/bin';
-for (const command of ['bash', 'jq']) {
+for (const command of isWindows ? [] : ['bash', 'jq']) {
   const probe = spawnSync(command, ['--version'], {
     encoding: 'utf8',
     env: { PATH: inheritedPath },
