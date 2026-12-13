@@ -1,7 +1,9 @@
 'use client';
 
-import { ArrowRight, Check, Gift, PackageOpen, Shirt } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { useState } from 'react';
+import { Kit } from '../_landing/kit';
+import styles from '../_landing/showcase.module.css';
 import { CONTACTS } from '../lib/contacts';
 import { almatyToday } from '../lib/dates';
 import {
@@ -18,7 +20,6 @@ import {
   programBriefQuery,
 } from '../lib/program-brief';
 
-const icons = { welcome: PackageOpen, event: Shirt, 'team-gifts': Gift };
 const inputClass =
   'mt-2 w-full rounded-control border border-rule bg-surface px-4 py-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple';
 
@@ -43,7 +44,9 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
 
   function chooseProgram(id: ProgramId) {
     setProgramId(id);
-    setQty(String(getProgram(id).defaultQty));
+    const params = new URLSearchParams(window.location.search);
+    params.set('program', id);
+    window.history.replaceState(null, '', `?${params}`);
     setStatus('');
   }
   async function copyBrief() {
@@ -67,30 +70,33 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
   }
 
   return (
-    <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1fr_360px]">
-      <div className="min-w-0">
+    <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_380px]">
+      <div className="min-w-0" onChange={() => setStatus('')}>
         <fieldset>
           <legend className="text-xl font-bold">1. Для какого повода?</legend>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             {PROGRAMS.map((entry) => {
-              const Icon = icons[entry.id];
               return (
                 <button
                   key={entry.id}
                   type="button"
                   aria-pressed={entry.id === programId}
                   onClick={() => chooseProgram(entry.id)}
-                  className={`flex min-h-[100px] flex-col items-start rounded-card border p-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-purple sm:min-h-44 ${entry.id === programId ? 'border-purple bg-purple-10' : 'border-rule bg-surface hover:border-purple/50'}`}
+                  className={`${styles.press} flex items-center gap-3 rounded-[20px] border p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-purple sm:flex-col sm:items-start ${entry.id === programId ? 'border-purple bg-purple-10' : 'border-transparent bg-page hover:border-purple/50'}`}
                 >
-                  <span className="flex w-full items-center justify-between text-purple">
-                    <span className="flex items-center gap-3 sm:flex-col sm:items-start">
-                      <Icon className="shrink-0" size={27} aria-hidden="true" />
-                      <span className="text-base font-bold text-ink">{entry.occasion}</span>
-                    </span>
-                    {entry.id === programId && <Check size={18} aria-hidden="true" />}
+                  <span className="w-20 shrink-0 sm:mx-auto sm:w-4/5">
+                    <Kit program={entry.id} />
                   </span>
-                  <span className="mt-2 text-fine text-muted">
-                    {entry.qtyMin}–{entry.qtyMax} получателей
+                  <span className="flex w-full flex-col gap-1">
+                    <span className="flex justify-between gap-1 text-sm font-semibold">
+                      {entry.occasion}
+                      {entry.id === programId && (
+                        <Check size={19} className="shrink-0 text-purple" aria-hidden="true" />
+                      )}
+                    </span>
+                    <span className="text-fine text-muted">
+                      {entry.qtyMin}–{entry.qtyMax} получателей
+                    </span>
                   </span>
                 </button>
               );
@@ -118,7 +124,7 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
               />
               <span
                 id="brief-qty-help"
-                className={`mt-2 block text-fine font-normal ${qtyValid ? 'text-muted' : 'text-danger'}`}
+                className={`mt-2 block text-fine font-normal ${qtyValid ? 'text-muted' : 'text-signal'}`}
               >
                 Для этого состава: от {program.qtyMin} до {program.qtyMax}. Другой тираж обсудим
                 отдельно.
@@ -173,7 +179,7 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
             </label>
           </div>
           {!brief && (
-            <p role="alert" className="mt-4 text-fine text-danger">
+            <p role="alert" className="mt-4 text-fine text-signal">
               Проверьте количество, бюджет и дату. Нужны целые положительные значения и дата не
               раньше сегодняшней.
             </p>
@@ -226,11 +232,28 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
         </details>
       </div>
       <aside
-        className="rounded-hero bg-ink p-6 text-white lg:sticky lg:top-6"
+        className="rounded-hero bg-ink p-6 text-white lg:sticky lg:top-26"
         aria-label="Итог брифа"
       >
         <p className="text-fine font-semibold text-lime">Ваша закупочная задача</p>
-        <h2 className="mt-3 text-2xl font-bold">{program.title}</h2>
+        <h2 key={program.id} className={`${styles.change} mt-3 text-2xl font-bold`}>
+          {program.title}
+        </h2>
+        {brief && (
+          <ul
+            key={`lines-${program.id}`}
+            className={`${styles.change} mt-4 space-y-2 border-b border-white/15 pb-4 text-sm`}
+          >
+            {getProgramItems(brief).map((line) => (
+              <li key={line.itemKey} className="flex justify-between gap-2">
+                <span>{getProgramCatalogItem(line.itemKey).name}</span>
+                <span className="shrink-0">
+                  {line.qty} {getProgramCatalogItem(line.itemKey).unit}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
         <dl className="mt-6 space-y-4 text-sm">
           <div className="flex justify-between gap-4">
             <dt className="text-white/70">Получателей</dt>
@@ -297,7 +320,7 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
           onClick={continueInAccount}
           className="mt-4 min-h-11 w-full text-sm font-semibold text-white underline decoration-white/40 underline-offset-4 disabled:opacity-50"
         >
-          Я уже клиент: открыть заявку
+          Открыть заявку в кабинете
         </button>
         <p className="mt-2 text-micro text-white/70">
           Бриф сохранится в этой вкладке для переноса в кабинет.

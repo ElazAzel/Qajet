@@ -1,35 +1,15 @@
-import { BarGrow, Reveal } from '@qajet/ui/motion';
-import {
-  ArrowRight,
-  Check,
-  Eye,
-  FileCheck2,
-  Gift,
-  PackageOpen,
-  Repeat2,
-  Shirt,
-} from 'lucide-react';
+import { BarGrow } from '@qajet/ui/motion';
+import { ArrowRight, ArrowUpRight, CirclePlay, Eye, FileCheck2, Repeat2 } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { DemoVideo } from './_landing/demo-video';
+import { PublicHeader } from './_landing/header';
+import { Kit } from './_landing/kit';
 import { RoleVideos } from './_landing/role-videos';
+import styles from './_landing/showcase.module.css';
 import { CONTACTS } from './lib/contacts';
 import { LANDING_EXAMPLE_PHRASE } from './lib/landing-example';
 import { PROGRAMS } from './lib/program-brief';
-
-/**
- * Посадочная — отвечает на один вопрос: что это и зачем мне. Раньше заголовок
- * был абстрактным («Одна задача. Согласованный бюджет. Один закупочный партнёр.»),
- * а подзаголовок — на закупочном жаргоне («исполнимые варианты решения закупочной
- * задачи»); человеку со стороны было непонятно, что ему предлагают.
- *
- * Правила §13 и §17 в силе: никаких выдуманных цифр, отзывов и логотипов клиентов.
- * Демонстрационные варианты ниже помечены на странице как пример.
- *
- * Первый экран отвечает за три секунды: кто мы (заголовок), чем полезны (одна
- * строка и три пункта), что делать (одна кнопка) — и тут же сам продукт в
- * ролике. Шаги ниже показаны настоящими экранами на демо-данных, а не макетами.
- */
 
 const heroVariants = [
   {
@@ -37,18 +17,11 @@ const heroVariants = [
     total: '1 180 000 ₸',
     segments: [
       {
-        key: 'goods',
-        label: 'Товар',
-        fraction: 0.58,
-        color: 'ink' as const,
-        amountLabel: '684 000 ₸',
-      },
-      {
         key: 'work',
-        label: 'Нанесение и работы',
-        fraction: 0.18,
-        color: 'muted' as const,
-        amountLabel: '212 000 ₸',
+        label: 'Исполнение',
+        fraction: 0.94,
+        color: 'purple' as const,
+        amountLabel: '1 112 000 ₸',
       },
       {
         key: 'delivery',
@@ -57,69 +30,29 @@ const heroVariants = [
         color: 'muted' as const,
         amountLabel: '68 000 ₸',
       },
-      {
-        key: 'commission',
-        label: 'Комиссия QAJET',
-        fraction: 0.12,
-        color: 'purple' as const,
-        amountLabel: '142 000 ₸',
-      },
-      {
-        key: 'tax',
-        label: 'Налоговый эффект',
-        fraction: 0.06,
-        color: 'signal' as const,
-        amountLabel: '74 000 ₸',
-      },
     ],
   },
   {
-    label: 'Дешевле по КП, дороже по факту',
+    label: 'С запасом по сроку',
     total: '1 240 000 ₸',
     segments: [
       {
-        key: 'goods',
-        label: 'Товар',
-        fraction: 0.52,
-        color: 'ink' as const,
-        amountLabel: '645 000 ₸',
-      },
-      {
         key: 'work',
-        label: 'Нанесение и работы',
-        fraction: 0.16,
-        color: 'muted' as const,
-        amountLabel: '198 000 ₸',
+        label: 'Исполнение',
+        fraction: 0.9,
+        color: 'ink' as const,
+        amountLabel: '1 116 000 ₸',
       },
       {
         key: 'delivery',
         label: 'Доставка',
-        fraction: 0.08,
-        color: 'muted' as const,
-        amountLabel: '99 000 ₸',
-      },
-      {
-        key: 'commission',
-        label: 'Комиссия QAJET',
         fraction: 0.1,
-        color: 'purple' as const,
+        color: 'muted' as const,
         amountLabel: '124 000 ₸',
-      },
-      {
-        key: 'tax',
-        label: 'Налоговый эффект',
-        fraction: 0.14,
-        color: 'signal' as const,
-        amountLabel: '174 000 ₸',
       },
     ],
   },
 ];
-
-/**
- * Реальная последовательность работы — нумерация несёт порядок. У каждого шага
- * настоящий экран продукта; сравнение (шаг 3) — демонстрационное и так подписано.
- */
 const STEPS: {
   title: string;
   text: string;
@@ -172,7 +105,7 @@ const STEPS: {
           ))}
         </div>
         <p className="mt-4 text-micro text-muted">
-          Пример экрана сравнения: цифры демонстрационные, не реальная сделка.
+          Демонстрационный расчёт. Вознаграждение от поставщика в обоих вариантах 0 ₸.
         </p>
       </div>
     ),
@@ -213,144 +146,105 @@ const REASONS = [
   },
 ];
 
-const HERO_POINTS = ['Один договор и один счёт', 'Видно, почему дешевле', 'Повтор в один шаг'];
-
 function PrimaryCta({ className = '' }: { className?: string }) {
   return (
     <Link
       href="/collections"
-      className={`inline-flex h-12 items-center justify-center gap-2 rounded-control bg-lime px-6 text-sm font-bold text-ink transition-transform duration-[var(--duration-quick)] hover:-translate-y-0.5 ${className}`}
+      className={`${styles.press} inline-flex min-h-13 items-center justify-center gap-4 rounded-full bg-purple px-6 py-3 text-base font-semibold text-white hover:bg-ink ${className}`}
     >
-      Собрать закупку <ArrowRight size={16} aria-hidden="true" />
+      Собрать закупку <ArrowRight className={styles.arrow} size={20} aria-hidden="true" />
     </Link>
   );
 }
-
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-page text-ink">
-      {/* Первый экран: тёмный, как ролик, — кто мы, чем полезны, что делать. */}
-      <section className="relative overflow-hidden bg-ink text-white">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:22px_22px]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-48 right-[-15%] h-[560px] w-[560px] rounded-full bg-purple/35 blur-[120px]"
-        />
-        <header className="relative mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-          <span className="text-base font-extrabold tracking-wide">QAJET</span>
-          <nav
-            aria-label="Разделы страницы"
-            className="hidden gap-7 text-fine text-white/70 md:flex"
-          >
-            <a href="#collections" className="hover:text-white">
-              Готовые сценарии
-            </a>
-            <a href="#how" className="hover:text-white">
-              Как это работает
-            </a>
-            <a href="#why" className="hover:text-white">
-              Почему проще
-            </a>
-            <a href="#who" className="hover:text-white">
-              Для кого
-            </a>
-          </nav>
-          <Link href="/login" className="text-fine font-semibold text-white/80 hover:text-white">
-            Войти
-          </Link>
-        </header>
-
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-6 pb-16 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pt-12 lg:pb-24">
-          <div>
-            <Reveal>
-              <p className="text-micro font-semibold tracking-[0.14em] text-lime uppercase">
-                Внешний отдел закупок для бизнеса
-              </p>
-              <h1 className="mt-4 text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-                Мерч и наборы <span className="text-lime">под ваш бюджет и дату.</span>
-              </h1>
-            </Reveal>
-            <Reveal delay={0.05}>
-              <p className="mt-5 max-w-xl text-base text-white/75 sm:text-lg">
-                Выберите повод и составьте бриф. QAJET подберёт поставщиков, согласует полную
-                стоимость и проведёт закупку до приёмки и документов.
-              </p>
-            </Reveal>
-            <Reveal delay={0.1} className="mt-7 flex flex-wrap items-center gap-3">
+    <div className="min-h-screen bg-surface text-ink [&>main]:px-2 sm:[&>main]:px-5">
+      <PublicHeader />
+      <main>
+        <section
+          className={`${styles.hero} relative mx-auto grid max-w-[1440px] items-center rounded-[28px] px-6 pt-9 sm:rounded-[40px] sm:px-10 md:grid-cols-[1.1fr_1fr] md:py-8 lg:px-14`}
+        >
+          <div className={styles.intro}>
+            <h1 className="max-w-2xl text-[clamp(2.4rem,5vw,5rem)] leading-[1.02] font-semibold tracking-[-0.055em]">
+              Мерч и наборы
+              <br />
+              для вашей команды
+            </h1>
+            <p className="mt-5 max-w-[510px] text-base leading-snug text-ink/75 sm:text-xl">
+              Соберите набор для новичков, гостей события или всей команды. Мы подберём поставщиков,
+              согласуем макет и доставим заказ.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
               <PrimaryCta />
               <a
-                href={CONTACTS.whatsapp}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-12 items-center justify-center rounded-control border border-white/20 px-5 text-sm font-semibold text-white hover:bg-white/10"
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium hover:text-purple"
+                href="#demo"
               >
-                Обсудить задачу
+                <CirclePlay size={21} aria-hidden="true" />
+                Смотреть демо
               </a>
-            </Reveal>
-            <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-fine text-white/80">
-              {HERO_POINTS.map((point) => (
-                <li key={point} className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-lime text-ink">
-                    <Check size={13} strokeWidth={3} aria-hidden="true" />
-                  </span>
-                  {point}
-                </li>
-              ))}
-            </ul>
+            </div>
           </div>
-          <Reveal delay={0.12}>
-            <DemoVideo />
-          </Reveal>
-        </div>
-      </section>
-
-      <main>
+          <div className="mx-auto w-full max-w-[600px]">
+            <Kit program="welcome" />
+          </div>
+        </section>
         <section
           id="collections"
           aria-labelledby="collections-heading"
-          className="mx-auto max-w-6xl scroll-mt-8 px-5 pt-16 sm:px-8 sm:pt-20"
+          className="mx-auto max-w-[1380px] scroll-mt-28 px-5 pt-12 sm:px-10 sm:pt-18"
         >
-          <p className="text-fine font-semibold text-purple">Начните с повода</p>
           <h2
             id="collections-heading"
-            className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight text-balance sm:text-4xl"
+            className={`${styles.sectionTitle} text-3xl font-semibold tracking-tight sm:text-[42px]`}
           >
-            Готовая основа для вашей закупки
+            Для кого собираем?
           </h2>
-          <p className="mt-4 max-w-2xl text-base text-muted">
-            Укажите количество, бюджет и дату. Получите состав для согласования, который можно
-            обсудить с консьержем или перенести в заявку.
-          </p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            {PROGRAMS.map((program) => {
-              const Icon =
-                program.id === 'welcome' ? PackageOpen : program.id === 'event' ? Shirt : Gift;
-              return (
-                <Link
-                  key={program.id}
-                  href={`/collections?program=${program.id}`}
-                  className="group flex flex-col rounded-card border border-rule bg-surface p-6 transition-colors hover:border-purple focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-purple"
-                >
-                  <Icon className="text-purple" size={32} aria-hidden="true" />
-                  <p className="mt-5 text-fine text-muted">{program.occasion}</p>
-                  <h3 className="mt-2 text-xl font-bold">{program.title}</h3>
-                  <p className="mt-3 text-sm text-muted">{program.description}</p>
-                  <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-purple">
-                    Подготовить бриф <ArrowRight size={16} aria-hidden="true" />
+          <div className="mt-7 grid gap-4 sm:grid-cols-3">
+            {PROGRAMS.map((program) => (
+              <Link
+                key={program.id}
+                href={`/collections?program=${program.id}`}
+                className={`${styles.card} p-5 sm:p-6`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="text-xl font-semibold tracking-tight lg:text-2xl">
+                    {program.occasion}
+                  </h3>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white">
+                    <ArrowUpRight className={styles.arrow} aria-hidden="true" />
                   </span>
-                </Link>
-              );
-            })}
+                </div>
+                <p className="mt-2 text-sm text-muted">
+                  {program.qtyMin}–{program.qtyMax} получателей
+                </p>
+                <div className="mx-auto mt-auto w-3/4 max-w-[270px] pt-1">
+                  <Kit program={program.id} />
+                </div>
+                <p className="mt-2 text-sm leading-normal text-ink/75">{program.description}</p>
+              </Link>
+            ))}
           </div>
-          <p className="mt-4 text-fine text-muted">
-            Сценарии помогают описать задачу. Наличие, стоимость и срок подтвердим перед
-            согласованием заказа.
+          <p className="mt-4 text-sm text-muted">
+            Примеры для планирования. Состав, стоимость и сроки уточним до согласования.
           </p>
         </section>
-        {/* Одна фраза — главный жест продукта, крупно, до шагов. */}
+        <section
+          id="demo"
+          className="mx-auto mt-16 grid max-w-[1300px] scroll-mt-28 items-center gap-6 rounded-[30px] bg-ink p-6 text-white sm:p-10 lg:grid-cols-[2fr_3fr]"
+        >
+          <div>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              От заявки до приёмки
+            </h2>
+            <p className="mt-4 max-w-md text-white/75">
+              Посмотрите, как покупатель выбирает вариант закупки, отслеживает доставку и получает
+              документы.
+            </p>
+          </div>
+          <DemoVideo />
+        </section>
+        {/* Пример заявки */}
         <section
           className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 sm:pt-20"
           aria-labelledby="phrase-heading"
@@ -371,7 +265,7 @@ export default function LandingPage() {
 
         <section
           id="how"
-          className="mx-auto max-w-6xl scroll-mt-8 px-5 pt-16 sm:px-8 sm:pt-24"
+          className="mx-auto max-w-6xl scroll-mt-28 px-5 pt-16 sm:px-8 sm:pt-24"
           aria-labelledby="how-heading"
         >
           <h2
@@ -398,7 +292,7 @@ export default function LandingPage() {
 
         <section
           id="roles"
-          className="mx-auto max-w-6xl scroll-mt-8 px-5 pt-20 sm:px-8 sm:pt-28"
+          className="mx-auto max-w-6xl scroll-mt-28 px-5 pt-20 sm:px-8 sm:pt-28"
           aria-labelledby="roles-heading"
         >
           <h2
@@ -415,7 +309,7 @@ export default function LandingPage() {
 
         <section
           id="why"
-          className="mx-auto max-w-6xl scroll-mt-8 px-5 pt-20 sm:px-8 sm:pt-28"
+          className="mx-auto max-w-6xl scroll-mt-28 px-5 pt-20 sm:px-8 sm:pt-28"
           aria-labelledby="why-heading"
         >
           <h2
@@ -439,7 +333,7 @@ export default function LandingPage() {
 
         <section
           id="who"
-          className="mx-auto max-w-6xl scroll-mt-8 px-5 pt-20 sm:px-8 sm:pt-28"
+          className="mx-auto max-w-6xl scroll-mt-28 px-5 pt-20 sm:px-8 sm:pt-28"
           aria-labelledby="who-heading"
         >
           <h2
@@ -471,8 +365,8 @@ export default function LandingPage() {
               Опишите задачу — мы вернёмся с вариантами.
             </h2>
             <p className="relative mt-3 max-w-xl text-white/75">
-              Честный статус: сервис готовится к первым пилотным закупкам. Если вам подходит —
-              напишите, и мы обсудим вашу задачу.
+              Сервис готовится к первым пилотным закупкам. Если вам подходит — напишите, и мы
+              обсудим вашу задачу.
             </p>
             <PrimaryCta className="relative mt-7" />
           </div>
