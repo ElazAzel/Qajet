@@ -62,7 +62,13 @@ function runBackup(t, config = {}, args = ['--verify']) {
   writeFileSync(trace, '');
   const result = spawnSync(
     process.execPath,
-    ['--import', pathToFileURL(hook).href, script, '--url=postgresql://postgres@127.0.0.1:54322/postgres', ...args],
+    [
+      '--import',
+      pathToFileURL(hook).href,
+      script,
+      '--url=postgresql://postgres@127.0.0.1:54322/postgres',
+      ...args,
+    ],
     {
       encoding: 'utf8',
       timeout: 10000,

@@ -29,9 +29,7 @@ test('the effective revision RPC fails closed when current_role() is NULL', () =
 
 test('the additive fix preserves every other line of the existing function', () => {
   const prior = definitions.find((entry) => entry.name === '0039_abandoned_randall_flagg.sql');
-  const fix = definitions.find(
-    (entry) => entry.name === '0059_quote_revision_authorization.sql',
-  );
+  const fix = definitions.find((entry) => entry.name === '0059_quote_revision_authorization.sql');
   assert.ok(fix && prior);
   assert.equal(
     fix.definition,
