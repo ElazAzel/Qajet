@@ -81,7 +81,8 @@ export async function BuyerOrderView({ orderId }: { orderId: string }) {
               </div>
               <div className="text-right text-fine text-muted">
                 <p>
-                  Срок {order.plan.etaDate ?? '—'} · запас {order.plan.slackDays ?? '—'} дн.
+                  Срок {formatDate(order.plan.etaDate, { day: 'numeric', month: 'long' })} · запас{' '}
+                  {order.plan.slackDays ?? '—'} дн.
                 </p>
                 <p>
                   {order.plan.supplierCount} {supplierCountLabel(order.plan.supplierCount)}

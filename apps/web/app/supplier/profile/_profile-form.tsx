@@ -165,7 +165,7 @@ export function SupplierProfileForm({
           {pending ? 'Сохраняю…' : 'Сохранить профиль'}
         </Button>
       ) : (
-        <p className="text-fine text-muted">Изменять профиль может только owner компании.</p>
+        <p className="text-fine text-muted">Изменять профиль может только владелец компании.</p>
       )}
       {error && (
         <p role="alert" className="text-fine text-signal">

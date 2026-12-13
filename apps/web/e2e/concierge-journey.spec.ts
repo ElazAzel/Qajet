@@ -49,7 +49,7 @@ test('консьерж: заказ с отбракованными КП → за
     const rfqUrl = supplier.url();
     await supplier.getByLabel('Цена за ед., ₸').first().fill('4500');
     await supplier.getByLabel('Срок, дней').first().fill('10');
-    await supplier.getByLabel('Setup fee, ₸').first().fill('0');
+    await supplier.getByLabel('Подготовка, разово, ₸').first().fill('0');
     await supplier.getByLabel('Мин. партия, шт.').first().fill('1');
     // Отправка без подтверждения теперь двухшаговая: первое нажатие предупреждает
     // (аудит F1), второе отправляет. Политика отбраковки при этом не изменилась,
@@ -90,7 +90,7 @@ test('консьерж: заказ с отбракованными КП → за
     await expect(supplier.getByText('Подтвердите, что можете исполнить позицию')).toBeVisible();
     await supplier.getByLabel('Цена за ед., ₸').first().fill('4500');
     await supplier.getByLabel('Срок, дней').first().fill('10');
-    await supplier.getByLabel('Setup fee, ₸').first().fill('0');
+    await supplier.getByLabel('Подготовка, разово, ₸').first().fill('0');
     await supplier.getByLabel('Мин. партия, шт.').first().fill('1');
     await supplier
       .getByRole('checkbox', {
@@ -190,7 +190,7 @@ test('консьерж: заказ с отбракованными КП виде
     await supplier.waitForURL(/\/supplier\/rfq\//);
     await supplier.getByLabel('Цена за ед., ₸').first().fill('4500');
     await supplier.getByLabel('Срок, дней').first().fill('10');
-    await supplier.getByLabel('Setup fee, ₸').first().fill('0');
+    await supplier.getByLabel('Подготовка, разово, ₸').first().fill('0');
     await supplier.getByLabel('Мин. партия, шт.').first().fill('1');
     await supplier.getByRole('button', { name: 'Отправить КП' }).click();
     await supplier.getByRole('button', { name: 'Всё равно отправить без подтверждения' }).click();
@@ -236,6 +236,27 @@ test('консьерж: строка доски показывает срок и
     await expect(row.getByText(/Поставщики/)).toBeVisible();
     // И срок: фикстура ставит его в будущем, поэтому просрочки быть не должно.
     await expect(row.getByText(/к \d|срок сегодня|срок не указан/)).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+/**
+ * Открытый заказ отмечен на доске: консьерж видит, где он, не сверяя названия
+ * в двух колонках. Отметка — aria-current, её слышит и скринридер.
+ */
+test('консьерж: открытый заказ отмечен на доске', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const { title, orderUrl } = await createRfqSentOrder(browser, { name: 'concierge-current' });
+
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  try {
+    await loginAs(page, 'concierge@demo.qajet.kz');
+    await page.goto(orderUrl);
+    const current = page.getByTestId('list').locator('[aria-current="page"]');
+    await expect(current).toHaveCount(1);
+    await expect(current).toContainText(title);
   } finally {
     await context.close();
   }

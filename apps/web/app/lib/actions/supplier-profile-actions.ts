@@ -27,7 +27,7 @@ export type SupplierProfileInput = z.infer<typeof supplierProfileSchema>;
 export async function updateSupplierProfile(rawInput: SupplierProfileInput): Promise<ActionResult> {
   const user = await requireCurrentUser();
   if (orderActorFor(user) !== 'supplier' || user.role !== 'owner' || !user.companyId) {
-    return { ok: false, error: 'Профиль поставщика может менять только owner' };
+    return { ok: false, error: 'Профиль поставщика может менять только владелец компании' };
   }
   const parsed = supplierProfileSchema.safeParse(rawInput);
   if (!parsed.success) return { ok: false, error: 'Проверьте категории, возможности и ссылки' };

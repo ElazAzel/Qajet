@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { requireActor, shellUserFrom } from '../lib/current-user';
 
 const NAV_ITEMS = [
-  { key: 'inbox', label: 'RFQ', href: '/supplier', icon: <Inbox size={18} /> },
+  { key: 'inbox', label: 'Запросы', href: '/supplier', icon: <Inbox size={18} /> },
   { key: 'orders', label: 'Заказы', href: '/supplier#orders', icon: <ClipboardList size={18} /> },
   { key: 'growth', label: 'Рост', href: '/supplier/growth', icon: <TrendingUp size={18} /> },
   {

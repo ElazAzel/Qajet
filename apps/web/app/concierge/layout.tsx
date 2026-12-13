@@ -1,7 +1,6 @@
 import { Stamp } from '@qajet/ui/motion';
 import { ConciergeShell, KeyboardListNav } from '@qajet/ui/shell';
 import { AlertCircle, LayoutList } from 'lucide-react';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { formatBoardDeadline } from '../lib/board-row';
@@ -15,6 +14,7 @@ import {
   ORDER_TURN,
   type OrderState,
 } from '../lib/order-state';
+import { BoardLink } from './_board-link';
 import { IntakeButton } from './_intake-button';
 
 // «Шаблоны» убраны из навигации — /concierge/templates не реализован, вёл на 404.
@@ -168,12 +168,7 @@ export default async function ConciergeLayout({ children }: { children: ReactNod
                 {board.map((row) => {
                   const deadline = formatBoardDeadline(row.deadlineDate, today);
                   return (
-                    <Link
-                      key={row.id}
-                      href={`/concierge/orders/${row.id}`}
-                      data-kbd-row
-                      className="flex flex-col gap-1.5 border-b border-rule px-4 py-3 hover:bg-page"
-                    >
+                    <BoardLink key={row.id} href={`/concierge/orders/${row.id}`}>
                       <span className="text-sm font-semibold text-ink">{row.title}</span>
                       <span className="text-fine text-muted">{row.buyerCompany}</span>
                       {/* Ответ на утренний вопрос: у кого мяч и что горит (F6).
@@ -194,7 +189,7 @@ export default async function ConciergeLayout({ children }: { children: ReactNod
                             бы проверки сценариев неоднозначными. */}
                         {row.blocked && <Stamp tone="signal">Заблокирован</Stamp>}
                       </span>
-                    </Link>
+                    </BoardLink>
                   );
                 })}
               </div>

@@ -12,6 +12,7 @@ import {
   useDefaultLayout,
 } from 'react-resizable-panels';
 import { cn } from '../lib/cn';
+import { PanelSlide } from '../motion/panel-slide';
 import { ShellLayout, type ShellNavItem, type ShellUser } from './shell-layout';
 
 /**
@@ -106,7 +107,9 @@ export function ConciergeShell({
           <Panel id="detail" minSize="40%">
             <div className="relative h-full overflow-y-auto bg-page">
               {/* Отступ карточки задаёт оболочка — одинаково в обеих раскладках. */}
-              <div className="h-full p-6">{detail}</div>
+              <PanelSlide panelKey={pathname} className="h-full p-6">
+                {detail}
+              </PanelSlide>
               {overlayPanel}
             </div>
           </Panel>
@@ -123,7 +126,9 @@ export function ConciergeShell({
             <ArrowLeft size={14} aria-hidden="true" />
             Все заказы
           </Link>
-          <div className="px-6 py-6">{detail}</div>
+          <PanelSlide panelKey={pathname} className="px-6 py-6">
+            {detail}
+          </PanelSlide>
           {overlayPanel}
         </div>
       </div>

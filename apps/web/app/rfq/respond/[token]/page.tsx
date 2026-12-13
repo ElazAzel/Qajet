@@ -29,7 +29,7 @@ export default async function PublicRfqResponsePage({
           QAJET
         </Link>
         <span className="mx-1.5">›</span>
-        <span className="font-medium text-ink">Ответ на RFQ</span>
+        <span className="font-medium text-ink">Ответ на запрос</span>
       </p>
       <h1 className="text-2xl font-extrabold text-ink">{detail.request.title}</h1>
       <p className="mt-1.5 text-fine text-muted">

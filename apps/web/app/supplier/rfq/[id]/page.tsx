@@ -82,7 +82,7 @@ export default async function SupplierRfqPage({ params }: { params: Promise<{ id
           Главная
         </Link>
         <span className="mx-1.5">›</span>
-        <span className="font-medium text-ink">Ответ на RFQ</span>
+        <span className="font-medium text-ink">Ответ на запрос</span>
       </p>
 
       <h1 className="text-2xl font-extrabold">{request.title}</h1>

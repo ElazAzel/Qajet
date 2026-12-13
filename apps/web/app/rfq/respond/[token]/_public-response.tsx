@@ -32,7 +32,7 @@ export function PublicRfqResponse({ token, detail }: { token: string; detail: Pu
     return <StatusMessage>КП уже отправлено. Спасибо за ответ.</StatusMessage>;
   }
   if (detail.status === 'declined') {
-    return <StatusMessage>По этому RFQ уже зафиксирован отказ.</StatusMessage>;
+    return <StatusMessage>По этому запросу уже зафиксирован отказ.</StatusMessage>;
   }
   if (detail.status === 'sent') return <QuickResponse token={token} />;
   return <PublicQuoteForm token={token} items={detail.items} />;
