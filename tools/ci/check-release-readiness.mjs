@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { launchProblems } from './launch-contract.mjs';
 import { isReadyResponse, releaseManifestProblems } from './release-contract.mjs';
 
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -86,7 +87,9 @@ const readinessFile = resolve(
 if (existsSync(readinessFile)) {
   try {
     const readiness = JSON.parse(readFileSync(readinessFile, 'utf8'));
-    for (const problem of releaseManifestProblems(readiness, strict, expectedSha)) {
+    const problems = releaseManifestProblems(readiness, strict, expectedSha);
+    if (strict) problems.push(...launchProblems(readiness?.launch, expectedSha));
+    for (const problem of problems) {
       console.error(`Release gate: ${problem}.`);
       readinessProblems++;
     }

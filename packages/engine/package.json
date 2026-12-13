@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./money": "./src/money/index.ts",
+    "./economics": "./src/economics/index.ts",
     "./intake": "./src/intake/parse.ts",
     "./catalog": "./src/catalog/index.ts",
     "./estimate": "./src/estimate/estimate.ts",

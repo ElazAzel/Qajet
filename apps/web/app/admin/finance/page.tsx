@@ -3,6 +3,7 @@ import { Card, formatKzt, StatTile } from '@qajet/ui/primitives';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { requireActor } from '../../lib/current-user';
 import { formatDateTime } from '../../lib/dates';
+import { Economics } from './economics';
 
 type PaymentFactRow = {
   id: string;
@@ -96,6 +97,7 @@ export default async function AdminFinancePage() {
           note="Не участвуют в разрешении стадии"
         />
       </Stagger>
+      <Economics />
 
       <Reveal delay={0.12}>
         <Card>
