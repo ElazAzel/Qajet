@@ -4,8 +4,10 @@ import { usePrefersReducedMotion } from '@qajet/ui/motion';
 import { type CSSProperties, useEffect, useRef } from 'react';
 import { Visual } from '../_components/visual';
 import styles from './hero-kit.module.css';
+import { usePhotoMask } from './use-photo-mask';
 
 export function HeroKit() {
+  const mask = usePhotoMask();
   const scene = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
   useEffect(() => {
@@ -54,15 +56,7 @@ export function HeroKit() {
                 asset={`1/${name}`}
                 sizes="(min-width:768px) 42vw, 90vw"
                 priority
-                onLoad={
-                  name === 'bottle'
-                    ? ({ currentTarget }) =>
-                        currentTarget.parentElement?.style.setProperty(
-                          '--photo',
-                          `url("${currentTarget.currentSrc}")`,
-                        )
-                    : undefined
-                }
+                ref={name === 'bottle' ? mask : undefined}
               />
               {name === 'bottle' && <span className={styles.shine} />}
             </div>

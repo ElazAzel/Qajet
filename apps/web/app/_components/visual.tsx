@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 
-type Props = Pick<ComponentProps<'img'>, 'className' | 'onLoad'> & {
+type Props = Pick<ComponentProps<'img'>, 'className' | 'ref'> & {
   asset: string;
   sizes: string;
   height?: number;

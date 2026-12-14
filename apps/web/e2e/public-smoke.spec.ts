@@ -162,7 +162,7 @@ test('service worker не предзагружает демо-видео', async
   expect(response.ok()).toBe(true);
   const sw = await response.text();
   expect(sw).not.toContain('qajet-demo.mp4');
-  expect(sw).not.toContain('/visual/');
+  expect(sw).not.toMatch(/\/visual[\\/]/);
   expect(sw).not.toMatch(/qajet-role-[a-z]+\.mp4/);
 });
 
@@ -256,4 +256,30 @@ test('слои набора доступны при отключённом дв�
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(1);
   }
+});
+
+test('набор реагирует на прокрутку и сохраняет маску блика после загрузки', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1440, height: 940 });
+  await page.goto('/');
+  const bottle = page.locator('img[src^="/visual/1/bottle"]');
+  await expect
+    .poll(() =>
+      bottle.evaluate((img) =>
+        getComputedStyle(img.parentElement as HTMLElement).getPropertyValue('--photo'),
+      ),
+    )
+    .toContain('/visual/1/bottle');
+  await page.evaluate(() => window.scrollTo({ top: 410, behavior: 'instant' }));
+  await expect
+    .poll(() =>
+      bottle.evaluate((img) => Number(getComputedStyle(img.parentElement as HTMLElement).opacity)),
+    )
+    .toBeLessThan(0.95);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect
+    .poll(() =>
+      bottle.evaluate((img) => getComputedStyle(img.parentElement as HTMLElement).opacity),
+    )
+    .toBe('1');
 });

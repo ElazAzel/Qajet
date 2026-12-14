@@ -1,6 +1,5 @@
 'use client';
 
-import { Reveal } from '@qajet/ui/motion';
 import Link from 'next/link';
 import { useActionState, useEffect, useState } from 'react';
 import {
@@ -32,7 +31,7 @@ export function LoginForm({ resumeProgramBrief = false }: { resumeProgramBrief?:
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-page px-6">
-      <Reveal className="w-full max-w-sm rounded-card border border-rule bg-surface p-6">
+      <section className="w-full max-w-sm rounded-card border border-rule bg-surface p-6">
         <h1 className="text-lg font-extrabold text-ink">Вход в QAJET</h1>
         <p className="mt-1 text-fine text-muted">Один закупочный партнёр. Один вход.</p>
         {brief && (
@@ -99,7 +98,7 @@ export function LoginForm({ resumeProgramBrief = false }: { resumeProgramBrief?:
             </div>
           </div>
         )}
-      </Reveal>
+      </section>
     </div>
   );
 }

@@ -1,11 +1,13 @@
 .strip {
+  grid-column: 1 / -1;
+  min-width: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
-  margin-top: 40px;
+  margin-top: 8px;
 }
 .frame {
-  overflow: hidden;
+  overflow: clip;
   aspect-ratio: 4 / 5;
   border-radius: 20px;
 }
@@ -30,7 +32,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .frame {
+    .strip {
       view-timeline-name: --craft;
     }
     .frame img {

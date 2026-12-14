@@ -81,13 +81,9 @@ function PublicQuoteForm({
   token: string;
   items: PublicRfqItem[];
 }) {
-  const router = useRouter();
   const [drafts, setDrafts] = useState<Record<string, Record<string, string>>>({});
   const [warned, setWarned] = useState(false);
-  const { run, pending, error } = useAsyncAction(submitQuoteByLink, () => {
-    onSent();
-    router.refresh();
-  });
+  const { run, pending, error } = useAsyncAction(submitQuoteByLink, onSent);
 
   function patch(itemId: string, field: string, value: string) {
     setDrafts((current) => ({
