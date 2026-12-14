@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, CirclePlay } from 'lucide-react';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { DemoVideo } from './_landing/demo-video';
+import { FinalKit } from './_landing/final-kit';
 import { PublicHeader } from './_landing/header';
 import { HeroKit } from './_landing/hero-kit';
 import { Kit } from './_landing/kit';
@@ -355,7 +356,7 @@ export default function LandingPage() {
             кнопка «Обсудить задачу» из шапки не видна. */}
         <section
           aria-labelledby="cta-heading"
-          className="mx-auto mt-16 mb-5 grid max-w-[1300px] items-center gap-x-10 overflow-hidden rounded-[30px] bg-ink p-6 py-10 text-white sm:mt-28 sm:p-10 lg:grid-cols-[3fr_2fr] lg:px-14"
+          className="mx-auto mt-16 mb-5 grid max-w-[1300px] items-center gap-x-10 overflow-hidden rounded-[30px] bg-[#14141A] p-6 py-10 text-white sm:mt-28 sm:p-10 lg:grid-cols-[3fr_2fr] lg:px-14"
         >
           <div className="lg:py-10">
             <h2 id="cta-heading" className={HEADING}>
@@ -377,8 +378,8 @@ export default function LandingPage() {
               </a>
             </div>
           </div>
-          <div className="mx-auto mt-6 hidden w-full max-w-[420px] sm:block lg:mt-0">
-            <Kit program="team-gifts" />
+          <div className="mx-auto mt-6 w-full max-w-[420px] lg:mt-0">
+            <FinalKit />
           </div>
         </section>
       </main>
