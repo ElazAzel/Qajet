@@ -69,13 +69,15 @@ export function Kit({ program }: { program: ProgramId }) {
               </text>
             </g>
           </g>
-          <g className={styles.book} transform="translate(41 233) rotate(-12 119 87)">
-            <path d="M30 123C23 -28 235 -19 227 121L213 145 31 139Z" fill={fill('side')} />
-            <path d="M35 123Q115 96 221 130L272 172Q211 197 154 163L36 139Z" fill={ink} />
-            <path d="M84 112Q89 18 141 16Q201 25 207 117" fill={fill('lid')} />
-            <text x="103" y="88" fontWeight="800" fontSize="28" fill={ink}>
-              QAJET
-            </text>
+          <g className={styles.book}>
+            <g transform="translate(41 233) rotate(-12 119 87)">
+              <path d="M30 123C23 -28 235 -19 227 121L213 145 31 139Z" fill={fill('side')} />
+              <path d="M35 123Q115 96 221 130L272 172Q211 197 154 163L36 139Z" fill={ink} />
+              <path d="M84 112Q89 18 141 16Q201 25 207 117" fill={fill('lid')} />
+              <text x="103" y="88" fontWeight="800" fontSize="28" fill={ink}>
+                QAJET
+              </text>
+            </g>
           </g>
         </>
       ) : (
