@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Почему 50 футболок дороже за штуку, чем 200</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #14141a; font: 17px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  main { max-width: 1180px; margin: auto; padding: 40px 20px 64px; }
+  h1 { margin: 0; max-width: 820px; font-size: clamp(32px, 5vw, 56px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 600; }
+  .lead { max-width: 640px; margin: 16px 0 32px; color: #5b5b66; }
+  .grid { display: grid; gap: 32px; }
+  .stage { background: #edebfb; border-radius: 28px; padding: 12px; }
+  svg { display: block; width: 100%; height: auto; }
+  [data-part] { transition: opacity 0.2s; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  button { min-height: 44px; padding: 0 18px; border: 1px solid #dcdce4; border-radius: 99px; background: #fff; color: inherit; font: 600 15px/1 inherit; font-family: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: #6a5acd; background: #edebfb; color: #5546b8; }
+  :focus-visible { outline: 3px solid #6a5acd; outline-offset: 3px; }
+  #about { min-height: 76px; margin: 14px 0 0; }
+  label { display: flex; justify-content: space-between; gap: 16px; font-weight: 600; }
+  input { width: 100%; height: 44px; margin: 0 0 12px; accent-color: #6a5acd; }
+  output { font-variant-numeric: tabular-nums; }
+  .unit { margin: 12px 0 4px; font-size: 52px; line-height: 1; letter-spacing: -0.04em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bar { display: flex; height: 40px; margin: 20px 0 12px; border-radius: 10px; overflow: hidden; background: #f4f4f6; }
+  .bar i { display: block; }
+  dl { margin: 0; }
+  dl div { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #ececf1; }
+  dt { flex: 1; } dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; }
+  .note { margin-top: 20px; font-size: 14px; color: #5b5b66; }
+  @media (min-width: 900px) { .grid { grid-template-columns: 7fr 5fr; gap: 56px; } main { padding-top: 64px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Почему 50 футболок дороже за штуку, чем 200</h1>
+  <p class="lead">Станок готовят один раз на весь тираж. Двигайте ползунок тиража и смотрите, как эта работа делится между футболками.</p>
+  <div class="grid">
+    <section aria-label="Как печатают футболку">
+      <div class="stage"><svg id="press" viewBox="0 0 640 470" role="img" aria-label="Стол с футболкой, печатная форма и ракель"></svg></div>
+      <div class="tabs" id="tabs"></div>
+      <p id="about" aria-live="polite"></p>
+    </section>
+    <section aria-label="Из чего складывается цена">
+      <label for="qty">Тираж <output id="qtyOut"></output></label>
+      <input id="qty" type="range" min="20" max="300" step="10" value="50">
+      <label for="colors">Цветов в макете <output id="colorsOut"></output></label>
+      <input id="colors" type="range" min="1" max="4" value="2">
+      <p class="unit" id="unit"></p>
+      <div id="total"></div>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <dl id="parts"></dl>
+      <p id="compare"></p>
+      <p class="note">Цифры условные: футболка 2 500 ₸, подготовка одной формы 15 000 ₸, один прогон 150 ₸. Они показывают принцип. Это не цены QAJET и не предложение.</p>
+    </section>
+  </div>
+</main>
+<script>
+const MODEL = { shirt: 2500, setup: 15000, pass: 150 };
+const INKS = ['#6a5acd', '#14141a', '#ff8f5a', '#9bbf1e'];
+const $ = (id) => document.getElementById(id);
+const money = (n) => `${Math.round(n).toLocaleString('ru-RU')} ₸`;
+function price(qty, colors) {
+  const setup = (MODEL.setup * colors) / qty, print = MODEL.pass * colors;
+  return { shirt: MODEL.shirt, print, setup, unit: MODEL.shirt + print + setup };
+}
+const PARTS = {
+  all: ['Весь цикл', 'Форма опускается, ракель проводит краску, форма поднимается. Для каждого цвета цикл повторяется.'],
+  screen: ['Форма', 'Рама с сеткой. Краска проходит только там, где сетка открыта. Для каждого цвета делают свою форму. Это главная разовая работа.'],
+  blade: ['Ракель', 'Резиновое лезвие продавливает краску через сетку. Одно движение на цвет, и так для каждой футболки.'],
+  shirt: ['Футболка', 'Лежит на столе неподвижно, чтобы цвета совпали. Размеры нужны заранее: тираж закупают сразу.'],
+};
+let focus = 'all', colors = 2;
+const iso = (x, y, z) => [320 + (x - y) * 0.866, 290 + (x + y) * 0.5 - z];
+const path = (pts) => `M${pts.map((p) => iso(...p).map((n) => n.toFixed(1)).join(' ')).join('L')}Z`;
+const rect = (a, b, z) => path([[-a, -b, z], [a, -b, z], [a, b, z], [-a, b, z]]);
+const dim = (part) => `data-part="${part}" opacity="${focus === 'all' || focus === part ? 1 : 0.22}"`;
+// Вся картинка — функция одного числа: положения цикла.
+function draw(cycle) {
+  const color = Math.floor(cycle) % colors, p = cycle % 1;
+  const ease = (v) => { const c = Math.min(1, Math.max(0, v)); return c * c * (3 - 2 * c); };
+  const height = 24 + 120 * (1 - ease(p / 0.2) + ease((p - 0.8) / 0.2));
+  const sweep = -70 + 140 * ease((p - 0.25) / 0.5);
+  const printed = p > 0.8 ? color + 1 : color;
+  const st = 'stroke="#14141a" stroke-width="1.5" stroke-linejoin="round"';
+  const shirt = [[-70,-105,8],[-30,-105,8],[-18,-92,8],[18,-92,8],[30,-105,8],[70,-105,8],[128,-62,8],[104,-32,8],[78,-50,8],[78,110,8],[-78,110,8],[-78,-50,8],[-104,-32,8],[-128,-62,8]];
+  let s = `<g ${dim('shirt')}><path d="${rect(92, 122, 0)}" fill="#dcdce4" ${st}/><path d="${path(shirt)}" fill="#fff" ${st}/>`;
+  for (let i = 0; i < printed; i++) s += mark(i, 9, INKS[i]);
+  s += `</g><g ${dim('screen')}><path fill-rule="evenodd" d="${rect(100, 112, height)}${rect(80, 92, height)}" fill="#b9b3e6" ${st}/><path d="${rect(80, 92, height)}" fill="#fff" fill-opacity=".55" ${st}/>${mark(color, height, INKS[color])}</g>`;
+  const z = height + 4;
+  s += `<g ${dim('blade')}><path d="${path([[-68, sweep, z], [68, sweep, z], [68, sweep, z + 34], [-68, sweep, z + 34]])}" fill="${INKS[color]}" ${st}/><path d="${path([[-74, sweep, z + 34], [74, sweep, z + 34], [74, sweep, z + 50], [-74, sweep, z + 50]])}" fill="#14141a"/></g>`;
+  s += `<text x="24" y="36" font-size="17" font-weight="600" fill="#14141a">Цвет ${color + 1} из ${colors}</text>`;
+  $('press').innerHTML = s;
+}
+function mark(i, z, fill) {
+  const x = i % 2 ? 4 : -44, y = i > 1 ? 4 : -44;
+  return `<path d="${path([[x, y, z], [x + 40, y, z], [x + 40, y + 40, z], [x, y + 40, z]])}" fill="${fill}"/>`;
+}
+function update() {
+  const qty = Number($('qty').value);
+  colors = Number($('colors').value);
+  const now = price(qty, colors);
+  $('qtyOut').value = `${qty} шт.`; $('colorsOut').value = colors;
+  $('unit').textContent = money(now.unit);
+  $('total').textContent = `за штуку, ${money(now.unit * qty)} за тираж`;
+  const rows = [['Футболка', now.shirt, '#dcdce4'], ['Печать', now.print, '#14141a'], ['Подготовка форм', now.setup, '#6a5acd']];
+  $('bar').innerHTML = rows.map(([, v, c]) => `<i style="width:${(v / now.unit) * 100}%;background:${c}"></i>`).join('');
+  $('parts').innerHTML = rows.map(([n, v, c]) => `<div><span class="dot" style="background:${c}"></span><dt>${n}</dt><dd>${money(v)}</dd></div>`).join('');
+  $('compare').textContent = `При этом макете: 50 штук — по ${money(price(50, colors).unit)}, 200 штук — по ${money(price(200, colors).unit)}.`;
+}
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function select(id) {
+  focus = id;
+  $('about').textContent = PARTS[id][1];
+  for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.id === id);
+  if (still) draw(0.1);
+}
+for (const [id, [name]] of Object.entries(PARTS)) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.id = id; b.textContent = name; b.onclick = () => select(id);
+  $('tabs').append(b);
+}
+$('qty').oninput = $('colors').oninput = () => { update(); if (still) draw(0.1); };
+update(); select('all');
+if (!still) requestAnimationFrame(function loop(t) { draw(t / 3200); requestAnimationFrame(loop); });
+</script>
+</body>
+</html>

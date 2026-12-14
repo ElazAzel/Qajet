@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Ролик «Один набор»: 30 секунд, 9:16, без звука</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 540px; height: 960px; overflow: hidden; background: #edebfb; color: #14141a; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; position: relative; }
+  body > * { position: absolute; }
+  h1 { left: 40px; right: 40px; top: 96px; font-size: 48px; line-height: 1.06; letter-spacing: -0.04em; font-weight: 600; }
+  #kit { left: 70px; top: 310px; width: 400px; height: 500px; }
+  #kit img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tag { padding: 11px 16px; border-radius: 14px; background: #fff; border: 1.5px solid #14141a; font-size: 20px; font-weight: 600; white-space: nowrap; }
+  .row { left: 40px; width: 460px; height: 76px; padding: 0 22px; border-radius: 18px; background: #fff; display: flex; align-items: center; justify-content: space-between; font-size: 24px; font-weight: 600; }
+  .row span { font-size: 20px; }
+  #brand { left: 40px; top: 44px; font-size: 26px; font-weight: 800; }
+</style>
+<div id="brand">QAJET</div>
+<h1 id="title">Сколько подрядчиков нужно на один набор?</h1>
+<div id="kit"></div>
+<script>
+// Сюжет по схеме Anima: вопрос → проблема → усиление → поворот → развязка → действие.
+const SCENES = [
+  [0, 'Сколько подрядчиков нужно на один набор?'],
+  [4.5, 'Четыре. И каждому нужен ответ от вас'],
+  [10.5, 'Один опаздывает — ждут все'],
+  [16, 'А можно вести всё через одного'],
+  [21.5, 'Один договор. Один план. Одна дата.'],
+  [26, 'Соберите набор: повод, тираж, бюджет'],
+];
+const LAYERS = ['box', 'notebook', 'tumbler', 'shirt'];
+const PACK = { box: 0, notebook: 45, tumbler: 110, shirt: 285 };
+const TAGS = [['Какие размеры?', 270, 330], ['Где ставим логотип?', 30, 475], ['Макет утверждён?', 290, 610], ['Когда привезут вещи?', 30, 755]];
+const PLAN = [['Футболки', 'готово'], ['Термокружки', 'готово'], ['Блокноты', 'опоздание 5 дней'], ['Сборка', 'ждёт']];
+const DEAL = [['Договор', 'один'], ['План', 'согласован'], ['Дата', 'одна на весь набор']];
+const el = (tag, cls, html) => { const n = document.createElement(tag); n.className = cls; n.innerHTML = html; document.body.append(n); return n; };
+const kit = document.getElementById('kit'), title = document.getElementById('title');
+const imgs = LAYERS.map((id) => { const i = new Image(); i.src = `../../../apps/web/public/landing/anatomy/${id}.svg`; kit.append(i); return i; });
+const tags = TAGS.map(([t, x, y]) => { const n = el('div', 'tag', t); n.style.left = `${x}px`; n.style.top = `${y}px`; return n; });
+const rows = (list) => list.map(([a, b], i) => { const n = el('div', 'row', `${a}<span>${b}</span>`); n.style.top = `${360 + i * 92}px`; return n; });
+const plan = rows(PLAN), deal = rows(DEAL);
+plan[2].style.background = '#ffd9c7';
+for (const n of deal) { n.style.background = '#14141a'; n.style.color = '#fff'; n.lastChild.style.color = '#d4ff3f'; }
+const ease = (v) => { const c = Math.min(1, Math.max(0, v)); return 1 - (1 - c) ** 3; };
+const span = (t, from, to) => Math.min(ease((t - from) / 0.5), 1 - ease((t - to + 0.35) / 0.35));
+const show = (n, v, dy = 24) => { n.style.opacity = v; n.style.transform = `translateY(${(1 - v) * dy}px)`; };
+/** Кадр зависит только от времени: одинаковый запуск даёт одинаковый ролик. */
+window.render = (t) => {
+  const i = SCENES.findLastIndex(([from]) => t >= from);
+  const [from, text] = SCENES[i], to = SCENES[i + 1]?.[0] ?? 99;
+  title.textContent = text;
+  show(title, i === 0 ? 1 : span(t, from, to), 14);
+  const open = t < 16 ? ease((t - 0.6) / 1.6) : 1 - ease((t - 21.8) / 1.6);
+  const visible = t < 16 ? 1 - ease((t - 10.2) / 0.4) : ease((t - 21.4) / 0.4);
+  kit.style.opacity = visible;
+  imgs.forEach((n, k) => { n.style.transform = `translateY(${PACK[LAYERS[k]] * (1 - open)}px)`; });
+  tags.forEach((n, k) => { show(n, span(t, 5.2 + k * 0.8, 10.5)); });
+  plan.forEach((n, k) => { show(n, span(t, 11 + k * 0.6, 16)); });
+  deal.forEach((n, k) => { show(n, span(t, 16.6 + k * 0.7, 21.5)); });
+};
+render(0);
+</script>
+</html>

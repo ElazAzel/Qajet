@@ -23,8 +23,8 @@ export default async function CollectionsPage({
           Соберите закупку под вашу задачу
         </h1>
         <p className="mt-3 max-w-2xl text-base text-muted">
-          Выберите повод и тираж. Состав обновится сразу. Для расчёта лимита на человека укажите
-          общий бюджет.
+          Выберите повод и тираж. Состав обновится сразу. Бюджет можно указать на человека или сразу
+          на всю закупку.
         </p>
         <BriefBuilder initialProgram={program.id} />
       </main>
