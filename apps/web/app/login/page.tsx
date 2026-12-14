@@ -1,3 +1,4 @@
+import { AccessLayout } from '../_components/access-layout';
 import { LoginForm } from './login-form';
 
 /**
@@ -19,5 +20,9 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ prepared?: string | string[] }>;
 }) {
-  return <LoginForm resumeProgramBrief={(await searchParams).prepared === 'program'} />;
+  return (
+    <AccessLayout>
+      <LoginForm resumeProgramBrief={(await searchParams).prepared === 'program'} />
+    </AccessLayout>
+  );
 }
