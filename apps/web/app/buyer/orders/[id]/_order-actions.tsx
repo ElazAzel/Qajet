@@ -4,6 +4,7 @@ import { useAsyncAction } from '@qajet/ui/hooks';
 import { Button, buttonClass } from '@qajet/ui/primitives';
 import Link from 'next/link';
 import { useState } from 'react';
+import { SuccessKit } from '../../../_components/success-kit';
 import {
   advanceOrderStage,
   rateSupplier,
@@ -24,11 +25,16 @@ export function ApprovePlanCta({ orderId }: { orderId: string }) {
   );
 }
 
-export function AcceptDeliveryCta({ orderId }: { orderId: string }) {
+export function AcceptDeliveryCta({ orderId, accepted }: { orderId: string; accepted: boolean }) {
+  const [confirmed, setConfirmed] = useState(false);
   const { run, pending, error } = useAsyncAction(
     (id: string) => advanceOrderStage(id, 'accepted'),
-    hapticSuccess,
+    () => {
+      setConfirmed(true);
+      hapticSuccess();
+    },
   );
+  if (accepted) return confirmed ? <SuccessKit /> : null;
   return (
     <div className="flex flex-col items-start gap-1.5">
       <Button variant="primary" loading={pending} onClick={() => run(orderId)}>

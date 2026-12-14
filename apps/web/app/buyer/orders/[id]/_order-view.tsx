@@ -158,10 +158,14 @@ export async function BuyerOrderView({ orderId }: { orderId: string }) {
         </Reveal>
       )}
 
-      {canAccept && (
+      {(canAccept || (actor === 'buyer' && order.state === 'accepted')) && (
         <Reveal className="mt-6" from="up">
-          <div id="accept" className="scroll-mt-24">
-            <AcceptDeliveryCta orderId={order.id} />
+          <div id={canAccept ? 'accept' : undefined} className="scroll-mt-24">
+            <AcceptDeliveryCta
+              key={order.id}
+              orderId={order.id}
+              accepted={order.state === 'accepted'}
+            />
           </div>
         </Reveal>
       )}
