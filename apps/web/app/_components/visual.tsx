@@ -16,7 +16,7 @@ export function Visual({
   smallOnly = false,
   ...props
 }: Props) {
-  const base = '/visual/' + asset;
+  const base = `/visual/${asset}`;
   return (
     <img
       {...props}
@@ -24,8 +24,8 @@ export function Visual({
       draggable={false}
       width={640}
       height={height}
-      src={base + '-640.webp'}
-      srcSet={smallOnly ? undefined : base + '-640.webp 640w, ' + base + '-1280.webp 1280w'}
+      src={`${base}-640.webp`}
+      srcSet={smallOnly ? undefined : `${base}-640.webp 640w, ${base}-1280.webp 1280w`}
       sizes={sizes}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}

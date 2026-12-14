@@ -46,12 +46,12 @@ export function HeroKit() {
         <div
           key={name}
           className={styles.layer}
-          style={{ '--delay': i * 60 + 'ms', '--depth': [4, 8, 14, 20][i] + 'px' } as CSSProperties}
+          style={{ '--delay': `${i * 60}ms`, '--depth': `${[4, 8, 14, 20][i]}px` } as CSSProperties}
         >
           <div className={styles.flight}>
             <div className={styles.art}>
               <Visual
-                asset={'1/' + name}
+                asset={`1/${name}`}
                 sizes="(min-width:768px) 42vw, 90vw"
                 priority
                 onLoad={
@@ -59,7 +59,7 @@ export function HeroKit() {
                     ? ({ currentTarget }) =>
                         currentTarget.parentElement?.style.setProperty(
                           '--photo',
-                          'url("' + currentTarget.currentSrc + '")',
+                          `url("${currentTarget.currentSrc}")`,
                         )
                     : undefined
                 }

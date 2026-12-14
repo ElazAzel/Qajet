@@ -2,6 +2,7 @@ import { cn } from '@qajet/ui/lib/cn';
 import { Reveal } from '@qajet/ui/motion';
 import Link from 'next/link';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { Visual } from '../../_components/visual';
 import {
   loadBuyerThreads,
   loadThreadAttachments,
@@ -46,6 +47,7 @@ export default async function BuyerMessagesPage({
       <Reveal>
         <h1 className="mb-5 text-3xl font-extrabold">Сообщения</h1>
         <div className="rounded-card border border-rule bg-surface p-8 text-center">
+          <Visual asset="8/messages" sizes="140px" className="mx-auto w-[140px] max-w-full" />
           <p className="text-sm font-semibold">Переписок пока нет</p>
           <p className="mx-auto mt-2 max-w-sm text-fine text-muted">
             Тред заводится вместе с заказом — как только вы отправите заявку и QAJET возьмёт её в
