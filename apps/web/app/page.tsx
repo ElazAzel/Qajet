@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { DemoVideo } from './_landing/demo-video';
 import { PublicHeader } from './_landing/header';
+import { HeroKit } from './_landing/hero-kit';
 import { Kit } from './_landing/kit';
 import { KitAnatomy } from './_landing/kit-anatomy';
 import { Questions } from './_landing/questions';
@@ -179,7 +180,7 @@ export default function LandingPage() {
         <section
           className={`${styles.hero} relative mx-auto grid max-w-[1440px] items-center rounded-[28px] px-6 pt-9 sm:rounded-[40px] sm:px-10 md:grid-cols-[1.1fr_1fr] md:py-8 lg:px-14`}
         >
-          <div className={styles.intro}>
+          <div>
             <h1 className="max-w-2xl text-[clamp(2.4rem,5vw,5rem)] leading-[1.02] font-semibold tracking-[-0.055em]">
               Мерч и наборы
               <br />
@@ -201,7 +202,7 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="mx-auto w-full max-w-[600px]">
-            <Kit program="welcome" />
+            <HeroKit />
           </div>
         </section>
         <section

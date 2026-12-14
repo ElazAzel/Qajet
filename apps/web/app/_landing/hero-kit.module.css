@@ -1,0 +1,87 @@
+.scene {
+  position: relative;
+  aspect-ratio: 1;
+  width: min(100%, 540px);
+  margin: auto;
+  pointer-events: none;
+}
+.layer,
+.flight,
+.art,
+.shine {
+  position: absolute;
+  inset: 0;
+}
+.art img {
+  width: 100%;
+  height: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene {
+    view-timeline-name: --kit;
+  }
+  .layer {
+    transition: transform 260ms ease-out;
+    transform: translate(calc(var(--x, 0) * var(--depth)), calc(var(--y, 0) * var(--depth)));
+  }
+  .flight {
+    animation: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--delay) backwards;
+  }
+  .layer:nth-child(2) {
+    --offset: translate(0, 20%) scale(0.63);
+  }
+  .layer:nth-child(3) {
+    --offset: translate(-16%, 40%) scale(0.5);
+  }
+  .layer:nth-child(4) {
+    --offset: translate(15%, 38%) scale(0.52);
+  }
+  @supports (animation-timeline: view()) {
+    .layer:not(:first-child) .art {
+      animation: fold linear both;
+      animation-timeline: --kit;
+      animation-range: exit 0% exit 85%;
+    }
+  }
+  @supports (mask-image: url("")) {
+    .art[style] .shine {
+      mask-image: var(--photo);
+      mask-size: 100% 100%;
+    }
+    .art[style] .shine::after {
+      content: "";
+      position: absolute;
+      inset: -10% auto -10% 0;
+      width: 7%;
+      background: #ffffff5c;
+      opacity: 0;
+      animation: glint 860ms ease-in-out 900ms;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: var(--offset, translateY(5%));
+  }
+}
+@keyframes fold {
+  to {
+    transform: var(--offset);
+    opacity: 0;
+  }
+}
+@keyframes glint {
+  from {
+    transform: translateX(-180%) skewX(-15deg);
+    opacity: 0;
+  }
+  25%,
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(1100%) skewX(-15deg);
+    opacity: 0;
+  }
+}

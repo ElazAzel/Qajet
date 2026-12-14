@@ -162,6 +162,7 @@ test('service worker не предзагружает демо-видео', async
   expect(response.ok()).toBe(true);
   const sw = await response.text();
   expect(sw).not.toContain('qajet-demo.mp4');
+  expect(sw).not.toContain('/visual/');
   expect(sw).not.toMatch(/qajet-role-[a-z]+\.mp4/);
 });
 
@@ -235,4 +236,24 @@ test('посадочная: не обещает того, что ещё не п�
   // §11.9: «проверенные» — только с раскрытием. Эффект по вычету ждёт бухгалтера.
   await expect(page.getByRole('main')).not.toContainText(/проверенн(ым|ые|ых) поставщик/i);
   await expect(page.getByRole('main')).not.toContainText(/налог/i);
+});
+
+test('слои набора доступны при отключённом движении и не сдвигают страницу', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const layers = page.locator('img[src^="/visual/1/"]');
+    await expect(layers).toHaveCount(4);
+    for (const layer of await layers.all()) {
+      await expect(layer).toHaveAttribute('fetchpriority', 'high');
+      await expect(layer).toHaveCSS('opacity', '1');
+      await expect
+        .poll(() => layer.evaluate((im: HTMLImageElement) => im.naturalWidth))
+        .toBeGreaterThan(0);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(1);
+  }
 });

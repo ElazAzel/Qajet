@@ -9,7 +9,11 @@ const withSerwist = withSerwistInit({
   reloadOnOnline: true,
   // В предзагрузку — только картинки из public/. Демо-ролик посадочной (2+ МБ)
   // туда попадать не должен: иначе его скачивал бы каждый, кто открыл сайт.
-  globPublicPatterns: ['**/*.{webp,png,jpg,jpeg,svg,ico}'],
+  // Загружаем visual/ по мере просмотра, включая варианты для разных экранов.
+  globPublicPatterns: [
+    '*.{webp,png,jpg,jpeg,svg,ico}',
+    '!(visual)/**/*.{webp,png,jpg,jpeg,svg,ico}',
+  ],
 });
 
 const nextConfig: NextConfig = {

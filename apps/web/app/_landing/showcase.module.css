@@ -2,8 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgb(255 255 255 / 0.93);
-  backdrop-filter: blur(16px);
+  background: white;
 }
 .nav a {
   display: inline-flex;
@@ -26,7 +25,7 @@
   transform: scaleX(1);
 }
 .hero {
-  background: linear-gradient(113deg, #f2f3fc 15%, #e5e5fc 69%, #d8d6f8);
+  background: #edebfb;
   overflow: hidden;
 }
 .kit {
@@ -124,9 +123,7 @@
   .change {
     animation: slide 0.38s ease-out;
   }
-  .hero .kit {
-    animation: arrive 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
+
   .box,
   .book,
   .bottle {
@@ -164,16 +161,6 @@
       animation-timeline: view();
       animation-range: entry 0% entry 95%;
     }
-  }
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translate(16px, 22px) rotate(4deg);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 @keyframes slide {
