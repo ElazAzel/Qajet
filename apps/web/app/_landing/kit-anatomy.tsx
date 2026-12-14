@@ -1,3 +1,4 @@
+import { Visual } from '../_components/visual';
 import styles from './kit-anatomy.module.css';
 
 /** Слои снизу вверх: так же они лежат в коробке и накладываются на схеме. */
@@ -33,17 +34,15 @@ export function KitAnatomy({ headingClass }: { headingClass: string }) {
     <div className={styles.layout}>
       <div className={styles.stage}>
         {PARTS.map((part) => (
-          <img
-            key={part.id}
-            src={`/landing/anatomy/${part.id}.svg`}
-            width={480}
-            height={600}
-            loading="lazy"
-            decoding="async"
-            alt=""
-            data-layer={part.id}
-            className={styles.layer}
-          />
+          <div className={styles.wrap} key={part.id}>
+            <Visual
+              asset={`3/${part.id}`}
+              height={800}
+              sizes="(min-width:1024px) 460px, 360px"
+              data-layer={part.id}
+              className={styles.layer}
+            />
+          </div>
         ))}
       </div>
       <div className="min-w-0">
