@@ -5,6 +5,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { DemoVideo } from './_landing/demo-video';
 import { PublicHeader } from './_landing/header';
 import { Kit } from './_landing/kit';
+import { KitAnatomy } from './_landing/kit-anatomy';
+import { Questions } from './_landing/questions';
 import { RoleVideos } from './_landing/role-videos';
 import styles from './_landing/showcase.module.css';
 import { CONTACTS } from './lib/contacts';
@@ -80,7 +82,7 @@ const STEPS: {
   },
   {
     title: 'Мы собираем предложения',
-    text: 'Рассылаем запрос проверенным поставщикам, уточняем условия и отсеиваем тех, кто не успеет или не подойдёт. Вы видите, чей сейчас ход и к какой дате ждать.',
+    text: 'Рассылаем запрос подходящим поставщикам, уточняем условия и отсеиваем тех, кто не успеет или не подойдёт. Вы видите, чей сейчас ход и к какой дате ждать.',
     visual: (
       <img
         src="/landing/step-status.webp"
@@ -95,7 +97,7 @@ const STEPS: {
   },
   {
     title: 'Вы выбираете вариант',
-    text: 'Рекомендуемый, дешевле или с запасом по сроку. Видно, из чего складывается цена: вариант, дешёвый по предложению поставщика, бывает дороже в итоге — из-за налогов. Мы это считаем.',
+    text: 'Рекомендуемый, дешевле или с запасом по сроку. Сравнивайте полную стоимость с доставкой, а не цену за штуку: дешёвая позиция бывает дороже в итоге из-за минимальной партии.',
     visual: (
       <div className="w-full rounded-card border border-rule bg-surface p-5 sm:p-8">
         <div className="space-y-6">
@@ -142,7 +144,7 @@ const REASONS = [
   },
   {
     title: 'Видно, почему дешевле',
-    text: 'Сравниваем не прайсы, а итог: сроки, минимальные партии, доставку и налоговые последствия выбора поставщика.',
+    text: 'Сравниваем не прайсы, а итог: сроки, минимальные партии и доставку.',
   },
   {
     title: 'Повторить — без повторного описания',
@@ -240,6 +242,13 @@ export default function LandingPage() {
           </p>
         </section>
         <section
+          id="anatomy"
+          aria-labelledby="anatomy-heading"
+          className={`${SECTION} pt-16 sm:pt-28`}
+        >
+          <KitAnatomy headingClass={HEADING} />
+        </section>
+        <section
           id="demo"
           className="mx-auto mt-16 grid max-w-[1300px] scroll-mt-28 items-center gap-6 rounded-[30px] bg-ink p-6 text-white sm:p-10 lg:grid-cols-[2fr_3fr]"
         >
@@ -328,6 +337,17 @@ export default function LandingPage() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section
+          id="questions"
+          aria-labelledby="questions-heading"
+          className={`${SECTION} grid gap-x-14 gap-y-8 pt-16 sm:pt-28 lg:grid-cols-[2fr_3fr]`}
+        >
+          <h2 id="questions-heading" className={HEADING}>
+            Вопросы перед первой закупкой
+          </h2>
+          <Questions />
         </section>
 
         {/* Финал: то же главное действие, что наверху, и живой контакт — с телефона

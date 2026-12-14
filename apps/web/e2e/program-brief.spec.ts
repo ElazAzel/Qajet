@@ -63,3 +63,20 @@ test('доступен на мобильном экране и с клавиат
   const audit = await new AxeBuilder({ page }).analyze();
   expect(audit.violations).toEqual([]);
 });
+
+test('бюджет на человека сам превращается в общий и следует за тиражом', async ({ page }) => {
+  await page.goto('/collections');
+  const total = page.getByLabel('Общий бюджет, ₸');
+  const perPerson = page.getByRole('button', { name: '10 000 ₸' });
+  await perPerson.click();
+  await expect(perPerson).toHaveAttribute('aria-pressed', 'true');
+  await expect(total).toHaveValue('500000');
+  await page.getByLabel('Количество получателей').fill('80');
+  await expect(total).toHaveValue('800000');
+  await expect(page.getByRole('complementary', { name: 'Итог брифа' })).toContainText('800 000 ₸');
+  // Своя сумма важнее подсказки.
+  await total.fill('650000');
+  await expect(perPerson).toHaveAttribute('aria-pressed', 'false');
+  await page.getByLabel('Количество получателей').fill('60');
+  await expect(total).toHaveValue('650000');
+});

@@ -11,6 +11,7 @@ import {
   getProgram,
   getProgramCatalogItem,
   getProgramItems,
+  PER_PERSON_BUDGETS,
   PROGRAM_BRIEF_STORAGE_KEY,
   PROGRAM_CITIES,
   PROGRAMS,
@@ -18,6 +19,7 @@ import {
   type ProgramId,
   parseProgramBrief,
   programBriefQuery,
+  totalBudgetKzt,
 } from '../lib/program-brief';
 
 const inputClass =
@@ -28,7 +30,10 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
   const program = getProgram(programId);
   const [qty, setQty] = useState(String(program.defaultQty));
   const [city, setCity] = useState<ProgramCity>('almaty');
-  const [budget, setBudget] = useState('');
+  const [ownBudget, setOwnBudget] = useState('');
+  const [perPerson, setPerPerson] = useState<number | null>(null);
+  // Лимит на человека следует за тиражом, своя сумма остаётся как введена.
+  const budget = perPerson === null ? ownBudget : totalBudgetKzt(perPerson, qty);
   const [date, setDate] = useState('');
   const [status, setStatus] = useState('');
   const today = almatyToday();
@@ -147,6 +152,28 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
                 Возможность и стоимость доставки подтвердим.
               </span>
             </label>
+            <fieldset className="sm:col-span-2">
+              <legend className="text-fine font-semibold">Бюджет на человека</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {PER_PERSON_BUDGETS.map((amount) => (
+                  <button
+                    key={amount}
+                    type="button"
+                    aria-pressed={amount === perPerson}
+                    onClick={() => {
+                      setPerPerson(amount);
+                      setStatus('');
+                    }}
+                    className={`min-h-11 rounded-full border px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple ${amount === perPerson ? 'border-purple bg-purple-10 text-purple' : 'border-rule bg-surface hover:border-purple/50'}`}
+                  >
+                    {amount.toLocaleString('ru-RU')} ₸
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-fine text-muted">
+                Это ваш лимит с доставкой, а не цена набора. Не знаете сумму — пропустите.
+              </p>
+            </fieldset>
             <label className="text-fine font-semibold">
               Общий бюджет, ₸
               <input
@@ -157,7 +184,10 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
                 step={1}
                 placeholder="Например, 500 000"
                 value={budget}
-                onChange={(e) => setBudget(e.target.value)}
+                onChange={(e) => {
+                  setPerPerson(null);
+                  setOwnBudget(e.target.value);
+                }}
                 className={inputClass}
               />
               <span className="mt-2 block text-fine font-normal text-muted">

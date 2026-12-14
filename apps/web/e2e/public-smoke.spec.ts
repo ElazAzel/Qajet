@@ -199,3 +199,40 @@ test('посадочная: путь каждой роли — отдельны�
   const response = await page.request.get('/landing/roles/qajet-role-supplier.mp4');
   expect(response.ok()).toBe(true);
 });
+
+test('посадочная: схема набора показывает, кто делает каждую часть', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const section = page.getByRole('region', { name: 'Один набор — четыре производства' });
+  await section.scrollIntoViewIfNeeded();
+  const parts = section.locator('details');
+  await expect(parts).toHaveCount(4);
+  await section.getByText('Термокружка', { exact: true }).click();
+  await expect(section.getByText('размер логотипа', { exact: false })).toBeVisible();
+  await expect(section.locator('details[open]')).toHaveCount(1);
+  // Раскрытая часть остаётся яркой, остальные слои отступают.
+  await expect(section.locator('[data-layer="tumbler"]')).toHaveCSS('opacity', '1');
+  await expect(section.locator('[data-layer="shirt"]')).not.toHaveCSS('opacity', '1');
+  for (const image of await section.locator('img').all())
+    expect(await image.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0);
+});
+
+test('посадочная: отвечает на вопросы о тираже, цене, сроке, договоре и проблемах', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const faq = page.getByRole('region', { name: 'Вопросы перед первой закупкой' });
+  await expect(faq.locator('details')).toHaveCount(5);
+  await faq.getByText('Какой минимальный тираж?').click();
+  await expect(faq.getByText('от 20 получателей', { exact: false })).toBeVisible();
+  await faq.getByText('Сколько это стоит?').click();
+  await faq.getByRole('link', { name: 'Указать бюджет на человека' }).click();
+  await expect(page).toHaveURL(/\/collections$/);
+});
+
+test('посадочная: не обещает того, что ещё не подтверждено', async ({ page }) => {
+  await page.goto('/');
+  // §11.9: «проверенные» — только с раскрытием. Эффект по вычету ждёт бухгалтера.
+  await expect(page.getByRole('main')).not.toContainText(/проверенн(ым|ые|ых) поставщик/i);
+  await expect(page.getByRole('main')).not.toContainText(/налог/i);
+});

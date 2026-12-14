@@ -7,6 +7,7 @@ import {
   parseProgramBrief,
   programBriefQuery,
   programRequestUrl,
+  totalBudgetKzt,
 } from './program-brief';
 
 const today = '2026-11-09';
@@ -95,5 +96,17 @@ describe('публичный бриф закупки', () => {
       budgetKzt: null,
       deadlineDate: null,
     });
+  });
+});
+
+describe('бюджет на получателя', () => {
+  it('переводит сумму на человека в общий бюджет', () => {
+    expect(totalBudgetKzt(10_000, '50')).toBe('500000');
+  });
+
+  it('не считает сумму для пустого, дробного или слишком большого тиража', () => {
+    for (const qty of ['', '0', '1.5', '-3', 'abc', '99999999999999']) {
+      expect(totalBudgetKzt(10_000, qty)).toBe('');
+    }
   });
 });

@@ -63,6 +63,7 @@ export interface ProgramBrief {
   budgetKzt: number | null;
   deadlineDate: string | null;
 }
+const MAX_BUDGET_KZT = 10_000_000_000;
 const ALLOWED_FIELDS = new Set(['program', 'qty', 'city', 'budget', 'date']);
 export const PROGRAM_BRIEF_STORAGE_KEY = 'qajet.program-brief.v1';
 export function getProgram(id: ProgramId) {
@@ -91,7 +92,7 @@ export function parseProgramBrief(value: unknown, today = almatyToday()): Progra
       !/^\d+$/.test(budgetText) ||
       !Number.isSafeInteger(budgetKzt) ||
       budgetKzt < 1 ||
-      budgetKzt > 10_000_000_000)
+      budgetKzt > MAX_BUDGET_KZT)
   )
     return null;
   const deadlineDate = params.get('date');
@@ -106,6 +107,14 @@ export function parseProgramBrief(value: unknown, today = almatyToday()): Progra
       return null;
   }
   return { program: program.id, qty, city: city as ProgramCity, budgetKzt, deadlineDate };
+}
+/** Подсказки лимита на человека. Это выбор клиента, а не цены QAJET. */
+export const PER_PERSON_BUDGETS = [5_000, 10_000, 15_000, 25_000] as const;
+/** Общий бюджет для поля ввода или пустая строка, если тираж ещё не введён верно. */
+export function totalBudgetKzt(perPersonKzt: number, qtyText: string): string {
+  if (!/^[1-9]\d*$/.test(qtyText)) return '';
+  const total = perPersonKzt * Number(qtyText);
+  return total <= MAX_BUDGET_KZT ? String(total) : '';
 }
 export function programBriefQuery(brief: ProgramBrief): string {
   const params = new URLSearchParams({

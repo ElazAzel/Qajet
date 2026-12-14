@@ -1,0 +1,88 @@
+.layout {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+}
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 4 / 5;
+  margin-inline: auto;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.part {
+  border-bottom: 1px solid var(--color-rule);
+}
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding-block: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.summary::-webkit-details-marker {
+  display: none;
+}
+.summary:hover,
+.part[open] .summary {
+  color: var(--color-purple);
+}
+.summary:focus-visible {
+  outline: 3px solid var(--color-purple);
+  outline-offset: 3px;
+}
+/* Открытая часть остаётся яркой, остальные слои отступают. */
+.layout:has([data-part="box"][open]) .layer:not([data-layer="box"]),
+.layout:has([data-part="notebook"][open]) .layer:not([data-layer="notebook"]),
+.layout:has([data-part="tumbler"][open]) .layer:not([data-layer="tumbler"]),
+.layout:has([data-part="shirt"][open]) .layer:not([data-layer="shirt"]) {
+  opacity: 0.22;
+}
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 2fr 3fr;
+    gap: 72px;
+  }
+  .stage {
+    max-width: 460px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .layer {
+    transition: opacity 0.24s ease;
+  }
+  /* Набор раскладывается на части, пока схема входит в экран. */
+  @supports (animation-timeline: view()) {
+    .layer {
+      animation: lift linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 45%;
+    }
+    .layer[data-layer="notebook"] {
+      --from: 9%;
+    }
+    .layer[data-layer="tumbler"] {
+      --from: 17%;
+    }
+    .layer[data-layer="shirt"] {
+      --from: 28%;
+    }
+  }
+}
+@keyframes lift {
+  from {
+    transform: translateY(var(--from, 0));
+  }
+  to {
+    transform: none;
+  }
+}

@@ -10,6 +10,7 @@
       "!**/.turbo",
       "!docs/state",
       "!.agents/skills",
+      "!tools/figures/vendor",
       "!**/*.db",
       "!pnpm-lock.yaml",
       "!apps/web/next-env.d.ts",
