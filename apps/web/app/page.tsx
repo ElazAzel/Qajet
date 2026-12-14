@@ -2,6 +2,8 @@ import { BarGrow } from '@qajet/ui/motion';
 import { ArrowRight, ArrowUpRight, CirclePlay } from 'lucide-react';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
+import { Visual } from './_components/visual';
+import craft from './_landing/craft.module.css';
 import { DemoVideo } from './_landing/demo-video';
 import { FinalKit } from './_landing/final-kit';
 import { PublicHeader } from './_landing/header';
@@ -339,6 +341,24 @@ export default function LandingPage() {
               </li>
             ))}
           </ul>
+          <div className={craft.strip}>
+            {[
+              ['thread', 'Вышивка'],
+              ['steel', 'Гравировка'],
+              ['ink', 'Печать'],
+            ].map(([asset, caption]) => (
+              <figure key={asset}>
+                <div className={craft.frame}>
+                  <Visual
+                    asset={`4/${asset}`}
+                    height={800}
+                    sizes="(max-width:639px) 78vw, (max-width:1280px) 31vw, 400px"
+                  />
+                </div>
+                <figcaption className="mt-3 text-base font-medium text-ink">{caption}</figcaption>
+              </figure>
+            ))}
+          </div>
         </section>
 
         <section
