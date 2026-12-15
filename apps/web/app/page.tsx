@@ -325,8 +325,8 @@ export default function LandingPage() {
               Почему это проще, чем самим
             </h2>
             <p className="mt-4 max-w-md text-base text-muted sm:text-lg">
-              Для HR, маркетологов и офис-менеджеров, у которых
-              нет своего закупщика. Сейчас работаем в Алматы.
+              Для HR, маркетологов и офис-менеджеров, у которых нет своего закупщика. Сейчас
+              работаем в Алматы.
             </p>
           </div>
           <ul className="border-t border-rule">

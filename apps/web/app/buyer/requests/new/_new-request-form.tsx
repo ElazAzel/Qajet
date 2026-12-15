@@ -337,8 +337,8 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
                   Что нужно закупить?
                 </label>
                 <p className="mb-2 text-fine text-muted">
-                  Напишите своими словами, что, сколько и к какому сроку. Поля ниже заполнятся
-                  сами, и их можно поправить.
+                  Напишите своими словами, что, сколько и к какому сроку. Поля ниже заполнятся сами,
+                  и их можно поправить.
                 </p>
                 <div className="flex flex-col gap-2">
                   <textarea

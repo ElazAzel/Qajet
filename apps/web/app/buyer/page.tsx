@@ -52,8 +52,8 @@ export default async function BuyerHome() {
             <Visual asset="8/orders" sizes="140px" className="w-[140px] max-w-full" />
             <h2 className="text-lg font-bold text-ink">Закупок пока нет</h2>
             <p className="max-w-md text-sm text-muted">
-              Опишите задачу. Консьерж оценит стоимость, соберёт предложения исполнителей и
-              проведёт заказ до закрывающих документов.
+              Опишите задачу. Консьерж оценит стоимость, соберёт предложения исполнителей и проведёт
+              заказ до закрывающих документов.
             </p>
             <Link href="/buyer/requests/new" className={buttonClass('primary')}>
               <FilePlus size={16} aria-hidden="true" />
