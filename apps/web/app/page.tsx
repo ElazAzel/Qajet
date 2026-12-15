@@ -1,9 +1,14 @@
+import { Wordmark } from '@qajet/ui/brand';
 import { BarGrow } from '@qajet/ui/motion';
 import { ArrowRight, ArrowUpRight, CirclePlay } from 'lucide-react';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
+import { Visual } from './_components/visual';
+import craft from './_landing/craft.module.css';
 import { DemoVideo } from './_landing/demo-video';
+import { FinalKit } from './_landing/final-kit';
 import { PublicHeader } from './_landing/header';
+import { HeroKit } from './_landing/hero-kit';
 import { Kit } from './_landing/kit';
 import { KitAnatomy } from './_landing/kit-anatomy';
 import { Questions } from './_landing/questions';
@@ -179,7 +184,7 @@ export default function LandingPage() {
         <section
           className={`${styles.hero} relative mx-auto grid max-w-[1440px] items-center rounded-[28px] px-6 pt-9 sm:rounded-[40px] sm:px-10 md:grid-cols-[1.1fr_1fr] md:py-8 lg:px-14`}
         >
-          <div className={styles.intro}>
+          <div>
             <h1 className="max-w-2xl text-[clamp(2.4rem,5vw,5rem)] leading-[1.02] font-semibold tracking-[-0.055em]">
               Мерч и наборы
               <br />
@@ -201,7 +206,7 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="mx-auto w-full max-w-[600px]">
-            <Kit program="welcome" />
+            <HeroKit />
           </div>
         </section>
         <section
@@ -337,6 +342,24 @@ export default function LandingPage() {
               </li>
             ))}
           </ul>
+          <div className={craft.strip}>
+            {[
+              ['thread', 'Вышивка'],
+              ['steel', 'Гравировка'],
+              ['ink', 'Печать'],
+            ].map(([asset, caption]) => (
+              <figure key={asset}>
+                <div className={craft.frame}>
+                  <Visual
+                    asset={`4/${asset}`}
+                    height={800}
+                    sizes="(max-width:639px) 78vw, (max-width:1280px) 31vw, 400px"
+                  />
+                </div>
+                <figcaption className="mt-3 text-base font-medium text-ink">{caption}</figcaption>
+              </figure>
+            ))}
+          </div>
         </section>
 
         <section
@@ -354,7 +377,7 @@ export default function LandingPage() {
             кнопка «Обсудить задачу» из шапки не видна. */}
         <section
           aria-labelledby="cta-heading"
-          className="mx-auto mt-16 mb-5 grid max-w-[1300px] items-center gap-x-10 overflow-hidden rounded-[30px] bg-ink p-6 py-10 text-white sm:mt-28 sm:p-10 lg:grid-cols-[3fr_2fr] lg:px-14"
+          className="mx-auto mt-16 mb-5 grid max-w-[1300px] items-center gap-x-10 overflow-hidden rounded-[30px] bg-[#14141A] p-6 py-10 text-white sm:mt-28 sm:p-10 lg:grid-cols-[3fr_2fr] lg:px-14"
         >
           <div className="lg:py-10">
             <h2 id="cta-heading" className={HEADING}>
@@ -376,15 +399,17 @@ export default function LandingPage() {
               </a>
             </div>
           </div>
-          <div className="mx-auto mt-6 hidden w-full max-w-[420px] sm:block lg:mt-0">
-            <Kit program="team-gifts" />
+          <div className="mx-auto mt-6 w-full max-w-[420px] lg:mt-0">
+            <FinalKit />
           </div>
         </section>
       </main>
 
       <footer>
         <div className="mx-auto flex max-w-[1380px] flex-wrap items-center gap-x-6 px-7 py-5 text-sm text-muted sm:px-15 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center [&>a:hover]:text-ink">
-          <span className="inline-flex min-h-11 items-center">© QAJET</span>
+          <span className="inline-flex min-h-11 items-center gap-2">
+            © <Wordmark width={91} />
+          </span>
           <Link href="/privacy">Политика конфиденциальности</Link>
           <Link href="/terms/suppliers">Условия для поставщиков</Link>
           <a href={CONTACTS.whatsapp} target="_blank" rel="noreferrer">

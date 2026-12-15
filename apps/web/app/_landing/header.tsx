@@ -1,5 +1,6 @@
 'use client';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { Wordmark } from '@qajet/ui/brand';
+import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { CONTACTS } from '../lib/contacts';
@@ -33,16 +34,11 @@ export function PublicHeader() {
       <div className="relative mx-auto flex h-18 max-w-[1440px] items-center justify-between gap-4 px-5 sm:h-23 sm:px-10">
         <Link
           href="/"
-          className="flex items-center gap-2 text-[25px] font-extrabold tracking-[-0.065em]"
+          aria-label="QAJET — главная"
+          className="flex min-h-11 shrink-0 items-center"
           onClick={() => setOpen(false)}
         >
-          <span
-            aria-hidden="true"
-            className="grid size-8 place-items-center rounded-[10px] bg-purple text-white"
-          >
-            <ArrowUpRight size={25} strokeWidth={3} />
-          </span>
-          QAJET
+          <Wordmark width={128} />
         </Link>
         <button
           aria-controls="public-menu"

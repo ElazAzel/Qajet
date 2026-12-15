@@ -1,6 +1,7 @@
 import { Reveal, Stagger } from '@qajet/ui/motion';
 import { Money, StatTile } from '@qajet/ui/primitives';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { Visual } from '../../_components/visual';
 import { loadBuyerAnalytics } from '../../lib/buyer-analytics';
 import { requireActor } from '../../lib/current-user';
 
@@ -27,6 +28,9 @@ export default async function BuyerAnalyticsPage() {
         />
         <StatTile value={String(data.ordersCount)} title="Закрытых заказов" />
       </Stagger>
+      {data.ordersCount === 0 && (
+        <Visual asset="8/analytics" sizes="140px" className="mx-auto w-[140px] max-w-full" />
+      )}
 
       <Reveal delay={0.12} className="rounded-card border border-rule bg-surface">
         <div className="border-rule border-b p-5">

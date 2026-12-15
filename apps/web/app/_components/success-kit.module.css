@@ -1,0 +1,15 @@
+.box {
+  width: min(150px, 100%);
+  margin-inline: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .box {
+    animation: settle 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}

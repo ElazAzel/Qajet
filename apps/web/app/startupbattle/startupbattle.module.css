@@ -76,17 +76,10 @@
   min-height: 62px;
 }
 .logo {
-  font-size: 26px;
-  font-weight: 900;
-  letter-spacing: -1.5px;
   display: inline-flex;
-  align-items: flex-start;
-  line-height: 1;
-}
-.logo span {
-  font-size: 10px;
-  letter-spacing: 0;
-  margin: 2px 0 0 4px;
+  align-items: center;
+  min-height: 44px;
+  flex-shrink: 0;
 }
 .navLinks {
   display: flex;
@@ -1023,9 +1016,6 @@
   }
   .navLinks {
     display: none;
-  }
-  .logo {
-    font-size: 24px;
   }
   .main {
     padding: 20px 16px calc(76px + var(--safe-bottom));

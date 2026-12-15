@@ -162,6 +162,7 @@ test('service worker не предзагружает демо-видео', async
   expect(response.ok()).toBe(true);
   const sw = await response.text();
   expect(sw).not.toContain('qajet-demo.mp4');
+  expect(sw).not.toMatch(/\/visual[\\/]/);
   expect(sw).not.toMatch(/qajet-role-[a-z]+\.mp4/);
 });
 
@@ -235,4 +236,100 @@ test('посадочная: не обещает того, что ещё не п�
   // §11.9: «проверенные» — только с раскрытием. Эффект по вычету ждёт бухгалтера.
   await expect(page.getByRole('main')).not.toContainText(/проверенн(ым|ые|ых) поставщик/i);
   await expect(page.getByRole('main')).not.toContainText(/налог/i);
+});
+
+test('слои набора доступны при отключённом движении и не сдвигают страницу', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const layers = page.locator('img[src^="/visual/1/"]');
+    await expect(layers).toHaveCount(4);
+    for (const layer of await layers.all()) {
+      await expect(layer).toHaveAttribute('fetchpriority', 'high');
+      await expect(layer).toHaveCSS('opacity', '1');
+      await expect
+        .poll(() => layer.evaluate((im: HTMLImageElement) => im.naturalWidth))
+        .toBeGreaterThan(0);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(1);
+  }
+});
+
+test('набор реагирует на прокрутку и сохраняет маску блика после загрузки', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1440, height: 940 });
+  await page.goto('/');
+  const bottle = page.locator('img[src^="/visual/1/bottle"]');
+  await expect
+    .poll(() =>
+      bottle.evaluate((img) =>
+        getComputedStyle(img.parentElement as HTMLElement).getPropertyValue('--photo'),
+      ),
+    )
+    .toContain('/visual/1/bottle');
+  await page.evaluate(() => window.scrollTo({ top: 410, behavior: 'instant' }));
+  await expect
+    .poll(() =>
+      bottle.evaluate((img) => Number(getComputedStyle(img.parentElement as HTMLElement).opacity)),
+    )
+    .toBeLessThan(0.95);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect
+    .poll(() =>
+      bottle.evaluate((img) => getComputedStyle(img.parentElement as HTMLElement).opacity),
+    )
+    .toBe('1');
+});
+
+for (const path of [
+  '/',
+  '/collections',
+  '/terms/suppliers',
+  '/privacy',
+  '/login',
+  '/auth/recover',
+  '/auth/set-password',
+  '/startupbattle',
+]) {
+  test(`фирменный знак QAJET на ${path} ведёт на главную`, async ({ page }) => {
+    await page.goto(path);
+    const brand = page.getByRole('link', { name: 'QAJET — главная', exact: true }).first();
+    await expect(brand).toBeVisible();
+    await expect(brand.locator('svg')).toHaveAttribute('viewBox', '-2 -4 541 118');
+    await expect(brand).toHaveAttribute('href', '/');
+  });
+}
+
+test('фирменный знак в иконках QAJET', async ({ page, request }) => {
+  for (const path of ['/icon', '/apple-icon', '/icons/192', '/icons/512', '/icons/512-maskable']) {
+    const response = await request.get(path);
+    expect(response.ok()).toBeTruthy();
+    const png = await response.body();
+    const size = png.readUInt32BE(16);
+    expect(png.readUInt32BE(20)).toBe(size);
+    const pixels = await page.evaluate(async (data) => {
+      const image = await createImageBitmap(
+        new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: 'image/png' }),
+      );
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('canvas');
+      context.drawImage(image, 0, 0);
+      const rgb = (x: number, y: number) =>
+        Array.from(context.getImageData(x * image.width, y * image.height, 1, 1).data);
+      return [rgb(0.02, 0.02), rgb(0.27, 0.45)];
+    }, png.toString('base64'));
+    expect(size).toBe(
+      Number(path.split('/').at(-1)?.split('-')[0]) || (path === '/icon' ? 32 : 180),
+    );
+    expect(pixels).toEqual([
+      [83, 56, 213, 255],
+      [255, 255, 255, 255],
+    ]);
+  }
 });

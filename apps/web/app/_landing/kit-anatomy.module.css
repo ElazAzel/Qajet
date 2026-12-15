@@ -10,6 +10,7 @@
   aspect-ratio: 4 / 5;
   margin-inline: auto;
 }
+.wrap,
 .layer {
   position: absolute;
   inset: 0;
@@ -58,23 +59,31 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .layer {
-    transition: opacity 0.24s ease;
+    transition:
+      opacity 0.24s ease,
+      transform 0.24s ease;
+  }
+  .layout:has([data-part="box"][open]) [data-layer="box"],
+  .layout:has([data-part="notebook"][open]) [data-layer="notebook"],
+  .layout:has([data-part="tumbler"][open]) [data-layer="tumbler"],
+  .layout:has([data-part="shirt"][open]) [data-layer="shirt"] {
+    transform: scale(1.04);
   }
   /* Набор раскладывается на части, пока схема входит в экран. */
   @supports (animation-timeline: view()) {
-    .layer {
+    .layout:not(:has(.part[open])) .wrap {
       animation: lift linear both;
       animation-timeline: view();
-      animation-range: entry 30% cover 45%;
+      animation-range: entry 5% entry 95%;
     }
-    .layer[data-layer="notebook"] {
-      --from: 9%;
+    .wrap:has([data-layer="notebook"]) {
+      --from: 21%;
     }
-    .layer[data-layer="tumbler"] {
-      --from: 17%;
+    .wrap:has([data-layer="tumbler"]) {
+      --from: 43%;
     }
-    .layer[data-layer="shirt"] {
-      --from: 28%;
+    .wrap:has([data-layer="shirt"]) {
+      --from: 65%;
     }
   }
 }

@@ -2,6 +2,7 @@ import { Reveal, Stagger, Stamp } from '@qajet/ui/motion';
 import { Money, StatTile } from '@qajet/ui/primitives';
 import Link from 'next/link';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { Visual } from '../_components/visual';
 import { requireCurrentUser } from '../lib/current-user';
 import { formatDate } from '../lib/dates';
 import { ORDER_STATE_LABEL, ORDER_STATE_TONE, type OrderState } from '../lib/order-state';
@@ -72,7 +73,10 @@ export default async function SupplierHome({
           <h3 className="text-base font-bold">Новые запросы — быстрый ответ</h3>
         </div>
         {home.pendingRfqs.length === 0 ? (
-          <p className="p-5 text-fine text-muted">Сейчас нет новых запросов.</p>
+          <div>
+            <Visual asset="8/requests" sizes="140px" className="mx-auto w-[140px] max-w-full" />
+            <p className="p-5 text-fine text-muted">Сейчас нет новых запросов.</p>
+          </div>
         ) : (
           <ul>
             {home.pendingRfqs.map((r) => (

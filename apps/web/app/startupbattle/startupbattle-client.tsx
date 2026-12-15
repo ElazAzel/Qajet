@@ -1,6 +1,7 @@
 'use client';
 
 import { COMMISSION_DEFAULT_PCT } from '@qajet/engine/commission';
+import { Wordmark } from '@qajet/ui/brand';
 
 import { cn } from '@qajet/ui/lib/cn';
 import { BarGrow, type BarSegment, CountUp, ScrollProgress } from '@qajet/ui/motion';
@@ -39,7 +40,7 @@ export function Header() {
       <ScrollProgress className={cn(styles.scrollProgress)} />
       <div className={styles.nav}>
         <Link href="/" className={styles.logo} aria-label="QAJET — главная">
-          QAJET<span>®</span>
+          <Wordmark width={114} />
         </Link>
         <nav aria-label="Навигация по странице" className={styles.navLinks}>
           <a href="#how-it-works">Как работает</a>
@@ -99,7 +100,12 @@ export function Comparison() {
   return (
     <div className={styles.comparison}>
       <div className={styles.comparisonTop}>
-        <span>QAJET / Сравнение вариантов</span>
+        <span>
+          <span className="inline-block align-middle">
+            <Wordmark width={59} />
+          </span>{' '}
+          / Сравнение вариантов
+        </span>
         <span className={styles.demoBadge}>Демо</span>
       </div>
       <h2>Мерч для команды</h2>

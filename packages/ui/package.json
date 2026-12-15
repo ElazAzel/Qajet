@@ -5,6 +5,7 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./brand": "./src/brand.tsx",
     "./hooks": "./src/hooks/index.ts",
     "./motion": "./src/motion/index.ts",
     "./primitives": "./src/primitives/index.ts",

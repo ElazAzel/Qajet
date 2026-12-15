@@ -1,3 +1,4 @@
+import { Wordmark } from '@qajet/ui/brand';
 import type { Metadata } from 'next';
 import { PublicHeader } from '../_landing/header';
 import { PROGRAMS } from '../lib/program-brief';
@@ -29,7 +30,10 @@ export default async function CollectionsPage({
         <BriefBuilder initialProgram={program.id} />
       </main>
       <footer className="border-rule border-t px-5 py-6 text-center text-fine text-muted">
-        QAJET · Внешний отдел закупок для бизнеса
+        <span className="inline-block align-middle">
+          <Wordmark width={84} />
+        </span>{' '}
+        · Внешний отдел закупок для бизнеса
       </footer>
     </div>
   );

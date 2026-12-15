@@ -1,3 +1,4 @@
+import { Wordmark } from '@qajet/ui/brand';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CONTACTS } from './contacts';
@@ -26,8 +27,8 @@ export function LegalShell({ title, children }: { title: string; children: React
     <div className="min-h-screen bg-page">
       <header className="border-b border-rule bg-surface">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-6">
-          <Link href="/" className="text-sm font-extrabold tracking-wide">
-            QAJET
+          <Link href="/" aria-label="QAJET — главная" className="inline-flex min-h-11 items-center">
+            <Wordmark width={112} />
           </Link>
           <Link href="/login" className="text-fine text-muted hover:text-ink">
             Войти

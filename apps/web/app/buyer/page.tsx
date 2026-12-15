@@ -3,6 +3,7 @@ import { buttonClass, Card } from '@qajet/ui/primitives';
 import { FilePlus } from 'lucide-react';
 import Link from 'next/link';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { Visual } from '../_components/visual';
 import { type BuyerCaseSummary, loadBuyerCases } from '../lib/buyer-case';
 import { summaryLine } from '../lib/buyer-home';
 import { hrefForAction, isBuyerTurn, waitingOnLabel } from '../lib/buyer-stage';
@@ -48,6 +49,7 @@ export default async function BuyerHome() {
       {cases.length === 0 ? (
         <Reveal>
           <Card className="flex flex-col items-start gap-3 py-8">
+            <Visual asset="8/orders" sizes="140px" className="w-[140px] max-w-full" />
             <h2 className="text-lg font-bold text-ink">Закупок пока нет</h2>
             <p className="max-w-md text-sm text-muted">
               Опишите задачу — консьерж оценит стоимость, соберёт предложения исполнителей и

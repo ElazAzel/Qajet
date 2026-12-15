@@ -1,4 +1,5 @@
 import type React from 'react';
+import { Img, staticFile } from 'remotion';
 import { SHELL } from '../content';
 import { MAIN, SHELL_LAYOUT, WINDOW, WINDOW_HEIGHT } from '../lib/camera';
 import { textStyle, theme } from '../theme';
@@ -87,8 +88,8 @@ export const BrowserShell: React.FC<{
         borderRight: `1px solid ${theme.color.rule}`,
       }}
     >
-      <div style={{ padding: '0 8px', fontSize: 18, lineHeight: '28px', fontWeight: 800 }}>
-        {SHELL.brand}
+      <div style={{ padding: '0 8px', height: 28 }}>
+        <Img src={staticFile('qajet.svg')} width={120} height={26} alt={SHELL.brand} />
       </div>
       <div style={{ marginTop: 32, display: 'flex', flexDirection: 'column', gap: 4 }}>
         {SHELL.nav.map((label, i) => {

@@ -4,6 +4,7 @@ import { useAsyncAction } from '@qajet/ui/hooks';
 import { Button } from '@qajet/ui/primitives';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { SuccessKit } from '../../../_components/success-kit';
 import {
   declineRfqByLink,
   type QuoteLineInput,
@@ -28,14 +29,22 @@ export interface PublicRfqDetail {
 }
 
 export function PublicRfqResponse({ token, detail }: { token: string; detail: PublicRfqDetail }) {
+  const [sentId, setSentId] = useState<string | null>(null);
   if (detail.status === 'quoted') {
-    return <StatusMessage>КП уже отправлено. Спасибо за ответ.</StatusMessage>;
+    return (
+      <>
+        {sentId === detail.rfqId && <SuccessKit />}
+        <StatusMessage>КП уже отправлено. Спасибо за ответ.</StatusMessage>
+      </>
+    );
   }
   if (detail.status === 'declined') {
     return <StatusMessage>По этому запросу уже зафиксирован отказ.</StatusMessage>;
   }
   if (detail.status === 'sent') return <QuickResponse token={token} />;
-  return <PublicQuoteForm token={token} items={detail.items} />;
+  return (
+    <PublicQuoteForm onSent={() => setSentId(detail.rfqId)} token={token} items={detail.items} />
+  );
 }
 
 function QuickResponse({ token }: { token: string }) {
@@ -63,11 +72,18 @@ function QuickResponse({ token }: { token: string }) {
   );
 }
 
-function PublicQuoteForm({ token, items }: { token: string; items: PublicRfqItem[] }) {
-  const router = useRouter();
+function PublicQuoteForm({
+  token,
+  items,
+  onSent,
+}: {
+  onSent: () => void;
+  token: string;
+  items: PublicRfqItem[];
+}) {
   const [drafts, setDrafts] = useState<Record<string, Record<string, string>>>({});
   const [warned, setWarned] = useState(false);
-  const { run, pending, error } = useAsyncAction(submitQuoteByLink, () => router.refresh());
+  const { run, pending, error } = useAsyncAction(submitQuoteByLink, onSent);
 
   function patch(itemId: string, field: string, value: string) {
     setDrafts((current) => ({
