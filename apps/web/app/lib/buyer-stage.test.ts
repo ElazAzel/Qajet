@@ -84,7 +84,7 @@ describe('describeCase', () => {
     expect(owner.nextAction?.kind).toBe('confirm_plan');
   });
 
-  it('заявка без заказа — тоже закупка со стадией', () => {
+  it('заявка без заказа - тоже закупка со стадией', () => {
     const fresh = describeCase({ requestStatus: 'submitted', orderState: null, isOwner: true });
     expect(fresh).toMatchObject({ stage: 'received', waitingOn: 'qajet', nextAction: null });
     const clarify = describeCase({
@@ -117,7 +117,7 @@ describe('isBuyerTurn / waitingOnLabel / hrefForAction', () => {
     expect(waitingOnLabel(null)).toBeNull();
   });
 
-  it('ведёт на страницу закупки, а утверждение — на экран подтверждения заказа', () => {
+  it('ведёт на страницу закупки, а утверждение - на экран подтверждения заказа', () => {
     const ids = { requestId: 'r1', orderId: 'o1' };
     expect(hrefForAction('confirm_plan', ids)).toBe('/buyer/orders/o1/confirm');
     expect(hrefForAction('accept_delivery', ids)).toBe('/buyer/requests/r1#accept');

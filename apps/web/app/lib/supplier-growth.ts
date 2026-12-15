@@ -1,18 +1,18 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
- * Дашборд роста поставщика — agents.md §10 «Поставщик → дашборд роста».
+ * Дашборд роста поставщика - agents.md §10 «Поставщик → дашборд роста».
  * Маршрута не существовало, пункт был убран из навигации как ведущий на
  * 404 (см. `apps/web/app/supplier/layout.tsx`).
  *
- * Смысл экрана — показать поставщику ровно те величины, по которым его
+ * Смысл экрана - показать поставщику ровно те величины, по которым его
  * ранжирует матчер (packages/engine/src/match): доля отвеченных RFQ,
  * медиана времени ответа, доля заказов в срок, споры, средний балл. До
  * сих пор эти числа существовали, влияли на его поток заказов и были ему
- * не видны — то есть система оценивала его по правилам, которых он не
+ * не видны - то есть система оценивала его по правилам, которых он не
  * знал. Здесь они названы явно, вместе с тем, что каждое из них меняет.
  *
- * Ничего не досчитывается «на лету»: `supplier_stats` — это и есть
+ * Ничего не досчитывается «на лету»: `supplier_stats` - это и есть
  * агрегат, который читает матчер. Показывать пересчитанное иначе значило
  * бы показать не то, по чему его судят.
  */
@@ -21,7 +21,7 @@ export interface GrowthMetric {
   key: string;
   label: string;
   value: string;
-  /** Что именно эта величина меняет в подборе — без этого экран бесполезен. */
+  /** Что именно эта величина меняет в подборе - без этого экран бесполезен. */
   effect: string;
 }
 
@@ -41,7 +41,7 @@ export interface SupplierGrowth {
 }
 
 function percent(part: number, whole: number): string {
-  if (whole === 0) return '—';
+  if (whole === 0) return '-';
   return `${Math.round((part / whole) * 100)}%`;
 }
 
@@ -52,10 +52,10 @@ export async function loadSupplierGrowth(
   if (!companyId) return null;
 
   // supplier_stats виден всем аутентифицированным (рейтинг показывается
-  // покупателю при сравнении), поэтому фильтр по своей компании — явный.
+  // покупателю при сравнении), поэтому фильтр по своей компании - явный.
   // Для ratings политика уже сужает до своей компании, но .eq оставлен:
   // цена лишнего условия нулевая, а зависимость от чужой политики в коде
-  // одного экрана — нет.
+  // одного экрана - нет.
   const [{ data: stats }, { data: ratingRows }] = await Promise.all([
     supabase
       .from('supplier_stats')
@@ -86,7 +86,7 @@ export async function loadSupplierGrowth(
     {
       key: 'response-speed',
       label: 'Медиана ответа',
-      value: stats.median_response_hours !== null ? `${stats.median_response_hours} ч` : '—',
+      value: stats.median_response_hours !== null ? `${stats.median_response_hours} ч` : '-',
       effect: 'Быстрый ответ поднимает вас в очереди на следующий запрос той же категории.',
     },
     {
@@ -101,13 +101,13 @@ export async function loadSupplierGrowth(
       value: String(stats.orders_disputed),
       effect:
         stats.orders_disputed === 0
-          ? 'Ни одного спора — это самый весомый плюс в подборе.'
+          ? 'Ни одного спора - это самый весомый плюс в подборе.'
           : 'Каждый спор понижает вас в подборе надолго.',
     },
     {
       key: 'score',
       label: 'Средний балл',
-      value: stats.avg_buyer_score !== null ? `${stats.avg_buyer_score} / 5` : '—',
+      value: stats.avg_buyer_score !== null ? `${stats.avg_buyer_score} / 5` : '-',
       effect: 'Оценка покупателя после закрытия заказа. Виден покупателю при сравнении вариантов.',
     },
   ];
@@ -120,7 +120,7 @@ export async function loadSupplierGrowth(
         : order.requests
       : null;
     return {
-      orderTitle: request?.title ?? '—',
+      orderTitle: request?.title ?? '-',
       score: row.buyer_score_1_5,
       wasOnTime: row.was_on_time,
       hadDispute: row.had_dispute,

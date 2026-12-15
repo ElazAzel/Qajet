@@ -18,10 +18,10 @@ import { RfqActions } from './_rfq-actions';
 import { RfqAssignment } from './_rfq-assignment';
 
 /**
- * Дашборд поставщика — §10 «Поставщик»: входящие RFQ с дедлайном ответа,
+ * Дашборд поставщика - §10 «Поставщик»: входящие RFQ с дедлайном ответа,
  * двухступенчатый ответ («берусь / не берусь» первым шагом), активные
  * заказы. Реальные данные из loadSupplierHome() (apps/web/app/lib/supplier-home.ts),
- * не мок. Мобильный сценарий первичен — оболочка уже даёт нижние табы,
+ * не мок. Мобильный сценарий первичен - оболочка уже даёт нижние табы,
  * здесь контент одной колонкой, читаемой с телефона.
  */
 
@@ -39,7 +39,7 @@ export default async function SupplierHome({
   const supabase = await createSupabaseServerClient();
   const user = await requireCurrentUser();
   const home = await loadSupplierHome(supabase, user.companyId);
-  // Параметр — только подсказка, какое КП подсветить. Он ничего не утверждает сам:
+  // Параметр - только подсказка, какое КП подсветить. Он ничего не утверждает сам:
   // подтверждение показывается, лишь если такое КП есть среди отправленных своих.
   const { sent } = await searchParams;
   const justSent =
@@ -70,7 +70,7 @@ export default async function SupplierHome({
 
       <Reveal delay={0.12} className="rounded-card border border-rule bg-surface">
         <div className="flex items-center justify-between border-rule border-b p-5">
-          <h3 className="text-base font-bold">Новые запросы — быстрый ответ</h3>
+          <h3 className="text-base font-bold">Новые запросы - быстрый ответ</h3>
         </div>
         {home.pendingRfqs.length === 0 ? (
           <div>
@@ -129,7 +129,7 @@ export default async function SupplierHome({
             </h3>
             <p className="mb-4 text-fine text-muted">
               {awaitingCount > 0
-                ? `Ждут вашего подтверждения: ${awaitingCount}. В них есть позиции без отметки «могу исполнить» — они не участвуют в сравнении.`
+                ? `Ждут вашего подтверждения: ${awaitingCount}. В них есть позиции без отметки «могу исполнить» - они не участвуют в сравнении.`
                 : 'Ответы, которые QAJET сравнивает. Выбранное КП станет заказом ниже.'}
             </p>
             <ul className="flex flex-col gap-3.5">
@@ -165,7 +165,7 @@ export default async function SupplierHome({
               <li key={o.id} className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-fine font-semibold">
-                    {o.title} — {o.buyerCompany}
+                    {o.title} - {o.buyerCompany}
                   </p>
                   <p className="text-micro text-muted">{etaLine(o.etaDate)}</p>
                 </div>
@@ -183,7 +183,7 @@ export default async function SupplierHome({
           </ul>
         )}
       </Reveal>
-      {/* Статистика — справочная, а не действие: она ниже запросов и заказов,
+      {/* Статистика - справочная, а не действие: она ниже запросов и заказов,
           чтобы на телефоне первым экраном был новый RFQ. */}
       <Stagger startIndex={3} as="div" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile
@@ -202,7 +202,7 @@ export default async function SupplierHome({
           note="По оплаченным заказам"
         />
         <StatTile
-          value={home.avgBuyerScore !== null ? String(home.avgBuyerScore) : '—'}
+          value={home.avgBuyerScore !== null ? String(home.avgBuyerScore) : '-'}
           title="Оценка покупателей"
           note={home.avgBuyerScore !== null ? 'Средний балл' : 'Пока нет оценок'}
         />

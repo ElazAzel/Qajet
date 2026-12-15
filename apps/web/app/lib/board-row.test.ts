@@ -20,7 +20,7 @@ describe('formatBoardDeadline', () => {
     expect(result.text).toContain('3');
   });
 
-  it('сегодняшний срок — ещё не просрочка', () => {
+  it('сегодняшний срок - ещё не просрочка', () => {
     const result = formatBoardDeadline(today, today);
     expect(result.overdue).toBe(false);
     expect(result.text).toContain('сегодня');
@@ -39,15 +39,15 @@ describe('formatBoardDeadline', () => {
   });
 
   it('сравнение не зависит от часового пояса запускающего', () => {
-    // deadline_date — это DATE. При сравнении через локальную полночь в UTC+5
+    // deadline_date - это DATE. При сравнении через локальную полночь в UTC+5
     // вчерашний срок выглядел бы сегодняшним. Обе даты разбираются по частям.
     expect(formatBoardDeadline('2026-09-19', '2026-09-20').overdue).toBe(true);
     expect(formatBoardDeadline('2026-09-20', '2026-09-20').overdue).toBe(false);
     expect(formatBoardDeadline('2026-01-01', '2025-12-31').overdue).toBe(false);
   });
 
-  it('«сегодня» — это сегодня в Алматы, а не на сервере в UTC', () => {
-    // 01:00 25 сентября в Алматы — в UTC ещё 24-е.
+  it('«сегодня» - это сегодня в Алматы, а не на сервере в UTC', () => {
+    // 01:00 25 сентября в Алматы - в UTC ещё 24-е.
     const result = formatBoardDeadline('2026-09-25', almatyToday(new Date('2026-09-24T20:00:00Z')));
     expect(result.text).toBe('срок сегодня');
   });

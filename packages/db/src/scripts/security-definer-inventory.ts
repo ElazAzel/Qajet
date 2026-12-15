@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
 
 /**
- * Опись SECURITY DEFINER-функций схемы public — по каталогу БД, а не по памяти.
+ * Опись SECURITY DEFINER-функций схемы public - по каталогу БД, а не по памяти.
  *
  *   DATABASE_URL=<локальная или тестовая БД> pnpm --filter @qajet/db db:inventory
  *
@@ -14,9 +14,9 @@ import postgres from 'postgres';
  * Что здесь измеряется, а что нет. Измеряется: кто может выполнить, закреплён ли
  * search_path, встречаются ли в теле признаки проверки актёра, какие тесты
  * упоминают функцию по имени. НЕ измеряется: достаточна ли проверка внутри тела
- * и почему нужен именно SECURITY DEFINER. Признак в теле — не доказательство
+ * и почему нужен именно SECURITY DEFINER. Признак в теле - не доказательство
  * корректности; это указатель, куда смотреть, и отсутствие признака у функции,
- * доступной authenticated, — повод для ручного разбора.
+ * доступной authenticated, - повод для ручного разбора.
  */
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -92,16 +92,16 @@ const REVIEW_NOTES: Record<string, string> = {
   rfq_request_ids_for_current_supplier:
     'делегирует supplier_can_access_rfq (auth.uid()); собственной проверки не нужно',
   supplier_can_access_plan_line:
-    'итоговый предикат — supplier_can_access_order (auth.uid()); чужому вызывающему отдаёт false, произвольный supplier_company_id сам по себе ничего не раскрывает',
+    'итоговый предикат - supplier_can_access_order (auth.uid()); чужому вызывающему отдаёт false, произвольный supplier_company_id сам по себе ничего не раскрывает',
   supplier_can_access_order:
     'проверяется косвенно через RLS-политики (supplier-isolation, attachment-isolation), по имени в тестах не упомянута',
   supplier_can_access_rfq:
     'проверяется косвенно через RLS-политики (supplier-isolation), по имени в тестах не упомянута',
   is_staff_user:
-    'P3: любой вошедший может спросить, является ли произвольный UUID сотрудником QAJET; нужна RLS-политикам для чужих user_id, SECURITY DEFINER — чтобы читать users в обход RLS; эксплуатация требует знать UUID',
+    'P3: любой вошедший может спросить, является ли произвольный UUID сотрудником QAJET; нужна RLS-политикам для чужих user_id, SECURITY DEFINER - чтобы читать users в обход RLS; эксплуатация требует знать UUID',
 };
 
-const yes = (b: boolean) => (b ? 'да' : '—');
+const yes = (b: boolean) => (b ? 'да' : '-');
 const callable = rows.filter((r) => !r.is_trigger);
 const triggers = rows.filter((r) => r.is_trigger);
 
@@ -113,7 +113,7 @@ lines.push(
 );
 lines.push('');
 lines.push(
-  'Здесь только то, что можно измерить. **Не измеряется**: достаточна ли проверка внутри тела и почему нужен именно `SECURITY DEFINER` (а не `SECURITY INVOKER`). Признак в теле — указатель, куда смотреть, а не доказательство корректности; функция, доступная `authenticated` и без признаков, — повод для ручного разбора.',
+  'Здесь только то, что можно измерить. **Не измеряется**: достаточна ли проверка внутри тела и почему нужен именно `SECURITY DEFINER` (а не `SECURITY INVOKER`). Признак в теле - указатель, куда смотреть, а не доказательство корректности; функция, доступная `authenticated` и без признаков, - повод для ручного разбора.',
 );
 lines.push('');
 lines.push('## Итоги');
@@ -150,7 +150,7 @@ for (const r of callable) {
   const flag = r.authenticated && !r.anon && found.length === 0 ? ' ⚠' : '';
   const tested = testedBy(r.name);
   lines.push(
-    `| \`${r.name}(${r.args})\` | ${yes(r.anon)} | ${yes(r.authenticated)} | ${yes(r.service_role)} | ${r.search_path === '""' ? "`''`" : `**${r.search_path ?? 'не задан'}**`} | ${found.length ? found.join(', ') : '—'}${flag} | ${tested.length ? tested.join(', ') : '**нет**'} | ${REVIEW_NOTES[r.name] ?? ''} |`,
+    `| \`${r.name}(${r.args})\` | ${yes(r.anon)} | ${yes(r.authenticated)} | ${yes(r.service_role)} | ${r.search_path === '""' ? "`''`" : `**${r.search_path ?? 'не задан'}**`} | ${found.length ? found.join(', ') : '-'}${flag} | ${tested.length ? tested.join(', ') : '**нет**'} | ${REVIEW_NOTES[r.name] ?? ''} |`,
   );
 }
 lines.push('');

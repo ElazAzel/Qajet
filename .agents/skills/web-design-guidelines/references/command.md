@@ -7,7 +7,7 @@ argument-hint: <file-or-pattern>
 
 Review these files for compliance: $ARGUMENTS
 
-Read files, check against rules below. Output concise but comprehensive—sacrifice grammar for brevity. High signal-to-noise.
+Read files, check against rules below. Output concise but comprehensive-sacrifice grammar for brevity. High signal-to-noise.
 
 ## Rules
 
@@ -52,10 +52,10 @@ Read files, check against rules below. Output concise but comprehensive—sacrif
 
 - Honor `prefers-reduced-motion` (provide reduced variant or disable)
 - Animate `transform`/`opacity` only (compositor-friendly)
-- Never `transition: all`—list properties explicitly
+- Never `transition: all`-list properties explicitly
 - Set correct `transform-origin`
 - SVG: transforms on `<g>` wrapper with `transform-box: fill-box; transform-origin: center`
-- Animations interruptible—respond to user input mid-animation
+- Animations interruptible-respond to user input mid-animation
 - Autoplay motion >5 seconds alongside other content needs pause, stop, or hide controls
 - Muted decorative loops must stop under `prefers-reduced-motion`
 
@@ -72,7 +72,7 @@ Read files, check against rules below. Output concise but comprehensive—sacrif
 
 - Text containers handle long content: `truncate`, `line-clamp-*`, or `break-words`
 - Flex children need `min-w-0` to allow text truncation
-- Handle empty states—don't render broken UI for empty strings/arrays
+- Handle empty states-don't render broken UI for empty strings/arrays
 - User-generated content: anticipate short, average, and very long inputs
 
 ### Images
@@ -94,10 +94,10 @@ Read files, check against rules below. Output concise but comprehensive—sacrif
 
 ### Navigation & State
 
-- URL reflects state—filters, tabs, pagination, expanded panels in query params
+- URL reflects state-filters, tabs, pagination, expanded panels in query params
 - Links use `<a>`/`<Link>` (Cmd/Ctrl+click, middle-click support)
 - Deep-link all stateful UI (if uses `useState`, consider URL sync via nuqs or similar)
-- Destructive actions need confirmation modal or undo window—never immediate
+- Destructive actions need confirmation modal or undo window-never immediate
 
 ### Touch & Interaction
 
@@ -107,7 +107,7 @@ Read files, check against rules below. Output concise but comprehensive—sacrif
 - Page rubber-band suppression: `overscroll-behavior: none` on `<html>` inside `@media (pointer: fine)`; keep coarse-pointer page defaults for pull-to-refresh. Test hybrid touch devices: `pointer` describes the primary input, and `none` also disables scroll chaining and native swipe navigation
 - During drag: disable text selection, `inert` on dragged elements
 - Drag/swipe/pinch/path gestures need tap/click and keyboard alternatives unless essential
-- `autoFocus` sparingly—desktop only, single primary input; avoid on mobile
+- `autoFocus` sparingly-desktop only, single primary input; avoid on mobile
 
 ### Safe Areas & Layout
 

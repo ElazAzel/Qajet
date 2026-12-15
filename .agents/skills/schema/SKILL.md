@@ -120,7 +120,7 @@ You can combine multiple schema types on one page using `@graph`:
 ## Validation and Testing
 
 ### Tools
-- **Google Rich Results Test**: https://search.google.com/test/rich-results — test Google's currently supported features, not every Schema.org type
+- **Google Rich Results Test**: https://search.google.com/test/rich-results - test Google's currently supported features, not every Schema.org type
 - **Schema.org Validator**: https://validator.schema.org/
 - **Search Console**: available enhancement reports for supported features; retired types need not have a report
 

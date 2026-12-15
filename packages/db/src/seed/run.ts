@@ -7,7 +7,7 @@ import { SEED_ACCOUNTS } from './accounts.js';
 import { DEMO_ORDER_REQUEST_TITLE, generateSeedDataset } from './generator.js';
 
 /**
- * `pnpm db:seed` — agents.md §13. Один и тот же прогон работает и против
+ * `pnpm db:seed` - agents.md §13. Один и тот же прогон работает и против
  * локального Supabase в Docker, и против облачного проекта: разница только
  * в значениях `DATABASE_URL`/`NEXT_PUBLIC_SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY`
  * в `.env`, код не меняется.
@@ -28,7 +28,7 @@ import { DEMO_ORDER_REQUEST_TITLE, generateSeedDataset } from './generator.js';
  */
 
 /**
- * Проверка окружения отдельно от самого сида — чтобы `db:reset` мог позвать
+ * Проверка окружения отдельно от самого сида - чтобы `db:reset` мог позвать
  * её ДО первого `delete`. Иначе при заданном DATABASE_URL, но отсутствующем
  * SUPABASE_SERVICE_ROLE_KEY сброс успевал снести данные и падал уже на
  * сиде, оставляя базу пустой: ошибка конфигурации превращалась в потерю
@@ -42,7 +42,7 @@ export function assertSeedEnv(): void {
   ].filter((v): v is string => Boolean(v));
   if (missing.length > 0) {
     throw new Error(
-      `не заданы переменные окружения: ${missing.join(', ')}. См. .env.example — локально это \`supabase start\`, в облаке — настройки проекта Supabase.`,
+      `не заданы переменные окружения: ${missing.join(', ')}. См. .env.example - локально это \`supabase start\`, в облаке - настройки проекта Supabase.`,
     );
   }
 }
@@ -74,7 +74,7 @@ export async function runSeed(): Promise<void> {
   }
 
   // Повторный прогон против непустой базы (например, демо-аккаунты уже были
-  // заведены вручную до появления этого генератора) — переиспользуем то, что
+  // заведены вручную до появления этого генератора) - переиспользуем то, что
   // уже есть, вместо того чтобы дублировать компанию-покупателя и аккаунты
   // со свежими id. На пустой базе все поиски просто возвращают ничего.
   const emails = SEED_ACCOUNTS.map((a) => a.email);
@@ -116,10 +116,10 @@ export async function runSeed(): Promise<void> {
     `Создаю ${newAccounts.length} новых аккаунтов в auth.users (${dataset.accounts.length - newAccounts.length} уже существовали)…`,
   );
   for (const account of newAccounts) {
-    // `id` — задокументированное расширение admin.createUser() именно для сидов
+    // `id` - задокументированное расширение admin.createUser() именно для сидов
     // с заранее известным id (совпадающим с public.users.id, который уже
     // проставлен во всём сгенерированном графе как FK). Если конкретная версия
-    // GoTrue его игнорирует — это вскроется здесь при первом реальном прогоне.
+    // GoTrue его игнорирует - это вскроется здесь при первом реальном прогоне.
     const { error } = await auth.auth.admin.createUser({
       id: account.userId,
       email: account.email,

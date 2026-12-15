@@ -77,7 +77,7 @@ const iso = (x, y, z) => [320 + (x - y) * 0.866, 290 + (x + y) * 0.5 - z];
 const path = (pts) => `M${pts.map((p) => iso(...p).map((n) => n.toFixed(1)).join(' ')).join('L')}Z`;
 const rect = (a, b, z) => path([[-a, -b, z], [a, -b, z], [a, b, z], [-a, b, z]]);
 const dim = (part) => `data-part="${part}" opacity="${focus === 'all' || focus === part ? 1 : 0.22}"`;
-// Вся картинка — функция одного числа: положения цикла.
+// Вся картинка - функция одного числа: положения цикла.
 function draw(cycle) {
   const color = Math.floor(cycle) % colors, p = cycle % 1;
   const ease = (v) => { const c = Math.min(1, Math.max(0, v)); return c * c * (3 - 2 * c); };
@@ -108,7 +108,7 @@ function update() {
   const rows = [['Футболка', now.shirt, '#dcdce4'], ['Печать', now.print, '#14141a'], ['Подготовка форм', now.setup, '#6a5acd']];
   $('bar').innerHTML = rows.map(([, v, c]) => `<i style="width:${(v / now.unit) * 100}%;background:${c}"></i>`).join('');
   $('parts').innerHTML = rows.map(([n, v, c]) => `<div><span class="dot" style="background:${c}"></span><dt>${n}</dt><dd>${money(v)}</dd></div>`).join('');
-  $('compare').textContent = `При этом макете: 50 штук — по ${money(price(50, colors).unit)}, 200 штук — по ${money(price(200, colors).unit)}.`;
+  $('compare').textContent = `При этом макете: 50 штук - по ${money(price(50, colors).unit)}, 200 штук - по ${money(price(200, colors).unit)}.`;
 }
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function select(id) {

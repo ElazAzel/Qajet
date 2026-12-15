@@ -95,7 +95,7 @@ FactorySkill.define({
       servers: 1,
       yield: 0.98,
       stage: 'kit',
-      note: '15 + 20 мин, генератор; 2% брака — ASSUMPTION',
+      note: '15 + 20 мин, генератор; 2% брака - ASSUMPTION',
     },
   ],
   stages: {

@@ -2,12 +2,12 @@ import type { MetadataRoute } from 'next';
 
 /**
  * PWA-манифест. Даёт установку и на ПК (оболочка консьержа как приложение),
- * и на телефон (оболочка поставщика как приложение) без Tauri/Capacitor —
+ * и на телефон (оболочка поставщика как приложение) без Tauri/Capacitor -
  * те приходят в фазе 7 поверх этого же манифеста.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'QAJET — внешний отдел закупок',
+    name: 'QAJET | внешний отдел закупок',
     short_name: 'QAJET',
     description: 'Одна задача. Согласованный бюджет. Один закупочный партнёр.',
     start_url: '/',

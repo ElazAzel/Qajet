@@ -2,7 +2,7 @@ import type { TimeEntryStage } from '@qajet/engine/order';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
- * Учёт времени по стадиям заказа — agents.md §10 «Консьерж → учёт времени
+ * Учёт времени по стадиям заказа - agents.md §10 «Консьерж → учёт времени
  * по стадиям» и §9 (учёт времени как функция первого класса).
  *
  * Читающая часть живёт здесь, а не в `actions/time-actions.ts`: файл с
@@ -20,7 +20,7 @@ export const TIME_ENTRY_STAGE_LABEL: Record<TimeEntryStage, string> = {
   exception: 'Исключения',
 };
 
-/** Порядок — по ходу жизненного цикла: таблица читается сверху вниз как история работы. */
+/** Порядок - по ходу жизненного цикла: таблица читается сверху вниз как история работы. */
 const STAGE_ORDER: readonly TimeEntryStage[] = [
   'intake',
   'sourcing',

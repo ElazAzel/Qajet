@@ -2,7 +2,7 @@ import { getTableColumns, getTableName, is } from 'drizzle-orm';
 import { PgArray, type PgTable } from 'drizzle-orm/pg-core';
 
 /**
- * Сериализация строк Drizzle в текст SQL — общая для `db:dump-sql` и
+ * Сериализация строк Drizzle в текст SQL - общая для `db:dump-sql` и
  * `db:dump-demo-order`. Имена колонок берутся из самой схемы
  * (`getTableColumns`), а не из camelCase→snake_case-конвертера: ровно на
  * самодельном конвертере прошлая версия этого инструмента дала
@@ -17,7 +17,7 @@ export function quote(text: string): string {
 export type ColumnKind = 'json' | 'array' | 'scalar';
 
 /**
- * Форму литерала решает тип КОЛОНКИ, а не тип значения: `settings.value` —
+ * Форму литерала решает тип КОЛОНКИ, а не тип значения: `settings.value` -
  * jsonb, и число 23 в неё нельзя вставить голым `23` («column is of type
  * jsonb but expression is of type integer»), нужно `'23'::jsonb`.
  */
@@ -43,7 +43,7 @@ export function insertStatements(
   if (rows.length === 0) return [];
   const columns = getTableColumns(table);
   // Набор колонок объединяется по всем строкам: часть полей необязательна и
-  // в отдельных строках отсутствует — вставлять надо единым списком.
+  // в отдельных строках отсутствует - вставлять надо единым списком.
   const used = Object.keys(columns).filter((key) => rows.some((r) => r[key] !== undefined));
   const columnNames = used.map((key) => `"${columns[key]?.name}"`).join(', ');
   const kindOf = new Map<string, ColumnKind>(

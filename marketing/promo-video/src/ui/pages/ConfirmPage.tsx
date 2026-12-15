@@ -8,7 +8,7 @@ import { textStyle, theme } from '../../theme';
 import { Button, Card, DefRow } from '../primitives';
 
 /**
- * Подтверждение заказа — реплика apps/web/app/buyer/orders/[id]/confirm/page.tsx.
+ * Подтверждение заказа - реплика apps/web/app/buyer/orders/[id]/confirm/page.tsx.
  * Реквизиты размыты: в ролике это демо-данные сида, а не настоящие счета.
  */
 

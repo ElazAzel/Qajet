@@ -1,7 +1,7 @@
 import { formatDate } from './dates';
 
 /**
- * Что показывает строка доски консьержа помимо названия и стадии — аудит F6.
+ * Что показывает строка доски консьержа помимо названия и стадии - аудит F6.
  * Утренний вопрос консьержа: что просрочено и у кого сейчас мяч.
  */
 
@@ -10,7 +10,7 @@ export interface BoardDeadline {
   overdue: boolean;
 }
 
-/** Разбор даты по частям: `deadline_date` — это DATE, без времени и пояса. */
+/** Разбор даты по частям: `deadline_date` - это DATE, без времени и пояса. */
 function toUtcDays(date: string): number | null {
   const parts = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
   if (!parts) return null;

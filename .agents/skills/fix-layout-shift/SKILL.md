@@ -1,6 +1,6 @@
 ---
 name: fix-layout-shift
-description: Find and fix every layout shift in an app — content that jumps when fonts, images, or data arrive, buttons that move right before you click them, text that changes width when a number updates, and shifts that happen after interaction, not just on load. Loads every page on a slow connection with the cache disabled at mobile and desktop widths, records each shift with the elements that moved, fixes the cause instead of the symptom, and records a before/after video of every fix. Use when asked to find, audit, or fix layout shift, CLS, jumping or jumpy content, janky loading, "the button moved when I clicked", or flicker on load. For motion that feels wrong use review-animations; for dropped frames use animation-performance.
+description: Find and fix every layout shift in an app - content that jumps when fonts, images, or data arrive, buttons that move right before you click them, text that changes width when a number updates, and shifts that happen after interaction, not just on load. Loads every page on a slow connection with the cache disabled at mobile and desktop widths, records each shift with the elements that moved, fixes the cause instead of the symptom, and records a before/after video of every fix. Use when asked to find, audit, or fix layout shift, CLS, jumping or jumpy content, janky loading, "the button moved when I clicked", or flicker on load. For motion that feels wrong use review-animations; for dropped frames use animation-performance.
 ---
 
 # Fixing Layout Shift
@@ -38,7 +38,7 @@ Two failure modes, and the first is worse:
 
 ## Workflow
 
-### Phase 1 — Map the app
+### Phase 1 - Map the app
 
 List every route and the main flows through them. Read the router (file-based routes, route config, sitemap) for the routes. For flows, find the things users actually do: sign in, create the main object, edit it, search, filter, paginate, submit forms, open dialogs, switch tabs.
 
@@ -46,7 +46,7 @@ Note which pages need auth or seed data, and how to get it: an existing `storage
 
 **Completion criterion:** every route is listed, every main flow is written as a sequence of steps, and you can reach every authenticated page.
 
-### Phase 2 — Record the shifts
+### Phase 2 - Record the shifts
 
 Measure every route at both widths on the throttled connection. With a browser available, write a small Playwright harness in the project: run `npm i -D playwright-core` and `npx playwright-core install ffmpeg` (Playwright's own build, for recording video), and launch Google Chrome with `chromium.launch({ channel: "chrome" })`. For each route at each width, the harness:
 
@@ -90,7 +90,7 @@ Without a browser, use the DevTools Performance panel (Layout Shifts track) and 
 
 **Completion criterion:** every route has a report at both widths, and you've watched every video, not just read the numbers (Hard Rule 5).
 
-### Phase 3 — Record the shifts after interaction
+### Phase 3 - Record the shifts after interaction
 
 Add every main flow from Phase 1 to the harness: after the load settles, mark the phase as `flow` so the report separates these shifts from load shifts, drive the steps with Playwright locators (`getByRole`, `getByLabel`), then wait for `networkidle` and 3 more seconds. Shifts during a flow are flagged `afterInput` when they land within 500ms of an input; those are often expected (Hard Rule 3), so judge each one: did the user ask for this movement, right now?
 
@@ -106,7 +106,7 @@ Then check the cases a harness can't drive for you. Each one is a shift users hi
 
 **Completion criterion:** every flow has run, and every item above has been checked on every surface that has it.
 
-### Phase 4 — Diagnose
+### Phase 4 - Diagnose
 
 For each shift, name the cause. The report says *what* moved; the cause is usually the thing *above or beside it* that changed size. Look up the cause in [CATALOG.md](CATALOG.md). Load it now. It covers fonts, images and media, async data, skeletons, text and numbers, interaction states, overlays and scrollbars, viewport units, server rendering and hydration, scroll position, and third-party content, each with how it shows up, why, and the fix.
 
@@ -114,13 +114,13 @@ Group shifts by cause. Twelve shifted rows on six pages are often one `<Avatar>`
 
 **Completion criterion:** every shift has a cause from the catalog or a written explanation, and shifts with the same cause are grouped.
 
-### Phase 5 — Fix
+### Phase 5 - Fix
 
 Fix each cause, at its source, in the project's conventions: in the shared component, not on each page that uses it. Each fix makes the final size known before the content arrives (Hard Rule 2).
 
 **Completion criterion:** every cause has a fix applied, and none of the fixes hides, fades, or delays content.
 
-### Phase 6 — Prove it
+### Phase 6 - Prove it
 
 Run the same harness, unchanged, with the label `after`. Then put each pair of videos side by side, before on the left and after on the right, with ffmpeg on the PATH:
 
@@ -138,7 +138,7 @@ Without a browser, record both states with the same throttling in DevTools and s
 
 ## Required Output Format
 
-### Part 1 — What moved
+### Part 1 - What moved
 
 One row per cause, worst first. Severity: **Mis-tap** (an interactive element moves while it's tappable, so the user can hit the wrong thing), **Jump** (visible content moves with nothing the user did to explain it), **Jitter** (small or repeated movement: text width changing as a number updates, a 1px border on hover).
 
@@ -146,15 +146,15 @@ One row per cause, worst first. Severity: **Mis-tap** (an interactive element mo
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Mis-tap | `/projects` mobile | "New project" button, 64px down at 2.1s | Usage banner loads above it with no reserved space | Reserve the banner's height while it loads (`Banner.tsx:22`) | `compare/projects-mobile.mp4` |
 | 2 | Jump | every page | Whole page, 3px at 1.4s | Inter swaps in over a fallback with different metrics | Fallback `@font-face` with `size-adjust` + overrides (`layout.tsx:8`) | `compare/home-desktop.mp4` |
-| 3 | Jitter | `/billing` | Plan total and the button next to it | Proportional digits as the price updates | `tabular-nums` on the price (`Price.tsx:14`) | — |
+| 3 | Jitter | `/billing` | Plan total and the button next to it | Proportional digits as the price updates | `tabular-nums` on the price (`Price.tsx:14`) | - |
 
 Every row has a `file:line` for the fix.
 
-### Part 2 — What changed and why
+### Part 2 - What changed and why
 
 One short paragraph per fix: what you changed, why it removes the cause, and any trade-off (a reserved space that's sometimes empty, a skeleton that now matches the content's size exactly).
 
-### Part 3 — What couldn't be fixed here
+### Part 3 - What couldn't be fixed here
 
 Shifts whose cause sits outside the code: a third-party embed, an ad slot, a backend that returns an unpredictable number of items. Say what reduces each one (a reserved slot, a placeholder) and what it would take to fix it properly.
 

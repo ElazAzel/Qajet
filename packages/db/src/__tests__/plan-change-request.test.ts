@@ -2,7 +2,7 @@ import postgres from 'postgres';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Запрос изменения утверждённого плана — qajet-master-spec.md §6:
+ * Запрос изменения утверждённого плана - qajet-master-spec.md §6:
  * «любое изменение цены, срока или состава утверждённого плана требует
  * повторного подтверждения».
  *
@@ -130,7 +130,7 @@ describeIfConfigured('запрос изменения утверждённого
       await expect(
         tx.savepoint((sp) => sp`select request_plan_change(${f.order}, 'Второе изменение', 0, 0)`),
       ).rejects.toThrow('уже есть запрос');
-      // Гонка двух вкладок обходит проверку в коде — держит именно индекс.
+      // Гонка двух вкладок обходит проверку в коде - держит именно индекс.
       await tx`reset role`;
       const [plan] = await tx<
         { id: string }[]
@@ -175,7 +175,7 @@ describeIfConfigured('запрос изменения утверждённого
 });
 
 describeIfConfigured('управление доступами команды и хелперы RLS', () => {
-  it('отозванный владелец не меняет лимиты и доступы, активный — меняет', async () =>
+  it('отозванный владелец не меняет лимиты и доступы, активный - меняет', async () =>
     scenario(async (tx, f) => {
       await asUser(tx, f.buyerOwner);
       const [ok] = await tx<{ approval_limit_kzt: number }[]>`

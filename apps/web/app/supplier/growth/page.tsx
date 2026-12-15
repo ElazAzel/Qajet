@@ -5,7 +5,7 @@ import { requireActor } from '../../lib/current-user';
 import { loadSupplierGrowth } from '../../lib/supplier-growth';
 
 /**
- * Дашборд роста поставщика — agents.md §10. См. `supplier-growth.ts` для
+ * Дашборд роста поставщика - agents.md §10. См. `supplier-growth.ts` для
  * объяснения, почему каждая метрика показана вместе с тем, что она меняет
  * в подборе.
  */
@@ -27,7 +27,7 @@ export default async function SupplierGrowthPage() {
       <Reveal>
         <h1 className="text-2xl font-extrabold">Рост</h1>
         <p className="mt-1.5 text-fine text-muted">
-          Эти же числа использует подбор поставщиков — здесь видно, что именно на них влияет.
+          Эти же числа использует подбор поставщиков - здесь видно, что именно на них влияет.
         </p>
       </Reveal>
 

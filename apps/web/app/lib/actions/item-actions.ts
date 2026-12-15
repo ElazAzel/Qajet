@@ -11,11 +11,11 @@ import { ITEMS_EDITABLE_STATES } from '../order-state';
 import { loadOrder } from './order-actions';
 
 /**
- * Правки консьержа над request_items — agents.md §8A (Classification
+ * Правки консьержа над request_items - agents.md §8A (Classification
  * Engine) и Dependency Engine (split/merge, следующие шаги волны). Общий
  * гейт по стадии заказа: quote_lines/plan_lines ссылаются на request_items
  * с onDelete:'restrict', так что правка позиций безопасна только до
- * rfq_sent — то же окно, что уже показывает apps/web/app/concierge/
+ * rfq_sent - то же окно, что уже показывает apps/web/app/concierge/
  * orders/[id]/items/page.tsx (ITEMS_EDITABLE_STATES, общий источник
  * правды в apps/web/app/lib/order-state.ts).
  */
@@ -52,7 +52,7 @@ async function assertItemsEditable(
 }
 
 /**
- * Подтверждение классификации через каталог. Каталожная позиция — единый
+ * Подтверждение классификации через каталог. Каталожная позиция - единый
  * источник name/category/unit/required_capabilities/itemKey: нельзя оставить
  * старые зависимости после ручной правки только названия или категории.
  */
@@ -158,10 +158,10 @@ export async function correctItemClassification(
 
 /**
  * Split/merge позиций (Dependency Engine, agents.md §8A, волна 1 шаги
- * 6-8). Сама операция — RPC split_request_item/merge_request_items
+ * 6-8). Сама операция - RPC split_request_item/merge_request_items
  * (packages/db/migrations/0011_aromatic_deathstrike.sql): одной
  * транзакцией insert новых строк + delete исходных, каждая проверяет
- * роль вызывающего первой же строкой. Здесь — только gate по стадии
+ * роль вызывающего первой же строкой. Здесь - только gate по стадии
  * заказа (тот же assertItemsEditable, что и у correctItemClassification)
  * и понятная русская ошибка на очевидных случаях до похода в БД.
  */

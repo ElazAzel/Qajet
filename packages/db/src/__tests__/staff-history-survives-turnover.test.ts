@@ -3,34 +3,34 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * agents.md §10: покупателю личность исполнителя не раскрывается, но
- * консьерж/админ должны сохранять ПОЛНУЮ историю «кто поставлял куда» — и
+ * консьерж/админ должны сохранять ПОЛНУЮ историю «кто поставлял куда» - и
  * эта видимость обязана пережить смену/деактивацию конкретного консьержа,
  * который вёл заказ (staff-роль будет меняться людьми).
  *
  * Два факта проверяются здесь через реальный RLS (impersonation через
- * request.jwt.claims — см. supplier-isolation.test.ts), а не через доверие
+ * request.jwt.claims - см. supplier-isolation.test.ts), а не через доверие
  * к тому, что приложение само не сделает запрещённый запрос:
  *
  * 1. Заказ ведёт concierge A (orders.concierge_user_id = A). Другой,
  *    никак не связанный с этим заказом concierge B видит и сам заказ, и
- *    его RFQ (включая supplier_company_id — «кто поставлял»), и
- *    order_stage_events — потому что видимость staffOnly ролевая
+ *    его RFQ (включая supplier_company_id - «кто поставлял»), и
+ *    order_stage_events - потому что видимость staffOnly ролевая
  *    (current_role() in ('concierge','admin')), а не завязана на
  *    concierge_user_id/actor_user_id этого конкретного заказа.
- * 2. Деактивация — единственный физически возможный способ «убрать»
+ * 2. Деактивация - единственный физически возможный способ «убрать»
  *    консьержа, который уже что-то сделал: order_stage_events.actor_user_id
  *    references users(restrict) не даёт его удалить. После is_active=false
  *    у A current_role() больше не возвращает 'concierge' (миграция
- *    0008_deactivated_staff_lose_access) — A теряет staffOnly-доступ,
+ *    0008_deactivated_staff_lose_access) - A теряет staffOnly-доступ,
  *    но concierge B по-прежнему видит всё: история не привязана к
  *    персоне, ушедший сотрудник не может продолжать её читать.
  *
- * `set_config(..., true)` — LOCAL, живёт только до конца ТЕКУЩЕЙ
+ * `set_config(..., true)` - LOCAL, живёт только до конца ТЕКУЩЕЙ
  * транзакции: без явного sql.begin() каждый отдельный тег-вызов
- * postgres.js — своя неявная транзакция, auth.uid() снова null уже на
+ * postgres.js - своя неявная транзакция, auth.uid() снова null уже на
  * следующем запросе. Тот же приём, что в packages/pd/src/postgres-backend.ts.
  *
- * Требует DATABASE_URL — см. supplier-isolation.test.ts.
+ * Требует DATABASE_URL - см. supplier-isolation.test.ts.
  */
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -69,7 +69,7 @@ function openSession(databaseUrl: string): postgres.Sql {
 }
 
 describeIfConfigured('история заказа переживает смену/деактивацию консьержа (RLS)', () => {
-  it('другой консьерж видит заказ и RFQ; деактивированный — больше нет', async () => {
+  it('другой консьерж видит заказ и RFQ; деактивированный - больше нет', async () => {
     const admin = postgres(DATABASE_URL as string, { prepare: false });
 
     try {
@@ -164,7 +164,7 @@ describeIfConfigured('история заказа переживает смен�
         await conciergeBSession.end();
       }
 
-      // Консьерж A деактивирован (agents.md §10 «Админ»: «отзыв доступа») —
+      // Консьерж A деактивирован (agents.md §10 «Админ»: «отзыв доступа») -
       // удалить строку нельзя (order_stage_events.actor_user_id restrict),
       // единственный физически доступный путь.
       await admin`update public.users set is_active = false where id = ${authConciergeA.id}`;
@@ -180,7 +180,7 @@ describeIfConfigured('история заказа переживает смен�
         await conciergeASession.end();
       }
 
-      // Concierge B по-прежнему видит всё — уход A не сломал историю.
+      // Concierge B по-прежнему видит всё - уход A не сломал историю.
       const conciergeBSessionAgain = openSession(DATABASE_URL as string);
       try {
         const stillVisibleToB = await conciergeBSessionAgain.begin(async (tx) => {

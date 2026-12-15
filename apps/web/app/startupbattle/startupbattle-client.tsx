@@ -12,9 +12,9 @@ import { useEffect, useState } from 'react';
 import styles from './startupbattle.module.css';
 
 /**
- * Шапка сжимается при прокрутке — те же 80px→60px, что в мобильных
+ * Шапка сжимается при прокрутке - те же 80px→60px, что в мобильных
  * приложениях, где заголовок экономит место при чтении, но не исчезает
- * совсем (навигация остаётся доступной). Порог 12px — не дёргается на
+ * совсем (навигация остаётся доступной). Порог 12px - не дёргается на
  * микроскроллах тачпада.
  */
 export function Header() {
@@ -39,7 +39,7 @@ export function Header() {
     <header className={`${styles.header} ${scrolled ? styles.headerScrolled : ''}`}>
       <ScrollProgress className={cn(styles.scrollProgress)} />
       <div className={styles.nav}>
-        <Link href="/" className={styles.logo} aria-label="QAJET — главная">
+        <Link href="/" className={styles.logo} aria-label="QAJET, главная">
           <Wordmark width={114} />
         </Link>
         <nav aria-label="Навигация по странице" className={styles.navLinks}>
@@ -59,10 +59,10 @@ const money = (value: number) => `${new Intl.NumberFormat('ru-RU').format(value)
 const wholeNumber = (value: number) => String(Math.round(value));
 
 /**
- * CountUp принимает функцию `format` — её нельзя передать пропом из
+ * CountUp принимает функцию `format` - её нельзя передать пропом из
  * серверного page.tsx в клиентский компонент (RSC-граница не
  * сериализует функции). Оборачиваем здесь, где определение функции
- * форматирования и её использование — в одном клиентском модуле.
+ * форматирования и её использование - в одном клиентском модуле.
  */
 export function MoneyCountUp({ value }: { value: number }) {
   return <CountUp value={value} format={money} />;
@@ -77,7 +77,7 @@ const parts = [
   { index: 3, label: 'Комиссия QAJET', color: 'purple' },
 ] as const satisfies readonly { index: number; label: string; color: BarSegment['color'] }[];
 // Иллюстративные значения: комиссия всегда считается от товаров и работ,
-// без доставки — тот же принцип, что и в production-калькуляторе.
+// без доставки - тот же принцип, что и в production-калькуляторе.
 const variants = [
   {
     title: 'Сбалансированный',
@@ -176,7 +176,7 @@ const screens = [
   {
     id: 'buyer',
     title: 'Покупатель',
-    caption: 'Все закупки — в одном месте',
+    caption: 'Все закупки в одном месте',
     description: 'Заказы, обновления и решения, которые ждут вашего согласования.',
   },
   {
@@ -270,7 +270,7 @@ export function ProductTour() {
           {active === index && (
             <Image
               src={`/startupbattle/${item.id}.webp`}
-              alt={`QAJET — ${item.title}. ${item.description} Демонстрационные данные.`}
+              alt={`QAJET | ${item.title}. ${item.description} Демонстрационные данные.`}
               width={1440}
               height={900}
               sizes="(max-width: 1200px) 100vw, 1160px"

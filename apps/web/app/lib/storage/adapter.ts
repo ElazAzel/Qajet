@@ -13,7 +13,7 @@ export interface UploadGrant {
   token: string;
 }
 
-/** Что Storage реально хранит — не то, что заявил браузер. */
+/** Что Storage реально хранит - не то, что заявил браузер. */
 export interface StoredObject {
   size: number;
   contentType: string;
@@ -56,7 +56,7 @@ export class SupabaseStorageAdapter implements StorageAdapter {
   }
 
   /**
-   * `downloadName` — исходное имя файла пользователя: ключ объекта только ASCII, и
+   * `downloadName` - исходное имя файла пользователя: ключ объекта только ASCII, и
    * без этого скачанный файл назывался бы `file.pdf`, а не «Договор.pdf».
    *
    * Параметр `download` дописываем сами, а не через опцию createSignedUrl:

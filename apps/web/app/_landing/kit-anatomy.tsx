@@ -47,7 +47,7 @@ export function KitAnatomy({ headingClass }: { headingClass: string }) {
       </div>
       <div className="min-w-0">
         <h2 id="anatomy-heading" className={headingClass}>
-          Один набор — четыре производства
+          Один набор. Четыре производства
         </h2>
         <p className="mt-4 max-w-xl text-base text-muted sm:text-lg">
           У каждого своя цена, свой минимум и свой срок. Откройте часть набора и посмотрите, что за

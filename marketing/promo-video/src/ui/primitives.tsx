@@ -5,7 +5,7 @@ import { type StatusTone, textStyle, theme } from '../theme';
 
 /**
  * Реплики примитивов продукта (packages/ui/src/primitives, motion/stamp.tsx).
- * Размеры и цвета — те же, что в Tailwind-классах продукта.
+ * Размеры и цвета - те же, что в Tailwind-классах продукта.
  */
 
 export type ButtonVariant = 'primary' | 'dark' | 'lime' | 'secondary';
@@ -102,8 +102,8 @@ export const Card: React.FC<{
 );
 
 /**
- * Пилюля состояния (Stamp). При смене стадии — лёгкое масштабирование
- * 0.85 → 1 за quick (180 мс), как в продукте. `changedAt` — кадр смены.
+ * Пилюля состояния (Stamp). При смене стадии - лёгкое масштабирование
+ * 0.85 → 1 за quick (180 мс), как в продукте. `changedAt` - кадр смены.
  */
 export const Pill: React.FC<{
   tone: StatusTone;
@@ -137,7 +137,7 @@ export const Pill: React.FC<{
   );
 };
 
-/** Подпись поля: text-fine font-semibold, обязательные — со звёздочкой. */
+/** Подпись поля: text-fine font-semibold, обязательные - со звёздочкой. */
 export const FieldLabel: React.FC<{ label: string; required?: boolean }> = ({
   label,
   required,
@@ -150,8 +150,8 @@ export const FieldLabel: React.FC<{ label: string; required?: boolean }> = ({
 
 /**
  * Поле ввода продукта: bg-page, rounded-control, px-4 py-3, text-sm.
- * В фокусе — фиолетовая граница и кольцо фокуса (§12, видимый фокус).
- * `flash` 0..1 — подсветка автозаполнения (эффект ролика).
+ * В фокусе - фиолетовая граница и кольцо фокуса (§12, видимый фокус).
+ * `flash` 0..1 - подсветка автозаполнения (эффект ролика).
  */
 export const InputBox: React.FC<{
   value?: string;
@@ -231,7 +231,7 @@ export const Caret: React.FC<{ solid?: boolean }> = ({ solid }) => {
   );
 };
 
-/** Строка «подпись — значение» с верхней линией (dl в карточках продукта). */
+/** Строка «подпись - значение» с верхней линией (dl в карточках продукта). */
 export const DefRow: React.FC<{
   term: string;
   value: React.ReactNode;

@@ -1,5 +1,5 @@
 // Схема «из чего состоит набор»: четыре слоя, по одному SVG на слой.
-// Геометрия — набор Anatomy (MIT), см. tools/figures/README.md.
+// Геометрия - набор Anatomy (MIT), см. tools/figures/README.md.
 // Запуск: node tools/figures/kit-anatomy/build.mjs [папка]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

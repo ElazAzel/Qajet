@@ -27,7 +27,7 @@ describe('isValidCommissionPct', () => {
 });
 
 describe('suggestCommissionPct', () => {
-  it('ниже порога образцов — null', () => {
+  it('ниже порога образцов - null', () => {
     const samples = [
       { category: 'merch', pct: 12 },
       { category: 'merch', pct: 12 },
@@ -35,7 +35,7 @@ describe('suggestCommissionPct', () => {
     expect(suggestCommissionPct('merch', samples)).toBeNull();
   });
 
-  it('на пороге — усредняет и округляет', () => {
+  it('на пороге - усредняет и округляет', () => {
     const samples = [
       { category: 'merch', pct: 10 },
       { category: 'merch', pct: 12 },
@@ -59,7 +59,7 @@ describe('suggestCommissionPct', () => {
 
   it('клампит результат усреднения в допустимый диапазон', () => {
     // Гипотетический случай данных вне диапазона (не должен встречаться
-    // в реальности — override всегда валидируется isValidCommissionPct
+    // в реальности - override всегда валидируется isValidCommissionPct
     // перед записью), но функция не должна вернуть значение вне [10,15].
     const samples = [
       { category: 'merch', pct: 30 },

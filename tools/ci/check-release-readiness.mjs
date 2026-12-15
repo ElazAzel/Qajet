@@ -27,7 +27,7 @@ try {
 
 // --ready-url=https://host: в строгом режиме проверяет, что развёрнутое приложение
 // действительно готово. Локальный успех lint/build не доказывает поведение
-// продакшена — раньше именно так «готовый» статус жил рядом с /api/ready = 503.
+// продакшена - раньше именно так «готовый» статус жил рядом с /api/ready = 503.
 const readyUrlArg = process.argv.find((arg) => arg.startsWith('--ready-url='));
 const readyUrl = readyUrlArg?.slice('--ready-url='.length);
 const requiredFiles = [
@@ -77,7 +77,7 @@ if (featureLlmEnabled) {
   );
 }
 
-// Битый или неизвестный readiness.json — жёсткий отказ: по нему принимают решение о пилоте.
+// Битый или неизвестный readiness.json - жёсткий отказ: по нему принимают решение о пилоте.
 let readinessProblems = 0;
 const evidenceArg = process.argv.find((arg) => arg.startsWith('--evidence='));
 const readinessFile = resolve(

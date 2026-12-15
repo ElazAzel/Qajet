@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Генерирует ANON_KEY/SERVICE_ROLE_KEY для self-hosted Supabase — это не
+// Генерирует ANON_KEY/SERVICE_ROLE_KEY для self-hosted Supabase - это не
 // произвольные строки, а HS256 JWT (header.payload.signature, каждая часть
 // base64url), подписанные JWT_SECRET, с claim'ом role: "anon"/"service_role".
 // GoTrue и PostgREST проверяют именно эту подпись через тот же JWT_SECRET.
 //
-// Только node:crypto, без зависимостей — та же линия, что и
+// Только node:crypto, без зависимостей - та же линия, что и
 // apps/web/app/lib/signed-link.ts: этот проект сознательно не берёт
-// jsonwebtoken (его doc-comment объясняет почему — класс уязвимостей
+// jsonwebtoken (его doc-comment объясняет почему - класс уязвимостей
 // alg: none), продолжаем на ручном HMAC-SHA256 и здесь, не заводя новую
 // зависимость под одноразовый скрипт генерации ключей.
 //
@@ -46,7 +46,7 @@ if (!secret || secret.length < 32) {
 }
 
 const iat = Math.floor(Date.now() / 1000);
-// 10 лет — та же практика, что в .env.example апстрима (self-hosted стек
+// 10 лет - та же практика, что в .env.example апстрима (self-hosted стек
 // не рассчитан на ротацию ключей так же часто, как Supabase Cloud).
 const exp = iat + 10 * 365 * 24 * 60 * 60;
 

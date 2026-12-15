@@ -1,4 +1,4 @@
-# QAJET — project context for Claude
+# QAJET - project context for Claude
 
 @agents.md
 
@@ -7,7 +7,7 @@ documents that own them. Read the pointed-to file before acting in its area.
 
 ## What QAJET is
 
-An **external procurement department for business** — repeatable B2B purchasing
+An **external procurement department for business** - repeatable B2B purchasing
 (merch, corporate kits, print) for HR and marketing teams.
 
 QAJET is the **seller/contractor to the buyer**, not a marketplace and not a
@@ -36,7 +36,7 @@ when, and what comes next?*
 
 ## Source of truth
 
-Defined in **[agents.md](./agents.md)** — read it before non-trivial work. In short:
+Defined in **[agents.md](./agents.md)** - read it before non-trivial work. In short:
 enforced migrations/tests/code first, then ADRs in `docs/decisions/`, then the full
 [product specification](./docs/product/qajet-master-spec.md), then approved plans,
 then generated `docs/state/` (regenerate, never hand-edit).
@@ -118,7 +118,7 @@ Two traps worth repeating:
 
 **Never write to production.** No production database mutation, no schema change,
 no secret set/rotate/print, no deploy, no push, no merge, no connector permission
-change — without explicit human authorization for that specific action.
+change - without explicit human authorization for that specific action.
 
 Migrations and RLS suites run only against an explicitly named local or test
 database. Destructive browser scenarios run only against local Supabase.
@@ -138,7 +138,7 @@ test written after the fix is not TDD.
 
 Preserve unrelated working-tree changes. Run `git diff --check` and scan staged
 changes for secrets before handoff. Keep code, migration and docs scope
-intentional — no opportunistic refactoring.
+intentional - no opportunistic refactoring.
 
 Prefer fewer working choices over more technically available ones. Do not add a
 capability before proving the existing ones work and are understood.

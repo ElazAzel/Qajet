@@ -5,9 +5,9 @@ import { shareOrder } from '../../../lib/native-bridge';
 
 /**
  * `@capacitor/share` работает и в вебе (обёртка над `navigator.share`), не
- * только в мобильной оболочке — кнопка не скрыта под `isNativeApp()`.
+ * только в мобильной оболочке - кнопка не скрыта под `isNativeApp()`.
  * URL собирается на клиенте (`window.location.origin`), а не приходит
- * с сервера — на превью-деплоях Vercel и на локальном `pnpm dev` домен
+ * с сервера - на превью-деплоях Vercel и на локальном `pnpm dev` домен
  * разный, а обе ссылки должны вести на тот же адрес, с которого поделились.
  */
 export function ShareCaseButton({ path, title }: { path: string; title: string }) {

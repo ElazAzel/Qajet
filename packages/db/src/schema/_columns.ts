@@ -1,6 +1,6 @@
 import { timestamp, uuid } from 'drizzle-orm/pg-core';
 
-/** Общие колонки — agents.md §5: «Все таблицы: id uuid pk, created_at, updated_at». */
+/** Общие колонки - agents.md §5: «Все таблицы: id uuid pk, created_at, updated_at». */
 export const id = () => uuid('id').primaryKey().defaultRandom();
 
 export const timestamps = {

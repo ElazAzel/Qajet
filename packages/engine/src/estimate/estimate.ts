@@ -2,12 +2,12 @@ import type { Kzt } from '../money/index.js';
 import { roundKzt } from '../money/index.js';
 
 /**
- * Калькулятор предоплаты — agents.md §8B.
+ * Калькулятор предоплаты - agents.md §8B.
  *
  * До получения КП нужно честно назвать сумму счёта на предоплату и степень
  * уверенности в ней. Модель эффекта тиража + байесово сглаживание к базовой
  * ставке при малой истории + запас как P80-квантиль прошлых ошибок, а не
- * константа — три требования спеки, реализованные ниже дословно.
+ * константа - три требования спеки, реализованные ниже дословно.
  */
 
 export interface PriceObservation {
@@ -18,7 +18,7 @@ export interface PriceObservation {
 export interface EstimateInput {
   qty: number;
   observations: readonly PriceObservation[];
-  /** Стартовая справочная ставка за единицу для категории — из сид-данных, помечена как стартовая. */
+  /** Стартовая справочная ставка за единицу для категории - из сид-данных, помечена как стартовая. */
   baseRateKzt: Kzt;
   /**
    * Относительные ошибки прошлых оценок этой категории: (факт − p50) / p50.
@@ -31,7 +31,7 @@ export interface EstimateInput {
 export interface EstimateBasis {
   nSamples: number;
   lastObservedAt: string | undefined;
-  /** λ — доля оценки, пришедшая из истории, а не из стартовой ставки. */
+  /** λ - доля оценки, пришедшая из истории, а не из стартовой ставки. */
   shareFromHistory: number;
 }
 
@@ -44,7 +44,7 @@ export interface EstimateResult {
 
 const SMOOTHING_K = 8;
 const DEFAULT_MARGIN_PCT = 0.25;
-/** Запас никогда не уходит в ноль/отрицательное — минимальная защита от переобучения на "везучей" истории. */
+/** Запас никогда не уходит в ноль/отрицательное - минимальная защита от переобучения на "везучей" истории. */
 const MIN_MARGIN_PCT = 0.05;
 
 export interface LogLogRegression {
@@ -54,13 +54,13 @@ export interface LogLogRegression {
 
 /**
  * МНК для ln(unitPrice) = a + b·ln(qty). Возвращает null, если точек
- * недостаточно для регрессии. Экспортируется отдельно от `estimate()` —
+ * недостаточно для регрессии. Экспортируется отдельно от `estimate()` -
  * `learn/recalibrate.ts` пересчитывает эти же коэффициенты по категориям
  * без дублирования формулы.
  */
 export function fitLogLogRegression(points: readonly PriceObservation[]): LogLogRegression | null {
   const valid = points.filter((p) => p.qty > 0 && p.unitPriceKzt > 0);
-  // Регрессии по одной точке или по единственному значению qty не существует —
+  // Регрессии по одной точке или по единственному значению qty не существует -
   // наклон b неопределён (деление на нулевую дисперсию x).
   const distinctQty = new Set(valid.map((p) => p.qty)).size;
   if (valid.length < 2 || distinctQty < 2) return null;

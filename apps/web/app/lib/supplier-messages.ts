@@ -34,7 +34,7 @@ export async function loadSupplierThreads(
   return rows
     .map((row) => {
       // Треды поставщика всегда создаются с order_id, поэтому запасной вариант
-      // здесь почти недостижим — но слово «Заказ» как название делает строки
+      // здесь почти недостижим - но слово «Заказ» как название делает строки
       // неразличимыми, а «Без названия» честно говорит, что названия нет.
       const title = threadTitle({
         orderRequestTitle: unwrap(unwrap(row.orders)?.requests)?.title,

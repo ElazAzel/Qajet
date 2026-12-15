@@ -17,7 +17,7 @@ const supplierProfileSchema = z
     leadTimeDaysDefault: z.number().int().positive().max(365).nullable(),
     portfolioUrls: z.array(z.string().trim().url().max(500)).max(10),
     notes: z.string().trim().max(2000),
-    /** Пусто — номера нет. Иначе нормализуется к +7XXXXXXXXXX на сервере. */
+    /** Пусто - номера нет. Иначе нормализуется к +7XXXXXXXXXX на сервере. */
     whatsappPhone: z.string().trim().max(40),
   })
   .strict();

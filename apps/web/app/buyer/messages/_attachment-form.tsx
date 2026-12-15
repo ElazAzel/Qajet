@@ -84,7 +84,7 @@ export function AttachmentForm({
       }
       const uploaded = await putToStorage(prepared.upload.path, prepared.upload.token, file);
       if (!uploaded) {
-        setError('Файл не загрузился — проверьте соединение и попробуйте ещё раз');
+        setError('Файл не загрузился. Проверьте соединение и попробуйте ещё раз');
         return;
       }
       // При успехе сервер делает redirect, и форма уходит вместе со страницей.

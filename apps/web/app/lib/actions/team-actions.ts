@@ -11,7 +11,7 @@ import { type InviteTeamMemberInput, normalizeInviteTeamMemberInput } from './te
 
 /**
  * Команда и доступы (agents.md §10). Роль владельца проверяется и здесь, и
- * в базе — RPC `set_team_member_access` отказывает не-владельцу сама, а
+ * в базе - RPC `set_team_member_access` отказывает не-владельцу сама, а
  * политики `permissions_*_owner` не пустят его запись. Проверка в
  * приложении нужна, чтобы отказ был понятным сообщением, а не сырой
  * ошибкой Postgres; границей остаётся база.

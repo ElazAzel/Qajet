@@ -2,7 +2,7 @@ import postgres from 'postgres';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Учёт активного времени консьержа — qajet-master-spec.md §9: «Учёт времени —
+ * Учёт активного времени консьержа - qajet-master-spec.md §9: «Учёт времени -
  * функция первого класса», от неё зависят `/metrics` и юнит-экономика.
  *
  * Найдено сквозным прогоном приложения: `record_active_time_heartbeat` падал

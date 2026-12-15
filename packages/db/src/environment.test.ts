@@ -29,7 +29,7 @@ describe('validateRequisites', () => {
     expect(result.ok).toBe(false);
   });
 
-  it('отвергает демо-реквизиты из сида — они выдуманы', () => {
+  it('отвергает демо-реквизиты из сида - они выдуманы', () => {
     const result = validateRequisites({
       ...VALID,
       bin: '241140012345',
@@ -58,13 +58,13 @@ describe('isLocalDatabaseUrl', () => {
     'postgresql://postgres:postgres@127.0.0.1:54322/postgres',
     'postgres://u:p@localhost:5432/qajet',
     'postgres://u:p@[::1]:5432/qajet',
-  ])('%s — локальная', (url) => expect(isLocalDatabaseUrl(url)).toBe(true));
+  ])('%s - локальная', (url) => expect(isLocalDatabaseUrl(url)).toBe(true));
 
   it.each([
     'postgresql://postgres.abc:pw@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres',
     'postgres://u:p@db.eoqcktgvnzayyinulbch.supabase.co:5432/postgres',
     'не url',
-  ])('%s — не локальная', (url) => expect(isLocalDatabaseUrl(url)).toBe(false));
+  ])('%s - не локальная', (url) => expect(isLocalDatabaseUrl(url)).toBe(false));
 });
 
 describe('assertDemoDataAllowed', () => {

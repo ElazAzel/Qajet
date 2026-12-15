@@ -9,7 +9,7 @@ import type { ReorderCandidate } from '../../lib/buyer-reorder';
 import { formatDate } from '../../lib/dates';
 
 /**
- * Карточка повтора — «в один клик с новым количеством» (agents.md §10):
+ * Карточка повтора - «в один клик с новым количеством» (agents.md §10):
  * тираж уже подставлен из прошлого заказа, менять его необязательно.
  */
 export function ReorderCard({ candidate }: { candidate: ReorderCandidate }) {
@@ -57,7 +57,7 @@ export function ReorderCard({ candidate }: { candidate: ReorderCandidate }) {
 
       {!candidate.itemKey && (
         <p className="mt-2 text-fine text-muted">
-          Позиции больше нет в справочнике — заведите заявку вручную.
+          Позиции больше нет в справочнике. Заведите заявку вручную.
         </p>
       )}
       {error && <p className="mt-2 text-fine text-danger">{error}</p>}

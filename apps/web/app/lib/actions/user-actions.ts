@@ -14,10 +14,10 @@ import type { ActionResult } from './request-actions';
  * Блокировка и правка идут через RPC `admin_set_user_active` и
  * `admin_update_user` (миграция 0056), а НЕ сервисным клиентом: проверка живёт
  * внутри функции в базе и действует для любого вызывающего. Проверка
- * `requireAdmin()` здесь — второй рубеж и способ дать человеку внятный отказ,
+ * `requireAdmin()` здесь - второй рубеж и способ дать человеку внятный отказ,
  * а не единственная защита.
  *
- * Создание — исключение: завести пользователя в Supabase Auth может только
+ * Создание - исключение: завести пользователя в Supabase Auth может только
  * серверный ключ, база этого сделать не умеет. Поэтому создание идёт сервисным
  * клиентом, как и подключение компании, и авторизуется здесь.
  */
@@ -34,7 +34,7 @@ const createUserSchema = z
   })
   .strict()
   .refine((value) => (value.role === 'concierge' || value.role === 'admin') === !value.companyId, {
-    message: 'Персонал QAJET заводится без компании, сотрудник компании — с компанией',
+    message: 'Персонал QAJET заводится без компании, сотрудник компании - с компанией',
     path: ['companyId'],
   });
 
@@ -94,7 +94,7 @@ export async function createUser(rawInput: CreateUserInput): Promise<ActionResul
     is_active: true,
   });
   if (profileError) {
-    // Учётная запись Auth без профиля — мусор, который потом блокирует повторное
+    // Учётная запись Auth без профиля - мусор, который потом блокирует повторное
     // приглашение на тот же адрес. Убираем её сразу.
     await service.auth.admin.deleteUser(invited.user.id);
     return actionFailure('user.createUser', profileError, 'Не удалось создать учётную запись');

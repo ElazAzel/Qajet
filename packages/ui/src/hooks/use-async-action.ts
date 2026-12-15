@@ -4,10 +4,10 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 /**
- * Общая обёртка над server action, возвращающим `{ok, error}` — три места
+ * Общая обёртка над server action, возвращающим `{ok, error}` - три места
  * в apps/web (кнопки заказа: предложить план, продвинуть стадию, утвердить/
  * принять/закрыть) копировали один и тот же pending/error стейт-машин.
- * Успех — `router.refresh()` (Server Component перечитывает данные), отказ —
+ * Успех - `router.refresh()` (Server Component перечитывает данные), отказ -
  * текст причины остаётся в `error`, вызывающий компонент сам решает, где
  * его показать.
  */
@@ -22,7 +22,7 @@ export function useAsyncAction<
   R extends AsyncActionResult = AsyncActionResult,
 >(
   action: (...args: Args) => Promise<R>,
-  /** Действие создало что-то новое (заявку, заказ) — получить результат для
+  /** Действие создало что-то новое (заявку, заказ) - получить результат для
    *  навигации/сообщения вместо (или вместе с) обновлением текущей страницы. */
   onSuccess?: (result: R) => void,
 ) {

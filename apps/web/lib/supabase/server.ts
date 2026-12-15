@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 
 /**
  * Клиент Supabase для серверного кода (Server Actions, Server Components).
- * Работает под RLS текущего пользователя через cookie-сессию — никогда
+ * Работает под RLS текущего пользователя через cookie-сессию - никогда
  * под service_role. Единственная точка, где приложение говорит с Supabase
  * Auth (agents.md §11.1: доступ к персональным данным не размазан по коду).
  */

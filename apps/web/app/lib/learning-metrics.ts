@@ -5,7 +5,7 @@ import { type MatcherLearningStatus, matcherLearningStatus } from './match-weigh
 /**
  * Данные для /admin/learning (agents.md §8G, §10): «самый сильный слайд
  * для инвесторов, поэтому он должен быть реальным экраном с реальными
- * данными сида, а не картинкой». Источник — три модели в model_snapshots
+ * данными сида, а не картинкой». Источник - три модели в model_snapshots
  * (estimator/leadtime/matcher), которые пишет generate/reseed каждый
  * месяц истории, плюс rfqs.is_exploration для «новых поставщиков через
  * слоты исследования».
@@ -57,16 +57,16 @@ export interface LearningMetrics {
   explorationSuppliersTotal: number;
 }
 
-/** hits ≥ 3 — порог, с которого алиас считается устойчивым (agents.md §8A).
+/** hits ≥ 3 - порог, с которого алиас считается устойчивым (agents.md §8A).
  *  Такой алиас показывается покупателю как подсказка категории в превью
  *  разбора текста (`alias-hints.ts`); молча в заявку он не подставляется. */
 const AUTO_APPLY_HITS_THRESHOLD = 3;
 
 /**
- * Видимость Classification Engine (agents.md §8A, волна 1 шаг 4) — сколько
+ * Видимость Classification Engine (agents.md §8A, волна 1 шаг 4) - сколько
  * раз консьерж поправил категорию (learning_events{type:'extraction_fix'})
  * и какие алиасы это уже накопило (extraction_aliases). Обе таблицы уже
- * staff-select (learning.ts) — RLS не меняется, чисто аддитивный шаг.
+ * staff-select (learning.ts) - RLS не меняется, чисто аддитивный шаг.
  */
 export async function loadAliasMetrics(supabase: SupabaseClient): Promise<AliasMetrics> {
   const [{ count: correctionsTotal }, { data: aliasRows }] = await Promise.all([

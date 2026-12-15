@@ -29,7 +29,7 @@ const DOCUMENT_LABEL: Record<string, string> = {
 /**
  * Тело закупки, когда по заявке уже есть заказ. Показывается внутри
  * страницы закупки /buyer/requests/[id], у которой свой заголовок со стадией,
- * следующим шагом и кнопкой «поделиться» — поэтому собственного заголовка
+ * следующим шагом и кнопкой «поделиться» - поэтому собственного заголовка
  * здесь нет.
  */
 export async function BuyerOrderView({ orderId }: { orderId: string }) {
@@ -82,7 +82,7 @@ export async function BuyerOrderView({ orderId }: { orderId: string }) {
               <div className="text-right text-fine text-muted">
                 <p>
                   Срок {formatDate(order.plan.etaDate, { day: 'numeric', month: 'long' })} · запас{' '}
-                  {order.plan.slackDays ?? '—'} дн.
+                  {order.plan.slackDays ?? '-'} дн.
                 </p>
                 <p>
                   {order.plan.supplierCount} {supplierCountLabel(order.plan.supplierCount)}
@@ -140,7 +140,7 @@ export async function BuyerOrderView({ orderId }: { orderId: string }) {
           <Card padding="sm">
             <p className="text-sm font-bold text-ink">Что не прошло и почему</p>
             <p className="mt-1 text-fine text-muted">
-              Предложения, отбракованные при сборке плана. Причины — по существу; кто именно
+              Предложения, отбракованные при сборке плана. Причины - по существу; кто именно
               предлагал, подбирает и проверяет QAJET.
             </p>
             <ul className="mt-3 flex flex-col gap-2">

@@ -5,13 +5,13 @@ import { describe, expect, it } from 'vitest';
  * Границы актёров у SECURITY DEFINER RPC, доступных authenticated.
  *
  * Эти функции выполняются с правами владельца и обходят RLS, поэтому единственная
- * защита — проверка актёра внутри тела. Раньше для пяти из них не было ни одного
+ * защита - проверка актёра внутри тела. Раньше для пяти из них не было ни одного
  * теста «чужой не пройдёт»: функция могла бы потерять проверку роли или
  * принадлежности, и ни один тест не покраснел бы.
  *
  * Каждый отказ проверяется по своему сообщению, а не «что-то упало»: иначе тест
  * проходит и тогда, когда вызов отклонён по постороннему поводу.
- * Каждый случай — в транзакции с откатом.
+ * Каждый случай - в транзакции с откатом.
  */
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -676,7 +676,7 @@ describeIfConfigured('SECURITY DEFINER RPC: граница актёра внут
       }
     });
 
-    it('сотрудник QAJET по-прежнему может менять указатель — это не изменилось и закреплено', async () => {
+    it('сотрудник QAJET по-прежнему может менять указатель - это не изменилось и закреплено', async () => {
       await scenario(async (tx, w) => {
         await asUser(tx, w.conciergeUser);
         const changed = await repoint(tx, w.buyerA.planB, w.buyerA.order);
@@ -694,14 +694,14 @@ describeIfConfigured('SECURITY DEFINER RPC: граница актёра внут
           return { sawOrder: orders.length === 1, lines: lines.map((l) => l.id as string) };
         };
 
-        // Поставщик видит заказ и только свою строку, пока выбран его план; иначе — ничего.
+        // Поставщик видит заказ и только свою строку, пока выбран его план; иначе - ничего.
         expect(await visible(w.supplierS1.owner)).toEqual({ sawOrder: true, lines: [w.lineA] });
         expect(await visible(w.supplierS2.owner)).toEqual({ sawOrder: false, lines: [] });
 
         await asUser(tx, w.buyerA.owner);
         await tx`select public.select_order_plan(${w.buyerA.order}, ${w.buyerA.planA}, ${w.buyerA.planB})`;
 
-        // После перенаправления — наоборот. Чужая строка плана не видна ни в одном состоянии.
+        // После перенаправления - наоборот. Чужая строка плана не видна ни в одном состоянии.
         expect(await visible(w.supplierS1.owner)).toEqual({ sawOrder: false, lines: [] });
         expect(await visible(w.supplierS2.owner)).toEqual({ sawOrder: true, lines: [w.lineB] });
       });
@@ -730,7 +730,7 @@ describeIfConfigured('SECURITY DEFINER RPC: граница актёра внут
           expect(events, 'ровно одна запись на одно переключение').toHaveLength(1);
 
           const row = events[0];
-          expect(row?.actor_user_id, 'автор — покупатель, а не служебная роль').toBe(
+          expect(row?.actor_user_id, 'автор - покупатель, а не служебная роль').toBe(
             w.buyerA.owner,
           );
           // Без обоих вариантов по журналу не восстановить, с чего на что перешли.
@@ -755,7 +755,7 @@ describeIfConfigured('SECURITY DEFINER RPC: граница актёра внут
           await repoint(tx, w.buyerA.planA, w.buyerA.order);
           expect(
             await repointEvents(tx, w.buyerA.order),
-            'указатель не изменился — записывать нечего',
+            'указатель не изменился - записывать нечего',
           ).toHaveLength(0);
         });
       });
@@ -771,16 +771,16 @@ describeIfConfigured('SECURITY DEFINER RPC: граница актёра внут
       return rows.length;
     };
 
-    it('поставщик, выпавший из выбранного плана, теряет тред заказа — в том числе владелец компании', async () => {
+    it('поставщик, выпавший из выбранного плана, теряет тред заказа - в том числе владелец компании', async () => {
       await scenario(async (tx, w) => {
-        // Контроль: пока план S1 выбран, владелец S1 свой тред видит, а S2 — нет.
+        // Контроль: пока план S1 выбран, владелец S1 свой тред видит, а S2 - нет.
         expect(await threadsSeenBy(tx, w.supplierS1.owner, w.buyerA.order)).toBe(1);
         expect(await threadsSeenBy(tx, w.supplierS2.owner, w.buyerA.order)).toBe(0);
 
         await asUser(tx, w.buyerA.owner);
         await tx`select public.select_order_plan(${w.buyerA.order}, ${w.buyerA.planA}, ${w.buyerA.planB})`;
 
-        // План B выбран: S1 в нём нет — доступа к беседе быть не должно.
+        // План B выбран: S1 в нём нет - доступа к беседе быть не должно.
         expect(await threadsSeenBy(tx, w.supplierS1.owner, w.buyerA.order)).toBe(0);
         expect(await threadsSeenBy(tx, w.supplierS2.owner, w.buyerA.order)).toBe(1);
       });

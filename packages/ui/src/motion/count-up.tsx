@@ -24,7 +24,7 @@ export interface CountUpProps {
   /** Доступная подпись: «Итого 1 240 000 тенге». */
   label?: string;
   className?: string;
-  /** Задержка в секундах — для встраивания в оркестрованную сцену. */
+  /** Задержка в секундах - для встраивания в оркестрованную сцену. */
   delay?: number;
 }
 
@@ -53,7 +53,7 @@ export function CountUp({ value, format, label, className, delay = 0 }: CountUpP
   return (
     <span ref={ref} className={cn('numeric', className)}>
       {/* Промежуточные значения анимации из вывода скринридера скрыты:
-          зачитывается сразу итоговое, видимо — то, что бежит на экране. */}
+          зачитывается сразу итоговое, видимо - то, что бежит на экране. */}
       <span aria-hidden="true">{format(display)}</span>
       <span className="sr-only">{label ?? format(value)}</span>
     </span>

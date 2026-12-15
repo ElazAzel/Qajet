@@ -171,7 +171,7 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
                 ))}
               </div>
               <p className="mt-2 text-fine text-muted">
-                Это ваш лимит с доставкой, а не цена набора. Не знаете сумму — пропустите.
+                Это ваш лимит с доставкой, а не цена набора. Не знаете сумму - пропустите.
               </p>
             </fieldset>
             <label className="text-fine font-semibold">

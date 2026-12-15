@@ -18,7 +18,7 @@ import { DEMO_PASSWORD } from '../seed/accounts.js';
  * окружения и первого админа. Демо-сид и `db:reset` после этого отказываются
  * работать с базой. Миграции (`db:migrate`) запускаются заранее.
  *
- * Пароль админа задаёт владелец в CLIENT_ADMIN_PASSWORD — скрипт его не
+ * Пароль админа задаёт владелец в CLIENT_ADMIN_PASSWORD - скрипт его не
  * генерирует и не печатает: в отличие от демо, он не должен оказаться ни в
  * репозитории, ни в логе.
  */
@@ -37,7 +37,7 @@ async function main(): Promise<void> {
   const adminName = env('CLIENT_ADMIN_NAME');
   const adminPassword = env('CLIENT_ADMIN_PASSWORD');
   if (adminPassword.length < 12 || adminPassword === DEMO_PASSWORD) {
-    fail('CLIENT_ADMIN_PASSWORD — не короче 12 символов и не демо-пароль');
+    fail('CLIENT_ADMIN_PASSWORD - не короче 12 символов и не демо-пароль');
   }
 
   const requisitesPath = process.argv.find((arg) => arg.startsWith('--requisites='))?.slice(13);
@@ -55,7 +55,7 @@ async function main(): Promise<void> {
   try {
     const [settingsTable] = await sql<{ exists: boolean }[]>`
       select to_regclass('public.settings') is not null as exists`;
-    if (!settingsTable?.exists) fail('схемы нет — сначала `pnpm --filter @qajet/db db:migrate`');
+    if (!settingsTable?.exists) fail('схемы нет - сначала `pnpm --filter @qajet/db db:migrate`');
 
     const alreadyClients = (await readEnvironmentKind(sql)) === CLIENT_ENVIRONMENT;
     if (!alreadyClients) {
@@ -87,7 +87,7 @@ async function main(): Promise<void> {
       adminId = existing?.id ?? fail('админ уже зарегистрирован, но не найден в auth.users');
       await requireExistingClientAdmin(sql, adminId, adminEmail);
       console.log(
-        'Подтверждён действующий администратор клиентского окружения — пароль не менялся.',
+        'Подтверждён действующий администратор клиентского окружения - пароль не менялся.',
       );
     }
 

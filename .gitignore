@@ -9,11 +9,11 @@ build/
 *.tsbuildinfo
 .turbo/
 
-# сгенерированный Serwist service worker — собирается из app/sw.ts
+# сгенерированный Serwist service worker - собирается из app/sw.ts
 apps/web/public/sw.js
 apps/web/public/sw.js.map
 
-# окружение — .env.example коммитится, реальные значения нет
+# окружение - .env.example коммитится, реальные значения нет
 .env
 .env.local
 .env.*.local
@@ -25,7 +25,7 @@ test-results/
 blob-report/
 .playwright/
 
-# RAG: корпус и решения коммитятся, бинарный индекс и модель эмбеддингов — нет
+# RAG: корпус и решения коммитятся, бинарный индекс и модель эмбеддингов - нет
 tools/rag/.index/
 tools/rag/.cache/
 *.sqlite
@@ -54,7 +54,7 @@ supabase/.temp/
 # Local superpowers execution ledger and review packages
 .superpowers/
 
-# Локальная сводка ворот (pnpm ci:local) — не коммитится: это не доказательство CI.
+# Локальная сводка ворот (pnpm ci:local) - не коммитится: это не доказательство CI.
 gates.local.json
 
 # Резервные копии базы (tools/ops/backup-database.mjs): содержат персональные данные.

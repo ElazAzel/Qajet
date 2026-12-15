@@ -20,7 +20,7 @@ export const OUTRO_KEYFRAMES = {
   shineEnd: 100,
 } as const;
 
-// Последние кадры — стоп-кадр без движения, чтобы ролик чисто зацикливался.
+// Последние кадры - стоп-кадр без движения, чтобы ролик чисто зацикливался.
 export const OUTRO_HOLD_FRAMES = 10;
 
 type Props = { durationInFrames: number };

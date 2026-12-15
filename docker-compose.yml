@@ -1,30 +1,30 @@
-# Переносимость (agents.md фаза 8, ADR-0002) — полный стек для запуска
+# Переносимость (agents.md фаза 8, ADR-0002) - полный стек для запуска
 # на собственных серверах вместо Vercel: приложение (Dockerfile рядом,
 # `output: 'standalone'`), собственный Postgres, S3-совместимое хранилище.
 #
 # Честно про границу этого файла: он поднимает ДАННЫЕ (Postgres) и
-# ФАЙЛОВОЕ ХРАНИЛИЩЕ (MinIO) — не полный self-host Supabase (Auth,
+# ФАЙЛОВОЕ ХРАНИЛИЩЕ (MinIO) - не полный self-host Supabase (Auth,
 # PostgREST, Realtime). apps/web говорит с Supabase только через
 # `@supabase/ssr`/`@supabase/supabase-js` по HTTP (`NEXT_PUBLIC_SUPABASE_URL`),
-# а не напрямую в Postgres — так что `web` ниже по-прежнему указывает на
+# а не напрямую в Postgres - так что `web` ниже по-прежнему указывает на
 # такой Auth/REST-слой отдельной переменной, а не поднимает его сам.
 # Три реальных варианта на выбор при переезде:
-#   1. Оставить Supabase Cloud только для Auth/PostgREST, данные —
-#      физически в этом Postgres (репликация/перенос — see
+#   1. Оставить Supabase Cloud только для Auth/PostgREST, данные -
+#      физически в этом Postgres (репликация/перенос - see
 #      docs/runbook-migration.md);
-#   2. Поднять self-hosted Supabase рядом — docker-compose.supabase.yml
+#   2. Поднять self-hosted Supabase рядом - docker-compose.supabase.yml
 #      (`docker compose -f docker-compose.yml -f docker-compose.supabase.yml
 #      up -d`), меняет образ `postgres` ниже на `supabase/postgres` через
 #      оверлей, не редактируя эту секцию. Написано, не запущено в сессии,
-#      где это добавлено — см. docs/decisions/0008-self-hosted-supabase-minimal-services.md
+#      где это добавлено - см. docs/decisions/0008-self-hosted-supabase-minimal-services.md
 #      и таблицу «Проверено vs не проверено» в docs/runbook-migration.md;
-#   3. Написать собственный auth/REST-шлюз — не рассматривается, Supabase
+#   3. Написать собственный auth/REST-шлюз - не рассматривается, Supabase
 #      уже решает эту задачу, реализовывать заново незачем (agents.md §2).
-# `docs/runbook-migration.md` — пошагово, какой из трёх путей когда выбрать.
+# `docs/runbook-migration.md` - пошагово, какой из трёх путей когда выбрать.
 #
 # MinIO подключен и готов (S3 API), но НИ ОДИН путь кода в apps/web пока
-# его не вызывает — в проекте нет ни одной функции загрузки файлов
-# (вложения к КП, фото и т.п. — см. apps/mobile/README.md, «камера
+# его не вызывает - в проекте нет ни одной функции загрузки файлов
+# (вложения к КП, фото и т.п. - см. apps/mobile/README.md, «камера
 # заложена в план, но никуда не подключена»). Он здесь по чек-листу фазы 8
 # плана («S3-совместимое хранилище»), не потому что уже используется.
 
@@ -64,7 +64,7 @@ services:
       timeout: 5s
       retries: 10
 
-  # Создаёт бакет один раз при первом поднятии стека и завершается —
+  # Создаёт бакет один раз при первом поднятии стека и завершается -
   # не отдельный демон, `restart: "no"` намеренно.
   minio-init:
     image: minio/mc@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727
@@ -93,9 +93,9 @@ services:
       - '3000:3000'
     environment:
       NODE_ENV: production
-      # Auth/PostgREST — Supabase Cloud или self-hosted, см. комментарий
+      # Auth/PostgREST - Supabase Cloud или self-hosted, см. комментарий
       # вверху файла. `postgres` ниже становится реальным хранилищем данных
-      # приложения только после переноса схемы/данных туда — сама по себе
+      # приложения только после переноса схемы/данных туда - сама по себе
       # эта переменная ничего не переключает, апп продолжает читать
       # оттуда, куда указывает NEXT_PUBLIC_SUPABASE_URL.
       NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?задайте адрес Supabase Auth/REST в .env}

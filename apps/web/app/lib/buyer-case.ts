@@ -5,8 +5,8 @@ import { checkedQuery, readQueryRows } from './data/query-rows';
 import type { OrderState } from './order-state';
 
 /**
- * Закупка покупателя — производная модель поверх `requests` и `orders`, без
- * новой таблицы. Ключ — заявка: она появляется в момент отправки формы и живёт
+ * Закупка покупателя - производная модель поверх `requests` и `orders`, без
+ * новой таблицы. Ключ - заявка: она появляется в момент отправки формы и живёт
  * до закрытия, тогда как заказ создаётся позже, когда консьерж берёт заявку в
  * работу. Раньше все экраны покупателя строились от заказа, и заявка после
  * отправки исчезала: не было ни адреса, ни строки в списке, ни статуса.
@@ -51,7 +51,7 @@ function firstOrder(embed: OrderEmbed | OrderEmbed[] | null | undefined): OrderE
   return Array.isArray(embed) ? (embed[0] ?? null) : embed;
 }
 
-/** Закупки, где ход за покупателем, идут первыми; остальные — по свежести. */
+/** Закупки, где ход за покупателем, идут первыми; остальные - по свежести. */
 export function sortCases<T extends BuyerCaseSummary>(cases: T[]): T[] {
   return [...cases].sort((a, b) => {
     const turn = Number(isBuyerTurn(b.description)) - Number(isBuyerTurn(a.description));

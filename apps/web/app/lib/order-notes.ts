@@ -1,10 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
- * Внутренние заметки консьержа по заказу — agents.md §5, §10: «видны
+ * Внутренние заметки консьержа по заказу - agents.md §5, §10: «видны
  * только сотрудникам QAJET». `threads.kind='internal'` уже физически
- * закрыт от покупателя и поставщика на уровне RLS (миграция 0000) — здесь
- * читающая часть, пишущая — в `actions/order-actions.ts` (`addInternalNote`).
+ * закрыт от покупателя и поставщика на уровне RLS (миграция 0000) - здесь
+ * читающая часть, пишущая - в `actions/order-actions.ts` (`addInternalNote`).
  */
 
 export interface OrderNote {
@@ -37,7 +37,7 @@ export async function loadOrderNotes(
     return {
       id: row.id,
       body: row.body,
-      authorName: author?.full_name ?? '—',
+      authorName: author?.full_name ?? '-',
       createdAt: row.created_at,
     };
   });

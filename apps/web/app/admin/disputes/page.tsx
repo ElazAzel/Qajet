@@ -6,7 +6,7 @@ import { requireActor } from '../../lib/current-user';
 import { formatDate } from '../../lib/dates';
 
 /**
- * Журнал споров — agents.md §10 «Админ → Споры». См. `admin-disputes.ts`.
+ * Журнал споров - agents.md §10 «Админ → Споры». См. `admin-disputes.ts`.
  */
 export default async function AdminDisputesPage() {
   await requireActor('admin');

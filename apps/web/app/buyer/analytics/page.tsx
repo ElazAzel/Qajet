@@ -6,7 +6,7 @@ import { loadBuyerAnalytics } from '../../lib/buyer-analytics';
 import { requireActor } from '../../lib/current-user';
 
 /**
- * Аналитика закупок, в том числе по сотрудникам — agents.md §10
+ * Аналитика закупок, в том числе по сотрудникам - agents.md §10
  * «Покупатель». См. `buyer-analytics.ts`.
  */
 export default async function BuyerAnalyticsPage() {

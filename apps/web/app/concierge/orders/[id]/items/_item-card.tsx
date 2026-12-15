@@ -40,11 +40,11 @@ function evenSplitRows(item: ItemCardData): SplitRow[] {
 }
 
 /**
- * Карточка позиции заявки — просмотр + подтверждение каталожной позиции
+ * Карточка позиции заявки - просмотр + подтверждение каталожной позиции
  * (Classification Engine, agents.md §8A) + split (Dependency Engine,
- * шаг 7 волны — merge живёт на уровне списка, `_items-list.tsx`, потому
+ * шаг 7 волны - merge живёт на уровне списка, `_items-list.tsx`, потому
  * что объединяет несколько карточек сразу). Изменение категории и split
- * пишут на сервере (item-actions.ts) — карточка только собирает форму.
+ * пишут на сервере (item-actions.ts) - карточка только собирает форму.
  */
 export function ItemCard({
   item,

@@ -6,7 +6,7 @@ import { Button } from '@qajet/ui/primitives';
 import { proposePlan } from '../../../lib/actions/order-actions';
 
 /**
- * Единственное реальное write-действие на экране сравнения — превращает
+ * Единственное реальное write-действие на экране сравнения - превращает
  * live-расчёт combine() в записанный plans/plan_lines и двигает заказ
  * quotes_received → plan_proposed (agents.md §6, packages/engine/order).
  */

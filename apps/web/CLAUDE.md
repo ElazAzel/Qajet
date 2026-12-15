@@ -1,4 +1,4 @@
-# apps/web — application rules
+# apps/web - application rules
 
 @AGENTS.md
 
@@ -10,7 +10,7 @@ The live production application (Next.js App Router). Root `CLAUDE.md` and
 - Resolve actor, company and role **on the server**, from the session. Never from
   a prop, a query parameter, a cookie you wrote, or editable metadata.
 - `requireActor(role)` guards a route segment. A layout guard is not enough on its
-  own — a server action reached directly must authorize itself.
+  own - a server action reached directly must authorize itself.
 - The database is the second and authoritative check. A UI that hides a button has
   not prevented anything.
 - `createSupabaseAdminClient()` bypasses RLS. Keep it server-only, authorize the
@@ -29,7 +29,7 @@ code: 'rejected' | 'invalid' | 'forbidden' | 'conflict'
 
 - Build failures with `actionFailure(operation, err, fallback)`. It classifies the
   error, logs it server-side and mints the opaque `supportId`.
-- **Never return a raw database or provider error** — no SQLSTATE text, no
+- **Never return a raw database or provider error** - no SQLSTATE text, no
   PostgREST body, no provider message, no stack.
 - Validation belongs in `fieldErrors`, keyed by field name, so the message renders
   next to the input rather than as a banner.
@@ -47,9 +47,9 @@ If five actions have equal visual weight, the screen is wrong. Promote the singl
 next step; demote the rest. Prefer fewer working choices over more technically
 available ones.
 
-Do not redesign the buyer flow — `BuyerCase`, the canonical request URL, the
+Do not redesign the buyer flow - `BuyerCase`, the canonical request URL, the
 seven-stage model, submission idempotency, the empty-start form, field-level
-errors — without fresh evidence of a regression or a real user problem. That path
+errors - without fresh evidence of a regression or a real user problem. That path
 was stabilized deliberately.
 
 ## Reliability
@@ -79,7 +79,7 @@ pnpm e2e                          # build + Playwright, local Supabase only
 dedicated test environment. Start the stack with `supabase start` and
 `pnpm dev:local-env`.
 
-Select by what a human perceives — role, label, visible text, observable state —
+Select by what a human perceives - role, label, visible text, observable state -
 never by an internal class name or implementation detail. Do not paper over a
 race with retries or reloads; fix the cause.
 

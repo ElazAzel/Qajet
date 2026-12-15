@@ -28,7 +28,7 @@ export default async function PublicRfqResponsePage({
       <p className="mb-4 text-fine text-muted">
         <Link
           href="/"
-          aria-label="QAJET — главная"
+          aria-label="QAJET, главная"
           className="inline-flex items-center align-middle"
         >
           <Wordmark width={87} />

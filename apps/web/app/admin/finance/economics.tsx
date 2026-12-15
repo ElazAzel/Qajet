@@ -188,7 +188,7 @@ export function Economics() {
                     </td>
                   ))}
                   <td className="whitespace-nowrap pl-2">
-                    {cash ? formatKzt(cash.balances[i] ?? 0) : '—'}
+                    {cash ? formatKzt(cash.balances[i] ?? 0) : '-'}
                   </td>
                 </tr>
               );

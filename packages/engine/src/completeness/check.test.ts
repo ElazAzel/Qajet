@@ -9,7 +9,7 @@ const okItem = {
 };
 
 describe('checkRequestCompleteness', () => {
-  it('без дедлайна — блокер, объясняющий причину', () => {
+  it('без дедлайна - блокер, объясняющий причину', () => {
     const result = checkRequestCompleteness({
       deadlineDate: null,
       budgetKzt: 500_000,
@@ -20,7 +20,7 @@ describe('checkRequestCompleteness', () => {
     expect(result.warnings).toHaveLength(0);
   });
 
-  it('со всеми обязательными полями — без блокеров и предупреждений', () => {
+  it('со всеми обязательными полями - без блокеров и предупреждений', () => {
     const result = checkRequestCompleteness({
       deadlineDate: '2026-10-20',
       budgetKzt: 500_000,
@@ -30,7 +30,7 @@ describe('checkRequestCompleteness', () => {
     expect(result.warnings).toHaveLength(0);
   });
 
-  it('без бюджета — только предупреждение, не блокер', () => {
+  it('без бюджета - только предупреждение, не блокер', () => {
     const result = checkRequestCompleteness({
       deadlineDate: '2026-10-20',
       budgetKzt: null,
@@ -41,7 +41,7 @@ describe('checkRequestCompleteness', () => {
     expect(result.warnings[0]?.code).toBe('missing_budget');
   });
 
-  it('позиция, требующая уточнения — блокер с человеческой причиной', () => {
+  it('позиция, требующая уточнения - блокер с человеческой причиной', () => {
     const result = checkRequestCompleteness({
       deadlineDate: '2026-10-20',
       budgetKzt: 500_000,
@@ -59,7 +59,7 @@ describe('checkRequestCompleteness', () => {
     expect(result.blockers[0]?.humanReason).toContain('Проверьте характеристики перед RFQ');
   });
 
-  it('несколько блокеров одновременно — все возвращаются', () => {
+  it('несколько блокеров одновременно - все возвращаются', () => {
     const result = checkRequestCompleteness({
       deadlineDate: null,
       budgetKzt: null,

@@ -26,7 +26,7 @@ export function respondUrgency(respondBy: string | null, now: Date = new Date())
   return left <= SOON_MS ? 'soon' : 'calm';
 }
 
-/** Срок заказа в списке поставщика: словами, без «ETA —» до назначения плана. */
+/** Срок заказа в списке поставщика: словами, без «ETA -» до назначения плана. */
 export function etaLine(etaDate: string | null): string {
   return etaDate
     ? `Срок ${formatDate(etaDate, { day: 'numeric', month: 'long' })}`

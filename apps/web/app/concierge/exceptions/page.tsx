@@ -6,7 +6,7 @@ import { requireActor } from '../../lib/current-user';
 import { formatDate } from '../../lib/dates';
 
 /**
- * Обработка исключений — agents.md §10 «Консьерж → Исключения». См.
+ * Обработка исключений - agents.md §10 «Консьерж → Исключения». См.
  * `concierge-exceptions.ts`.
  */
 export default async function ConciergeExceptionsPage() {
@@ -48,8 +48,8 @@ export default async function ConciergeExceptionsPage() {
                     {EXCEPTION_LABEL[row.kind]}
                   </Stamp>
                 </Link>
-                {/* Напоминание — одно нажатие: WhatsApp открывается с готовым текстом,
-                    консьерж отправляет его сам. Без номера — честно сказано, что звонить. */}
+                {/* Напоминание - одно нажатие: WhatsApp открывается с готовым текстом,
+                    консьерж отправляет его сам. Без номера - честно сказано, что звонить. */}
                 {row.reminders && row.reminders.length > 0 && (
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {row.reminders.map((reminder) => (
@@ -65,7 +65,7 @@ export default async function ConciergeExceptionsPage() {
                           </a>
                         ) : (
                           <span className="inline-block px-1 py-1.5 text-fine text-muted">
-                            {reminder.supplierName}: WhatsApp не указан — позвоните
+                            {reminder.supplierName}: WhatsApp не указан - позвоните
                           </span>
                         )}
                       </li>

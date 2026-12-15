@@ -90,7 +90,7 @@ export function SupplierRatingForm({
   );
 
   if (submitted) {
-    return <p className="text-fine text-status-success-fg">Оценка сохранена — спасибо.</p>;
+    return <p className="text-fine text-status-success-fg">Спасибо за оценку!</p>;
   }
 
   return (

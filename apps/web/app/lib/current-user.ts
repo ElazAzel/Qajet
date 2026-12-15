@@ -3,18 +3,18 @@ import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 /**
- * Текущий пользователь для оболочек ролей — единая точка, откуда
+ * Текущий пользователь для оболочек ролей - единая точка, откуда
  * layout.tsx каждой роли берёт данные для хедера (agents.md §12: аватар +
  * имя + компания/роль), вместо хардкода placeholder-строки.
  *
- * Имя и email — персональные данные (agents.md §11.1): читаются через
+ * Имя и email - персональные данные (agents.md §11.1): читаются через
  * @qajet/pd, а не прямым запросом к users, как роль и компания ниже.
  */
 
 export type UserRole = 'owner' | 'manager' | 'concierge' | 'admin';
 export type CompanyType = 'buyer' | 'supplier';
 
-/** Кто физически совершает переход состояния заказа — agents.md §6, packages/engine/order. */
+/** Кто физически совершает переход состояния заказа - agents.md §6, packages/engine/order. */
 export type OrderActor = 'buyer' | 'concierge' | 'supplier' | 'admin';
 
 export interface CurrentUser {
@@ -41,7 +41,7 @@ interface RoleRow {
   companies: { name: string; type: CompanyType } | { name: string; type: CompanyType }[] | null;
 }
 
-/** Редиректит на /login, если сессии нет или профиль не найден — те же
+/** Редиректит на /login, если сессии нет или профиль не найден - те же
  *  условия, при которых сегодня рендерился бы пустой хедер. */
 export async function requireCurrentUser(): Promise<CurrentUser> {
   const supabase = await createSupabaseServerClient();
@@ -90,8 +90,8 @@ export function shellUserFrom(user: CurrentUser): { name: string; meta: string }
 /**
  * Роль в users (owner/manager/concierge/admin) не то же самое, что актёр
  * машины состояний заказа (agents.md §6, packages/engine/order): owner и
- * manager — это «buyer» ИЛИ «supplier» в зависимости от companies.type,
- * а не отдельное значение enum'а. Concierge/admin — staff, у них нет
+ * manager - это «buyer» ИЛИ «supplier» в зависимости от companies.type,
+ * а не отдельное значение enum'а. Concierge/admin - staff, у них нет
  * company_id вообще.
  */
 export function orderActorFor(user: CurrentUser): OrderActor {
@@ -100,10 +100,10 @@ export function orderActorFor(user: CurrentUser): OrderActor {
 }
 
 /**
- * Гейт для *-layout.tsx каждой роли — найдено при review PR (P1): ни один
+ * Гейт для *-layout.tsx каждой роли - найдено при review PR (P1): ни один
  * layout не проверял, что залогиненный пользователь действительно этой
  * роли. RLS всё равно не даёт увидеть чужие данные (staffOnly/company_id-
- * подзапросы), но это не повод не гейтить сам маршрут — буквально любой
+ * подзапросы), но это не повод не гейтить сам маршрут - буквально любой
  * покупатель мог зайти на /admin и увидеть пустую, но настоящую админку.
  * Тот же принцип, что уже был в /metrics (requireAdminSession()).
  */

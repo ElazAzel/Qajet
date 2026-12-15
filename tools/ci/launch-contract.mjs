@@ -50,7 +50,7 @@ export function launchProblems(run, sha) {
   }
   for (const [key, min] of Object.entries(minimums)) {
     const n = run.counts?.[key];
-    if (!Number.isSafeInteger(n) || n < min) problems.push(`${key} — требуется минимум ${min}`);
+    if (!Number.isSafeInteger(n) || n < min) problems.push(`${key} - требуется минимум ${min}`);
   }
   for (const [key, max] of Object.entries({
     lostMinutes: 60,
@@ -58,7 +58,7 @@ export function launchProblems(run, sha) {
     criticalIncidents: 0,
   })) {
     const n = run[key];
-    if (!Number.isFinite(n) || n < 0 || n > max) problems.push(`${key} — допустимо от 0 до ${max}`);
+    if (!Number.isFinite(n) || n < 0 || n > max) problems.push(`${key} - допустимо от 0 до ${max}`);
   }
   return problems;
 }

@@ -3,12 +3,12 @@ import { CATEGORY_LABEL, type CatalogCategory } from './catalog';
 import { readAllPages } from './data/read-all-pages';
 
 /**
- * Аналитика закупок покупателя, в том числе по сотрудникам — agents.md
+ * Аналитика закупок покупателя, в том числе по сотрудникам - agents.md
  * §10 «Покупатель». Маршрута не было даже в комментариях-заглушках layout
- * — не упомянут ни разу.
+ * - не упомянут ни разу.
  *
  * Сумма закупки берётся из `orders.final_cost_kzt` (реальный итог со
- * сверкой), а не из `plans.total_kzt` (план до факта) — иначе аналитика
+ * сверкой), а не из `plans.total_kzt` (план до факта) - иначе аналитика
  * считала бы не то, что покупатель на самом деле заплатил.
  */
 
@@ -73,7 +73,7 @@ export async function loadBuyerAnalytics(supabase: SupabaseClient): Promise<Buye
     const author = Array.isArray(request.users) ? request.users[0] : request.users;
     const employee = byEmployeeMap.get(request.created_by) ?? {
       userId: request.created_by,
-      fullName: author?.full_name ?? '—',
+      fullName: author?.full_name ?? '-',
       ordersCount: 0,
       totalKzt: 0,
     };
@@ -81,7 +81,7 @@ export async function loadBuyerAnalytics(supabase: SupabaseClient): Promise<Buye
     employee.totalKzt += amount;
     byEmployeeMap.set(request.created_by, employee);
 
-    // Категория берётся по первой позиции заявки — заказы в демо-истории и
+    // Категория берётся по первой позиции заявки - заказы в демо-истории и
     // в реальной практике однокатегорийны (см. buildQuotesReceivedDemoOrder).
     const category = request.request_items?.[0]?.category;
     if (category) {

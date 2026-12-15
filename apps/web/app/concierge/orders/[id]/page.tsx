@@ -37,7 +37,7 @@ import { StageAdvanceButton } from './_stage-advance-button';
 import { TimeTracking } from './_time-tracking';
 
 /**
- * Экран сравнения вариантов — agents.md §8D, §12, фаза 4: «сюда уходит
+ * Экран сравнения вариантов - agents.md §8D, §12, фаза 4: «сюда уходит
  * больше всего времени на дизайн», «это и есть максимально работающий
  * прототип». Сравнение использует входные КП на стадии quotes_received;
  * остальные стадии показывают отдельную панель текущего состояния с
@@ -84,8 +84,8 @@ export default async function ConciergeOrderPage({ params }: { params: Promise<{
   const header = (
     <OrderHeader
       state={state}
-      title={request?.title ?? '—'}
-      buyerCompany={requestCompany?.name ?? '—'}
+      title={request?.title ?? '-'}
+      buyerCompany={requestCompany?.name ?? '-'}
       deadlineDate={(request?.deadline_date as string | null) ?? null}
     />
   );
@@ -165,7 +165,7 @@ export default async function ConciergeOrderPage({ params }: { params: Promise<{
         <OrderStagePanel
           state={state}
           orderId={order.id}
-          note="Ни один вариант не прошёл допустимость — все КП отбракованы."
+          note="Ни один вариант не прошёл допустимость - все КП отбракованы."
           timeStages={timeStages}
           notes={orderNotes}
         />
@@ -185,7 +185,7 @@ export default async function ConciergeOrderPage({ params }: { params: Promise<{
         </p>
         <h1 className="mt-1 text-2xl font-extrabold text-ink">{requestTitle}</h1>
         <p className="mt-1 text-sm text-muted">
-          Дедлайн {deadlineDate ?? '—'} · {items.length} позиций · рассмотрено{' '}
+          Дедлайн {deadlineDate ?? '-'} · {items.length} позиций · рассмотрено{' '}
           {result.plans[0]?.explanation.comparedOffersCount ?? 0} предложений, отсеяно{' '}
           {result.rejections.length}
         </p>
@@ -224,7 +224,7 @@ export default async function ConciergeOrderPage({ params }: { params: Promise<{
       {result.rejections.length > 0 && (
         <Reveal className="mt-8">
           <h2 className="text-sm font-bold text-ink">
-            Журнал отбраковки — рассмотрели {result.plans[0]?.explanation.comparedOffersCount ?? 0}{' '}
+            Журнал отбраковки - рассмотрели {result.plans[0]?.explanation.comparedOffersCount ?? 0}{' '}
             предложений, отсеяли {result.rejections.length}
           </h2>
           <ul className="mt-3 flex flex-col gap-2">
@@ -341,11 +341,11 @@ function PlanCard({
 }
 
 /**
- * Позиции утверждённого плана — задача «комиссия платформы»: раньше здесь
+ * Позиции утверждённого плана - задача «комиссия платформы»: раньше здесь
  * (state !== quotes_received) раньше не было экрана с plan_lines вообще.
  * Показывает цену
  * поставщика + комиссию по каждой строке (staff-контекст, покупатель
- * этого не видит — apps/web/app/buyer/orders/[id]/page.tsx показывает
+ * этого не видит - apps/web/app/buyer/orders/[id]/page.tsx показывает
  * только общий итог) и позволяет точечно менять % в диапазоне движка,
  * packages/engine/src/commission.
  */
@@ -429,7 +429,7 @@ async function PlanLinesScreen({
         </p>
         <h2 className="mt-1 text-lg font-bold text-ink">Комиссия по позициям</h2>
         <p className="mt-1 text-sm text-muted">
-          {commissionPolicyNote()} Основание — объём и сложность исполнения.
+          {commissionPolicyNote()} Основание - объём и сложность исполнения.
         </p>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-fine font-semibold">
           <Link
@@ -529,7 +529,7 @@ function OrderStagePanel({
 }) {
   return (
     <Reveal className="flex max-w-md flex-col gap-3">
-      {/* Сначала — что делать сейчас. Учёт времени и заметки — вспомогательные,
+      {/* Сначала - что делать сейчас. Учёт времени и заметки - вспомогательные,
           они ниже, а не между человеком и кнопкой следующего шага. */}
       {note && <p className="text-sm text-muted">{note}</p>}
       {orderId && nextStates.length > 0 && (

@@ -2,16 +2,16 @@ import type { StampTone } from '@qajet/ui/motion';
 import type { OrderState } from './order-state';
 
 /**
- * Что покупатель видит вместо 17 внутренних состояний заказа — qajet-master-spec.md §10.
+ * Что покупатель видит вместо 17 внутренних состояний заказа - qajet-master-spec.md §10.
  *
  * Внутренние состояния (`OrderState`) остаются машиной состояний для
  * консьержа и базы. Покупателю нужны три ответа: на каком мы этапе, чей
  * сейчас ход и что ему делать. Раньше он видел «RFQ отправлен» и «КП
- * получены» — внутренний жаргон — и ни разу не видел, ждёт ли QAJET его или
+ * получены» - внутренний жаргон - и ни разу не видел, ждёт ли QAJET его или
  * он QAJET.
  *
  * Функция чистая: то же решение принимают список закупок, страница закупки
- * и тесты. Заявка без заказа (консьерж ещё не взял её в работу) — тоже
+ * и тесты. Заявка без заказа (консьерж ещё не взял её в работу) - тоже
  * закупка со своей стадией, а не пустое место.
  */
 
@@ -50,7 +50,7 @@ export interface CaseDescription {
 }
 
 export interface CaseInput {
-  /** Статус самой заявки — определяет закупку, пока заказа нет. */
+  /** Статус самой заявки - определяет закупку, пока заказа нет. */
   requestStatus: string;
   orderState: OrderState | null;
   /** Руководитель компании покупателя может утверждать план без лимита. */
@@ -91,7 +91,7 @@ function describeRequestOnly(status: string): CaseDescription {
     case 'closed':
       return make('done', null, 'Заявка закрыта.');
     default:
-      return make('received', 'qajet', 'Заявка получена — консьерж скоро возьмёт её в работу.');
+      return make('received', 'qajet', 'Заявка получена. Консьерж скоро возьмёт её в работу.');
   }
 }
 
@@ -124,7 +124,7 @@ export function describeCase({ requestStatus, orderState, isOwner }: CaseInput):
         ? make(
             'decision',
             'buyer_owner',
-            'Сумма выше лимита менеджера — план ждёт вашего утверждения.',
+            'Сумма выше лимита менеджера - план ждёт вашего утверждения.',
             {
               kind: 'confirm_plan',
               label: 'Утвердить план',
@@ -133,7 +133,7 @@ export function describeCase({ requestStatus, orderState, isOwner }: CaseInput):
         : make(
             'decision',
             'buyer_owner',
-            'Сумма выше вашего лимита — план ждёт утверждения руководителя компании.',
+            'Сумма выше вашего лимита - план ждёт утверждения руководителя компании.',
           );
     case 'plan_approved':
     case 'suppliers_paid':
@@ -141,7 +141,7 @@ export function describeCase({ requestStatus, orderState, isOwner }: CaseInput):
     case 'in_production':
       return make('execution', 'supplier', 'Заказ в производстве.');
     case 'shipped':
-      return make('execution', 'supplier', 'Заказ отправлен — ждём подтверждения доставки.');
+      return make('execution', 'supplier', 'Заказ отправлен. Ждём подтверждения доставки.');
     case 'delivered':
       return make('acceptance', 'buyer', 'Заказ доставлен. Проверьте его и примите поставку.', {
         kind: 'accept_delivery',
@@ -155,11 +155,11 @@ export function describeCase({ requestStatus, orderState, isOwner }: CaseInput):
         { kind: 'close_order', label: 'Подтвердить сверку и закрыть' },
       );
     case 'closed':
-      return make('done', null, 'Заказ закрыт. Закрывающие документы — ниже.');
+      return make('done', null, 'Заказ закрыт. Закрывающие документы ниже.');
     case 'on_hold':
       return make('problem', 'qajet', 'Заказ на паузе: рассматриваем изменение условий.');
     case 'disputed':
-      return make('problem', 'qajet', 'Открыт спор по заказу — консьерж свяжется с вами.');
+      return make('problem', 'qajet', 'Открыт спор по заказу - консьерж свяжется с вами.');
     case 'cancelled':
       return make('problem', null, 'Заказ отменён.', null, 'Отменено');
   }

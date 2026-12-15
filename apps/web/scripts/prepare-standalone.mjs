@@ -19,7 +19,7 @@ mkdirSync(standaloneRoot, { recursive: true });
 // Каталог назначения тоже зависит от distDir: standalone-сервер несёт его в
 // своём конфиге и ищет статику именно там. Если положить в `.next`, когда
 // сборка шла в другой каталог, сервер поднимется, но отдаст 404 на все стили
-// и чанки — страница отрисуется без оформления, и тесты упадут в неожиданных
+// и чанки - страница отрисуется без оформления, и тесты упадут в неожиданных
 // местах, а не на отсутствующем файле.
 cpSync(staticDir, resolve(standaloneRoot, distDir, 'static'), { recursive: true });
 cpSync(publicDir, resolve(standaloneRoot, 'public'), { recursive: true });

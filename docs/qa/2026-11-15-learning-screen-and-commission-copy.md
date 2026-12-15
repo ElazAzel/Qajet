@@ -1,7 +1,7 @@
 # Экран обучения, тексты о комиссии и раздел «Технология»: проверка изменений
 
 Дата: 15 ноября 2026 года. Локальная ветка
-`codex/learning-screen-commission-copy`, исходная точка — main `291e760`.
+`codex/learning-screen-commission-copy`, исходная точка - main `291e760`.
 Патч применён к main без слияния PR #25 (`4d2eb52`): при проверке через GitHub
 этот PR открыт (`merged: false`). Изменения не включают его SQL-кандидат.
 
@@ -20,7 +20,7 @@
 
 - `lib/commission-copy.ts`: тексты о ставке и диапазоне собираются из констант
   `@qajet/engine/commission`. Экраны консьержа и обучения используют их.
-- `lib/metrics.ts`: запасное значение ставки — `COMMISSION_DEFAULT_PCT`.
+- `lib/metrics.ts`: запасное значение ставки - `COMMISSION_DEFAULT_PCT`.
 - `lib/match-weights.ts`: `matcherLearningStatus()` считает состояние через
   `weightsForDispatch`, поэтому экран не может разойтись с рассылкой RFQ.
 - `lib/learning-metrics.ts`: `loadMatcherLearningStatus()` читает последний

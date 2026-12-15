@@ -2,7 +2,7 @@ import postgres from 'postgres';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Предоплата — первый платёжный шаг закупки (qajet-master-spec.md §6).
+ * Предоплата - первый платёжный шаг закупки (qajet-master-spec.md §6).
  *
  * Найдено сквозным прогоном приложения: у таблицы `prepayments` были политики
  * SELECT и INSERT, но не UPDATE. Из-за этого консьерж не мог подтвердить
@@ -51,7 +51,7 @@ async function scenario(run: (tx: postgres.TransactionSql, f: Fixture) => Promis
           values (${plan}, ${f.request}, 'recommended', 0, 0, 0, 'supplier_ex_delivery', 0, 0, '{}', 'draft')`;
         await tx`insert into orders (id, request_id, approved_plan_id, state, concierge_user_id)
           values (${f.order}, ${f.request}, ${plan}, 'estimated', ${f.staff})`;
-        // Счёт выставляется при переходе в estimated (advance_order_stage) — здесь он уже есть.
+        // Счёт выставляется при переходе в estimated (advance_order_stage) - здесь он уже есть.
         await tx`insert into prepayments (request_id, amount_kzt, invoice_no, status)
           values (${f.request}, 187500, 'PRE-E2E', 'issued')`;
         await run(tx, f);

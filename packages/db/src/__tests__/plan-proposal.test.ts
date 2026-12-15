@@ -2,12 +2,12 @@ import postgres from 'postgres';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Первое предложение плана — главное действие консьержа (qajet-master-spec.md §8D).
+ * Первое предложение плана - главное действие консьержа (qajet-master-spec.md §8D).
  *
  * Найдено сквозным прогоном приложения: «Предложить этот план» на свежем заказе
  * отвечал «План не сходится: строки 0, supplier 0, комиссия 0, итог 0», заказ
  * оставался в `quotes_received`. `propose_order_plans` переводит прежний план
- * заказа в `superseded`, а при первом предложении прежний план — пустая
+ * заказа в `superseded`, а при первом предложении прежний план - пустая
  * заглушка-черновик, созданная при приёме заявки. Отложенный триггер сверки
  * видит план с непустым статусом и без строк и откатывает всю транзакцию.
  *
@@ -160,7 +160,7 @@ describeIfConfigured('первое предложение плана консь�
       for (const plan of proposed) expect(Number(plan.lines)).toBe(1);
     }));
 
-  it('пустая заглушка не помечается superseded — у неё нет строк, сверка её отвергла бы', async () =>
+  it('пустая заглушка не помечается superseded - у неё нет строк, сверка её отвергла бы', async () =>
     scenario(async (tx, f) => {
       await asUser(tx, f.staff);
       await tx`select propose_order_plans(${f.order}, 'quotes_received', ${tx.json([planPayload(f, 'recommended')])}, ${tx.json([])}, 'recommended')`;

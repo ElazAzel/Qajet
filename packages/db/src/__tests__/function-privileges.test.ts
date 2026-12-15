@@ -2,7 +2,7 @@ import postgres from 'postgres';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Права на SECURITY DEFINER функции — agents.md, раздел Privileged access:
+ * Права на SECURITY DEFINER функции - agents.md, раздел Privileged access:
  * «restrictive grants» для каждой такой функции.
  *
  * Почему тест общий, а не про одну функцию. `REVOKE ... FROM anon` уже дважды
@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
  * возвращало грант. Поэтому проверяется итоговое состояние всех функций
  * схемы public, а не то, что написано в конкретной миграции.
  *
- * Триггерные функции вызываются только самим триггером — прямой вызов через
+ * Триггерные функции вызываются только самим триггером - прямой вызов через
  * /rest/v1/rpc им не нужен ни для anon, ни для authenticated.
  */
 

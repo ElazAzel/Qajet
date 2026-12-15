@@ -2,10 +2,10 @@ import postgres from 'postgres';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Изоляция вложений — qajet-master-spec.md §3.4 и ADR-0009.
+ * Изоляция вложений - qajet-master-spec.md §3.4 и ADR-0009.
  *
  * Раньше `attachments_select_supplier` открывал поставщику ВСЁ, что
- * привязано к заказу через `order_id`, а `attachments_select_buyer` —
+ * привязано к заказу через `order_id`, а `attachments_select_buyer` -
  * всё, кроме `supplier_invoice`. В интерфейсе это выглядело так: на
  * странице заказа поставщика A в блоке «Вложения заказа» лежали счёт и
  * акт доставки поставщика B и платёжка покупателя (из неё видно, сколько
@@ -112,7 +112,7 @@ async function impersonate(tx: postgres.TransactionSql, userId: string) {
   await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: userId, role: 'authenticated' })}, true)`;
 }
 
-/** Видимые вызывающему вложения заказа — ровно тот запрос, что делает страница заказа. */
+/** Видимые вызывающему вложения заказа - ровно тот запрос, что делает страница заказа. */
 async function visibleAttachments(tx: postgres.TransactionSql, userId: string, orderId: string) {
   await impersonate(tx, userId);
   const rows = await tx<{ id: string }[]>`select id from attachments where order_id = ${orderId}`;
@@ -124,7 +124,7 @@ describeIfConfigured('изоляция вложений заказа (RLS)', () 
   it('поставщик видит только файлы своей компании: не соседа и не платёжку покупателя', async () => {
     await scenario(async (tx, f) => {
       const seenByA = await visibleAttachments(tx, f.supplierAOwner, f.order);
-      // Своё видно — иначе проверка изоляции прошла бы и при полной слепоте.
+      // Своё видно - иначе проверка изоляции прошла бы и при полной слепоте.
       expect(seenByA.has(f.files.aDelivery.id)).toBe(true);
       expect(seenByA.has(f.files.aQuoteFile.id)).toBe(true);
       expect(seenByA.has(f.files.bInvoice.id)).toBe(false);

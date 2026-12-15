@@ -33,7 +33,7 @@ const baseInput = {
   citRatePct: 20,
 };
 
-describe('combine — обязательный кейс §15: один поставщик выгоднее трёх', () => {
+describe('combine - обязательный кейс §15: один поставщик выгоднее трёх', () => {
   it('план с одним поставщиком (консолидированная доставка + скидка за комплект) выигрывает у трёх дешёвых построчно', () => {
     const items = [
       { id: 'item-1', qty: 10 },
@@ -68,7 +68,7 @@ describe('combine — обязательный кейс §15: один пост�
         supplierDeliveryKzt: 5000,
         bundleRule: { thresholdKzt: 20_000, discountPct: 10 },
       }),
-      // Поставщики B/C/D — каждый на 10% дешевле за единицу по своей строке,
+      // Поставщики B/C/D - каждый на 10% дешевле за единицу по своей строке,
       // но своя отгрузка и свой setup fee на каждого.
       offer({
         id: 'b-1',
@@ -105,7 +105,7 @@ describe('combine — обязательный кейс §15: один пост�
     expect(recommended?.supplierCount).toBe(1);
     expect(recommended?.lines.every((l) => l.supplierId === 'supplier-a')).toBe(true);
 
-    // Наивная сумма "дешевле по каждой строке" (B+C+D) — контрольное число,
+    // Наивная сумма "дешевле по каждой строке" (B+C+D) - контрольное число,
     // которое recommended обязан побить, иначе алгоритм скатился в §7.1.
     const naiveLineByLineTotal = 9000 * 3 + 500 * 3 + 4000 * 3; // товары + setup + доставка, без комиссии
     expect((recommended?.totalSupplierKzt ?? 0) + (recommended?.deliveryKzt ?? 0)).toBeLessThan(
@@ -114,7 +114,7 @@ describe('combine — обязательный кейс §15: один пост�
   });
 });
 
-describe('combine — обязательный кейс §15: эффект СНР меняет победителя', () => {
+describe('combine - обязательный кейс §15: эффект СНР меняет победителя', () => {
   it('более дешёвый оффер у поставщика на упрощённой декларации становится невыгоднее после эффекта по вычету КПН', () => {
     const items = [{ id: 'item-1', qty: 10 }];
     const offers: QuoteOffer[] = [
@@ -149,7 +149,7 @@ describe('combine — обязательный кейс §15: эффект СН�
     expect(recommended?.taxEffectKzt).toBeGreaterThan(0);
     expect(moreSlack?.taxEffectKzt).toBe(0);
 
-    // По голой цене recommended (x) дешевле — но с учётом эффекта СНР
+    // По голой цене recommended (x) дешевле - но с учётом эффекта СНР
     // реальная стоимость x превышает реальную стоимость y. Продукт обязан
     // показать это отдельной строкой, а не спрятать за более низкой ценой.
     expect(recommended?.totalKzt ?? 0).toBeLessThan(moreSlack?.totalKzt ?? 0);
@@ -159,8 +159,8 @@ describe('combine — обязательный кейс §15: эффект СН�
   });
 });
 
-describe('combine — три варианта', () => {
-  it('recommended требует slack ≥ 3, cheaper — нет (при соблюдении обязательных условий)', () => {
+describe('combine - три варианта', () => {
+  it('recommended требует slack ≥ 3, cheaper - нет (при соблюдении обязательных условий)', () => {
     const items = [{ id: 'item-1', qty: 1 }];
     const offers: QuoteOffer[] = [
       offer({
@@ -201,7 +201,7 @@ describe('combine — три варианта', () => {
   });
 });
 
-describe('combine — отсечение между подмножествами (Волна B.1)', () => {
+describe('combine - отсечение между подмножествами (Волна B.1)', () => {
   it('глобальная граница режет перебор на дорогих подмножествах, план остаётся верным', () => {
     const items = Array.from({ length: 6 }, (_, i) => ({ id: `item-${i}`, qty: 5 }));
     const supplierIds = Array.from({ length: 8 }, (_, i) => `supplier-${i}`);
@@ -209,7 +209,7 @@ describe('combine — отсечение между подмножествами
     const offers: QuoteOffer[] = [];
     for (const item of items) {
       for (const [si, supplierId] of supplierIds.entries()) {
-        // supplier-0 доминирует по цене на каждой позиции — его собственное
+        // supplier-0 доминирует по цене на каждой позиции - его собственное
         // подмножество (обрабатывается первым, единственный элемент в
         // supplierIds) должно быстро дать сильную глобальную границу.
         const unitPriceKzt = si === 0 ? 100 : 1000 + si * 50;
@@ -231,8 +231,8 @@ describe('combine — отсечение между подмножествами
     expect(recommended?.lines.every((l) => l.supplierId === 'supplier-0')).toBe(true);
 
     // Регрессионный потолок: на этом входе (8 поставщиков × 6 позиций)
-    // с отсечением между подмножествами — около 1300 вызовов
-    // evaluateAssembly; без него (globalBest никогда не обновляется) —
+    // с отсечением между подмножествами - около 1300 вызовов
+    // evaluateAssembly; без него (globalBest никогда не обновляется) -
     // около 940 000, то есть на два с лишним порядка больше. Если кто-то
     // в будущем уберёт globalBest из solveSubsetExact, этот тест должен
     // покраснеть, а не молча остаться зелёным на честном "правильный
@@ -241,7 +241,7 @@ describe('combine — отсечение между подмножествами
   });
 });
 
-describe('combine — фильтр допустимости и журнал отбраковки', () => {
+describe('combine - фильтр допустимости и журнал отбраковки', () => {
   it('оффер, не укладывающийся в дедлайн, отбраковывается с человеческой причиной и не участвует в плане', () => {
     const items = [{ id: 'item-1', qty: 1 }];
     const offers: QuoteOffer[] = [
@@ -250,7 +250,7 @@ describe('combine — фильтр допустимости и журнал от
         requestItemId: 'item-1',
         supplierId: 'supplier-late',
         unitPriceKzt: 50,
-        predictedLeadDays: 30, // дедлайн через 5 дней — не успевает
+        predictedLeadDays: 30, // дедлайн через 5 дней - не успевает
       }),
       offer({
         id: 'ontime-1',
@@ -282,7 +282,7 @@ describe('combine — фильтр допустимости и журнал от
     expect(result.plans.every((p) => p.lines.every((l) => l.offerId !== 'late-1'))).toBe(true);
   });
 
-  it('позиция без единого допустимого предложения — план собрать нельзя, но функция не падает', () => {
+  it('позиция без единого допустимого предложения - план собрать нельзя, но функция не падает', () => {
     const items = [{ id: 'item-1', qty: 1 }];
     const offers: QuoteOffer[] = [
       offer({
@@ -301,7 +301,7 @@ describe('combine — фильтр допустимости и журнал от
   });
 });
 
-describe('combine — reconciliation of supplier costs', () => {
+describe('combine - reconciliation of supplier costs', () => {
   it('charges setup once and keeps line, commission, and plan totals consistent', () => {
     const items = [
       { id: 'item-a', qty: 3 },

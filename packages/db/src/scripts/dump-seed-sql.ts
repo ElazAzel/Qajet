@@ -7,7 +7,7 @@ import { insertStatements, quote } from './_sql-literal.js';
 import { DEMO_RESET_PRECHECK_SQL } from './demo-reset-precheck.js';
 
 /**
- * `pnpm db:dump-sql` — тот же сброс и пересев, что `db:reset`, но выведенный
+ * `pnpm db:dump-sql` - тот же сброс и пересев, что `db:reset`, но выведенный
  * SQL-текстом вместо прямого подключения. Нужен там, где `DATABASE_URL` нет
  * и быть не может: эта база с самого начала наполняется через MCP-коннектор
  * Supabase (у автора проекта нет ни прямого доступа к Postgres, ни
@@ -23,9 +23,9 @@ import { DEMO_RESET_PRECHECK_SQL } from './demo-reset-precheck.js';
  *   pnpm db:dump-sql --existing-buyer-company=<uuid> --existing-user=email:<uuid> ...
  */
 
-/** Таблицы, которые чистит `db:reset` — тот же порядок от детей к родителям. */
+/** Таблицы, которые чистит `db:reset` - тот же порядок от детей к родителям. */
 
-/** Порядок вставки — тот же, что в runSeed(), он следует внешним ключам. */
+/** Порядок вставки - тот же, что в runSeed(), он следует внешним ключам. */
 const INSERT_ORDER: readonly [keyof SeedDataset, PgTable][] = [
   ['settings', schema.settings],
   ['companies', schema.companies],
@@ -114,7 +114,7 @@ function main(): void {
   const newAccounts = dataset.accounts.filter((a) => a.isNew);
   if (newAccounts.length > 0) {
     process.stderr.write(
-      `ВНИМАНИЕ: ${newAccounts.length} аккаунтов помечены новыми — их нужно завести в auth.users отдельно (${newAccounts.map((a) => a.email).join(', ')}).\n`,
+      `ВНИМАНИЕ: ${newAccounts.length} аккаунтов помечены новыми - их нужно завести в auth.users отдельно (${newAccounts.map((a) => a.email).join(', ')}).\n`,
     );
   }
 }

@@ -14,7 +14,7 @@
 
 Дата выборки: 2026-09-08. GitHub API для точного коммита апстрима из
 этой сессии недоступен (репозиторий `supabase/supabase` вне scope
-текущих GitHub-доступов) — источник фиксируется по `master` HEAD на
+текущих GitHub-доступов) - источник фиксируется по `master` HEAD на
 дату выборки и SHA-256 файлов, а не по коммиту. Чтобы перепроверить
 файл не устарел ли:
 
@@ -22,7 +22,7 @@
 curl -sS "https://raw.githubusercontent.com/supabase/supabase/master/docker/volumes/db/<файл>" | sha256sum
 ```
 
-и сравнить с суммами ниже (сверены в этой сессии дважды — при
+и сравнить с суммами ниже (сверены в этой сессии дважды - при
 вендоринге и повторно перед коммитом, оба раза совпадение):
 
 ```
@@ -38,36 +38,36 @@ b584aaaa0c393f27218f81e01e76e1d07d42f947083249adcd6097ad471cde62  webhooks.sql
 ## Почему вендорено всё, а не только нужное
 
 `docker-compose.supabase.yml` (см. корень репозитория) поднимает
-только `db`/`auth`/`rest`/шлюз — `realtime`/`storage`/`functions`
+только `db`/`auth`/`rest`/шлюз - `realtime`/`storage`/`functions`
 сознательно исключены (`docs/decisions/0008-*.md`), ни один путь кода
 `apps/web` их не вызывает. Несмотря на это, `realtime.sql`/`pooler.sql`
 и остальные скрипты **вендорены целиком**, не обрезаны: они создают
 схемы/роли (`_realtime`, `_supavisor`), от которых могут неявно
-зависеть роли/гранты в `roles.sql`/`webhooks.sql` — обрезка «на
-глаз» без реального прогона против Postgres — тот же класс риска,
+зависеть роли/гранты в `roles.sql`/`webhooks.sql` - обрезка «на
+глаз» без реального прогона против Postgres - тот же класс риска,
 что уже разбирался в `docs/decisions/0007-rls-visibility-cascade-risk.md`
-(политика показалась лишней — оказалась не лишней). Лишняя пустая
-схема — не риск; отсутствующая нужная — риск.
+(политика показалась лишней - оказалась не лишней). Лишняя пустая
+схема - не риск; отсутствующая нужная - риск.
 
 ## Что эти скрипты делают (коротко)
 
-- `roles.sql` — задаёт пароли системным ролям (`authenticator`,
+- `roles.sql` - задаёт пароли системным ролям (`authenticator`,
   `supabase_auth_admin`, `supabase_storage_admin` и др.) равными
   `POSTGRES_PASSWORD`.
-- `jwt.sql` — кладёт `JWT_SECRET`/`JWT_EXP` в настройки базы
-  (`app.settings.jwt_secret`) — читается некоторыми расширениями/
+- `jwt.sql` - кладёт `JWT_SECRET`/`JWT_EXP` в настройки базы
+  (`app.settings.jwt_secret`) - читается некоторыми расширениями/
   функциями через `current_setting()`.
-- `realtime.sql`, `pooler.sql`, `logs.sql` — создают служебные схемы
+- `realtime.sql`, `pooler.sql`, `logs.sql` - создают служебные схемы
   (`_realtime`, `_supavisor`, `_analytics`) в отдельной базе
   `_supabase`.
-- `_supabase.sql` — создаёт саму базу `_supabase`.
-- `webhooks.sql` — расширение `pg_net` + схема `supabase_functions`
+- `_supabase.sql` - создаёт саму базу `_supabase`.
+- `webhooks.sql` - расширение `pg_net` + схема `supabase_functions`
   для HTTP-вебхуков из триггеров Postgres.
 
 Схема `auth` целиком (таблицы `auth.users` и т.п.) и SQL-хелперы
 (`auth.uid()`, `auth.role()`, `auth.jwt()`), которые использует RLS
-этого проекта (`packages/db/migrations/*.sql`), — **не в этих
+этого проекта (`packages/db/migrations/*.sql`), - **не в этих
 файлах**, они запечены в самом образе `supabase/postgres` (его
 собственный `docker-entrypoint-initdb.d`, идёт до этих
-дополнительных скриптов). Эти файлы — тонкий довесок конкретно под
+дополнительных скриптов). Эти файлы - тонкий довесок конкретно под
 docker-compose-развёртывание, не полная схема Supabase.

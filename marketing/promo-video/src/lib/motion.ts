@@ -5,9 +5,9 @@ import { Easing, interpolate, type SpringConfig, spring } from 'remotion';
  * в рендере не работают.
  *
  * Микроанимации интерфейса (появление блоков, пилюли, CountUp, полосы
- * вариантов) идут на токенах продукта — packages/ui/src/motion/tokens.ts,
+ * вариантов) идут на токенах продукта - packages/ui/src/motion/tokens.ts,
  * §12 «Движение». Кинематографичные эффекты ролика (камера, курсор,
- * вспышки клика) — свои кривые ниже.
+ * вспышки клика) - свои кривые ниже.
  */
 
 export const FPS = 30;
@@ -76,7 +76,7 @@ export const velocityBlur = (
 export type Point = { x: number; y: number };
 export type PathKeyframe = Point & { frame: number };
 
-/** Позиция на ломаной траектории; между ключами — EASE_IN_OUT. */
+/** Позиция на ломаной траектории; между ключами - EASE_IN_OUT. */
 export const pointOnPath = (frame: number, path: readonly PathKeyframe[]): Point => {
   const frames = path.map((k) => k.frame);
   const easing = path.slice(1).map(() => EASE_IN_OUT);

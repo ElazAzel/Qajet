@@ -53,7 +53,7 @@ export const theme = {
     '2xl': [24, 32],
     '3xl': [30, 36],
   },
-  // Единственная тень продукта — под оверлеем (globals.css, shadow-overlay).
+  // Единственная тень продукта - под оверлеем (globals.css, shadow-overlay).
   shadow: {
     overlay: '0 1px 2px rgba(20, 20, 26, 0.08), 0 12px 32px -8px rgba(20, 20, 26, 0.22)',
   },

@@ -3,20 +3,20 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * RLS для трёх новых политик задачи «дожать аудит» (agents.md §11.3,
- * §8G, §14 шаг 11): `documents_insert_via_order` (Document Engine — счёт/
+ * §8G, §14 шаг 11): `documents_insert_via_order` (Document Engine - счёт/
  * акт пишет либо staff, либо покупатель своего же заказа),
- * `model_snapshots_insert_staff` (замыкание контура обучения — только
+ * `model_snapshots_insert_staff` (замыкание контура обучения - только
  * staff, чтобы произвольная authenticated-сессия не могла отравить общую
  * модель матчера/срока произвольными весами) и
- * `settings_select_public_requisites` (реквизиты QAJET — единственная
+ * `settings_select_public_requisites` (реквизиты QAJET | единственная
  * строка settings, видимая и покупателю, остальные ключи остаются
  * staffOnly).
  *
  * Тот же приём имперсонации через `sql.begin()` + `set_config(...,
  * true)`, что и в остальных RLS-тестах этого пакета (см. supplier-
- * isolation.test.ts — LOCAL-параметр требует одной транзакции).
+ * isolation.test.ts - LOCAL-параметр требует одной транзакции).
  *
- * Требует DATABASE_URL — см. supplier-isolation.test.ts.
+ * Требует DATABASE_URL - см. supplier-isolation.test.ts.
  */
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -48,7 +48,7 @@ async function insertAuthUser(admin: postgres.Sql, email: string): Promise<{ id:
 }
 
 describeIfConfigured('Document Engine + контур обучения (RLS)', () => {
-  it('documents: покупатель пишет по своему заказу, не по чужому; model_snapshots/settings — staff vs публичные реквизиты', async () => {
+  it('documents: покупатель пишет по своему заказу, не по чужому; model_snapshots/settings - staff vs публичные реквизиты', async () => {
     const admin = postgres(DATABASE_URL as string, { prepare: false });
 
     try {
@@ -166,7 +166,7 @@ describeIfConfigured('Document Engine + контур обучения (RLS)', ()
         });
         expect(conciergeSnapshot).toHaveLength(1);
 
-        // Покупатель НЕ может писать model_snapshots — общая модель, не его данные.
+        // Покупатель НЕ может писать model_snapshots - общая модель, не его данные.
         const buyerSnapshot = await asBuyer
           .begin(async (tx) => {
             await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: authBuyer.id, role: 'authenticated' })}, true)`;

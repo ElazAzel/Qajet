@@ -24,19 +24,19 @@ import styles from './startupbattle.module.css';
 import { Comparison, Header, IntCountUp, MoneyCountUp, ProductTour } from './startupbattle-client';
 
 const description =
-  'QAJET — внешний отдел закупок для бизнеса. Один запрос, согласованный бюджет и сопровождение от выбора поставщиков до принятого заказа. Алматы, Казахстан.';
+  'QAJET | внешний отдел закупок для бизнеса. Один запрос, согласованный бюджет и сопровождение от выбора поставщиков до принятого заказа. Алматы, Казахстан.';
 
 export const metadata: Metadata = {
   title: 'Закупки не должны отвлекать от бизнеса',
   description,
   openGraph: {
-    title: 'QAJET — закупки не должны отвлекать от бизнеса',
+    title: 'QAJET | закупки не должны отвлекать от бизнеса',
     description,
     type: 'website',
     locale: 'ru_RU',
     siteName: 'QAJET',
   },
-  twitter: { card: 'summary_large_image', title: 'QAJET — внешний отдел закупок', description },
+  twitter: { card: 'summary_large_image', title: 'QAJET | внешний отдел закупок', description },
 };
 
 const contact = 'https://www.instagram.com/qajet.io/';
@@ -48,7 +48,7 @@ const linkedin = 'https://www.linkedin.com/in/elazart?utm_source=vizitkastartup'
  * приводило к `EBUSY`: антивирус держал свежую копию, и сборка падала.
  *
  * Адрес задаётся NEXT_PUBLIC_PITCH_PDF_URL. Пока переменная не задана, кнопки
- * скачивания нет — вместо неё честная строка. Битая ссылка хуже отсутствующей:
+ * скачивания нет - вместо неё честная строка. Битая ссылка хуже отсутствующей:
  * по ней человек уходит на 404 и считает, что сломан весь сайт.
  */
 const pitch = process.env.NEXT_PUBLIC_PITCH_PDF_URL ?? null;
@@ -75,7 +75,7 @@ export default function StartupBattlePage() {
             </Reveal>
             <Reveal>
               <p className={styles.heroDescription}>
-                Ваш внешний отдел закупок. От первого «нам нужно» до принятого заказа — с одним
+                Ваш внешний отдел закупок. От первого «нам нужно» до приёмки заказа с одним
                 ответственным партнёром.
               </p>
             </Reveal>
@@ -187,7 +187,7 @@ export default function StartupBattlePage() {
           <ScrollReveal delay={0.14} className={cn(styles.distinction)}>
             <Package size={22} aria-hidden="true" />
             <p>
-              <strong>Ценность — в исполнении всей задачи.</strong> Подбор поставщиков, сопоставимые
+              <strong>Мы берём на себя всю закупку.</strong> Подбор поставщиков, сопоставимые
               предложения и персональное сопровождение в одном месте.
             </p>
           </ScrollReveal>
@@ -204,7 +204,7 @@ export default function StartupBattlePage() {
               <h2 id="product-title">
                 Один процесс.
                 <br />
-                <span>У каждого — свой рабочий экран.</span>
+                <span>У каждого свой рабочий экран.</span>
               </h2>
             </div>
             <p>
@@ -237,7 +237,7 @@ export default function StartupBattlePage() {
               </h2>
             </div>
             <p>
-              Смысл технологии — снизить трудозатраты на закупку и обоснованно выбрать исполнимый
+              Технология помогает снизить трудозатраты на закупку и обоснованно выбрать исполнимый
               вариант. Решения проверяются по данным, а не генерируются из воздуха.
             </p>
           </ScrollReveal>
@@ -335,7 +335,7 @@ export default function StartupBattlePage() {
               <h2 id="progress-title">
                 Проблему уже проверяем.
                 <br />
-                <span>Следующий шаг — пилоты.</span>
+                <span>Дальше проведём пилоты.</span>
               </h2>
             </div>
             <p>
@@ -397,9 +397,9 @@ export default function StartupBattlePage() {
             <div>
               <p className={styles.kicker}>Pizza Pitch · 500 000 ₸</p>
               <h2 id="prize-title">
-                Приз — не на рекламу идеи.
+                Направим призовые деньги
                 <br />
-                <span>На проверку реальных закупок.</span>
+                <span>на проверку реальных закупок.</span>
               </h2>
             </div>
             <p>План использования возможного приза на пилотную проверку спроса и экономики.</p>
@@ -555,7 +555,7 @@ export default function StartupBattlePage() {
                   <ArrowDownToLine size={17} aria-hidden="true" /> Скачать презентацию · PDF
                 </a>
               ) : (
-                <p className={styles.download}>Презентацию пришлём по запросу — напишите нам.</p>
+                <p className={styles.download}>Напишите нам, и мы пришлём презентацию.</p>
               )}
             </ScrollReveal>
           </div>
@@ -582,11 +582,11 @@ export default function StartupBattlePage() {
       </nav>
 
       <footer className={styles.footer}>
-        <Link href="/" aria-label="QAJET — главная" className={styles.logo}>
+        <Link href="/" aria-label="QAJET, главная" className={styles.logo}>
           <Wordmark width={110} />
         </Link>
         <p>
-          Қажет — значит «нужно».
+          Қажет значит «нужно».
           <br />
           Больше времени для вашего бизнеса.
         </p>

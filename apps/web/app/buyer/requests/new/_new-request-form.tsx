@@ -28,9 +28,9 @@ import {
 } from '../../../lib/request-validation';
 
 /**
- * Мастер новой заявки — qajet-master-spec.md §10 «Покупатель». Реальная форма:
+ * Мастер новой заявки - qajet-master-spec.md §10 «Покупатель». Реальная форма:
  * пишет requests+request_items (apps/web/app/lib/actions/request-actions.ts).
- * Позиции пишутся только из фиксированного каталога — RFQ подбирает
+ * Позиции пишутся только из фиксированного каталога - RFQ подбирает
  * поставщиков по requiredCapabilities каталожной позиции, свободный текст в
  * базу как позиция не попадает. Количество, срок и бюджет можно получить из
  * текста (@qajet/engine/intake, §8A): разбор только ПРЕДЛАГАЕТ, человек видит
@@ -39,7 +39,7 @@ import {
  * Поведение, которое здесь важно для человека:
  *  - список позиций начинается пустым: раньше в нём была неудаляемая
  *    «Футболка × 50», которая молча уходила в заявку, если её не заметить;
- *  - форма — настоящий <form>, Enter в поле отправляет её;
+ *  - форма - настоящий <form>, Enter в поле отправляет её;
  *  - ошибки стоят рядом с полем, поле помечено aria-invalid, фокус уходит на
  *    первое из них;
  *  - повторная отправка (двойной клик, повтор после обрыва сети) не создаёт
@@ -54,7 +54,7 @@ interface ItemRow {
   rowId: number;
   itemKey: string;
   qty: number;
-  /** Исходная фраза быстрого разбора — только у строк, добавленных так. */
+  /** Исходная фраза быстрого разбора - только у строк, добавленных так. */
   sourceText?: string;
 }
 
@@ -90,7 +90,7 @@ const FIELD_ID: Record<RequestField, string> = {
 const NEXT_STEPS = [
   {
     title: 'Вы описываете задачу и выбираете позиции',
-    sub: 'Можно вставить текст — мы разберём его, вы подтвердите',
+    sub: 'Вставьте текст, проверьте и подтвердите данные',
   },
   {
     title: 'Консьерж берёт заявку в работу и оценивает её',
@@ -98,10 +98,10 @@ const NEXT_STEPS = [
   },
   {
     title: 'QAJET собирает предложения исполнителей',
-    sub: 'Вы видите срок и решения по каждой позиции — без лишних деталей',
+    sub: 'Вы видите срок и решения по каждой позиции',
   },
   {
-    title: 'Вы утверждаете план — с этого момента это заказ',
+    title: 'После утверждения плана заявка станет заказом',
     sub: 'Полная декомпозиция суммы, без скрытых строк',
   },
 ];
@@ -290,7 +290,7 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
       <Reveal className="mb-7">
         <h1 className="text-3xl font-extrabold">Новая заявка</h1>
         <p className="mt-2 text-sm text-muted">
-          Опишите задачу и добавьте позиции — консьерж оценит стоимость и подберёт исполнителей.
+          Опишите задачу и добавьте позиции. Консьерж оценит стоимость и подберёт исполнителей.
         </p>
       </Reveal>
 
@@ -329,7 +329,7 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
               <h3 className="text-lg font-bold">Расскажите о задаче</h3>
               <p className="mt-1.5 mb-5 text-fine text-muted">
                 Начните с описания своими словами. Название, город и хотя бы одна позиция
-                обязательны — остальное поможет точнее оценить сроки.
+                обязательны. Остальное поможет точнее оценить сроки.
               </p>
 
               <div className="mb-3 rounded-control border border-rule bg-page p-3">
@@ -337,7 +337,7 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
                   Что нужно закупить?
                 </label>
                 <p className="mb-2 text-fine text-muted">
-                  Напишите своими словами — что, сколько и к какому сроку. Поля ниже заполнятся
+                  Напишите своими словами, что, сколько и к какому сроку. Поля ниже заполнятся
                   сами, и их можно поправить.
                 </p>
                 <div className="flex flex-col gap-2">
@@ -390,7 +390,7 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
                             ? `${item.quantity.value.qty} ${item.unit ?? ''}`
                             : 'количество не распознано'}{' '}
                           {item.needsClarification && (
-                            <span className="text-danger">— нужно уточнение</span>
+                            <span className="text-danger">Нужно уточнение</span>
                           )}
                           {quickPreview.categoryHints[index] && (
                             <span className="block text-micro">

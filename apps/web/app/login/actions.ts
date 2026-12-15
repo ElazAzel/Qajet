@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { parseProgramBrief, programRequestUrl } from '../lib/program-brief';
 
-/** Куда вести после входа — по роли и типу компании (agents.md §3). */
+/** Куда вести после входа - по роли и типу компании (agents.md §3). */
 async function redirectPathFor(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
   userId: string,
@@ -51,9 +51,9 @@ export async function signIn(
 }
 
 /**
- * Быстрый вход демо-аккаунтами — только в dev, agents.md §13.
+ * Быстрый вход демо-аккаунтами - только в dev, agents.md §13.
  * Без возврата ошибки в UI: это служебная кнопка разработки, а не форма
- * с обратной связью — на неудаче просто не редиректит.
+ * с обратной связью - на неудаче просто не редиректит.
  */
 export async function quickSignIn(email: string): Promise<void> {
   if (process.env.NODE_ENV === 'production') return;

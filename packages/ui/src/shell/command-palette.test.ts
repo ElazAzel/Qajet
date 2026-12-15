@@ -16,7 +16,7 @@ describe('groupBy', () => {
     expect(groups.Действия?.map((i) => i.id)).toEqual(['b']);
   });
 
-  it('пустой список — пустой объект групп', () => {
+  it('пустой список - пустой объект групп', () => {
     expect(groupBy([], () => 'any')).toEqual({});
   });
 

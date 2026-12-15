@@ -17,7 +17,7 @@ export const INTRO_KEYFRAMES = {
 
 type Props = { durationInFrames: number };
 
-/** Интро на ink: главный заголовок лендинга, вторая строка — лаймом (§12: лайм только на тёмном). */
+/** Интро на ink: главный заголовок лендинга, вторая строка - лаймом (§12: лайм только на тёмном). */
 export const Intro: React.FC<Props> = ({ durationInFrames }) => {
   const frame = useCurrentFrame();
   const K = INTRO_KEYFRAMES;

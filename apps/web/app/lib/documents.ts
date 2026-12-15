@@ -3,18 +3,18 @@ import { failureText } from './action-result';
 
 /**
  * Document Engine (agents.md §11.3 «экран подтверждения с реквизитами»,
- * §14 шаг 11 «юридический слой») — до этой правки таблица `documents`
+ * §14 шаг 11 «юридический слой») - до этой правки таблица `documents`
  * существовала в схеме, но ни один путь в apps/web не писал в неё ни
  * строки: order-actions.ts вызывает эти функции в момент перехода стадии
  * заказа (prepaid → счёт на предоплату, closed → акт), той же RLS-сессией
- * текущего актёра, что и остальные записи жизненного цикла — см. новую
+ * текущего актёра, что и остальные записи жизненного цикла - см. новую
  * политику `documents_insert_via_order` (packages/db/src/schema/
  * procurement.ts): покупатель пишет акт по своему же заказу при закрытии,
- * staff — по любому видимому.
+ * staff - по любому видимому.
  *
- * Документ — не PDF (нет библиотеки рендера и печати в стеке), а
+ * Документ - не PDF (нет библиотеки рендера и печати в стеке), а
  * структурированный `meta` JSON + `url` на внутренний просмотрщик
- * `/documents/[id]` — тот же принцип, что и остальные «честные
+ * `/documents/[id]` - тот же принцип, что и остальные «честные
  * упрощения» этого репозитория: реальные данные заказа, реальные
  * реквизиты, без изобретения PDF-рендеринга, которого не просили.
  */
@@ -35,7 +35,7 @@ export interface BuiltDocument {
   meta: Record<string, unknown>;
 }
 
-/** Реквизиты QAJET (agents.md §11.3) — settings.qajet_requisites, читается
+/** Реквизиты QAJET (agents.md §11.3) - settings.qajet_requisites, читается
  *  и покупателем (RLS settings_select_public_requisites), не только staff. */
 export async function loadQajetRequisites(
   supabase: SupabaseClient,
@@ -71,7 +71,7 @@ async function loadBuyerCompanyForRequest(
   return company ? { name: company.name, bin: company.bin } : null;
 }
 
-/** Счёт на предоплату — строится до транзакционного перехода в 'prepaid'. */
+/** Счёт на предоплату - строится до транзакционного перехода в 'prepaid'. */
 export async function buildPrepayInvoiceDocument(
   supabase: SupabaseClient,
   order: { id: string; requestId: string },
@@ -119,7 +119,7 @@ export interface ActItem {
   unit: string;
 }
 
-/** Акт выполненных работ — строится до транзакционного перехода в 'closed'. */
+/** Акт выполненных работ - строится до транзакционного перехода в 'closed'. */
 export async function buildActDocument(
   supabase: SupabaseClient,
   order: {

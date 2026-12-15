@@ -8,9 +8,9 @@
  *
  * `--print` нужен там, где переменные передаются дочернему процессу в памяти
  * (`pnpm ci:local`): запись .env.local затёрла бы то, что человек держит в этом
- * файле сам — например VERCEL_OIDC_TOKEN.
+ * файле сам - например VERCEL_OIDC_TOKEN.
  *
- * Значения берутся из `supabase status -o env`. Секреты подписи ссылок и cron —
+ * Значения берутся из `supabase status -o env`. Секреты подписи ссылок и cron -
  * константы для локальной работы, не секреты: в общем окружении они другие.
  * Скрипт отказывается работать, если Supabase указывает не на localhost.
  */
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const toGithubEnv = process.argv.includes('--github-env');
 const toStdout = process.argv.includes('--print');
-// CLI бывает и глобальным, и только как зависимость npm — тогда его находит npx.
+// CLI бывает и глобальным, и только как зависимость npm - тогда его находит npx.
 // SUPABASE_BIN, если задан, используется без запасных вариантов.
 const candidates = process.env.SUPABASE_BIN
   ? [[process.env.SUPABASE_BIN, []]]
@@ -79,7 +79,7 @@ if (!['localhost', '127.0.0.1', '::1', '[::1]'].includes(host)) {
 }
 
 if (toStdout) {
-  // Единственный вывод в stdout — JSON: всё диагностическое идёт в stderr выше,
+  // Единственный вывод в stdout - JSON: всё диагностическое идёт в stderr выше,
   // чтобы вызывающий мог разобрать результат без фильтрации.
   process.stdout.write(`${JSON.stringify(values)}\n`);
 } else if (toGithubEnv) {

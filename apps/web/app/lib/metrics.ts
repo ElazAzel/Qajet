@@ -3,8 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { checkedQuery, readInBatches, readQueryRows } from './data/query-rows';
 
 /**
- * Данные для /metrics (agents.md §9) — юнит-экономика на реальных данных
- * сида. «Активные часы на заказ» — реальное среднее по `time_entries`
+ * Данные для /metrics (agents.md §9) - юнит-экономика на реальных данных
+ * сида. «Активные часы на заказ» - реальное среднее по `time_entries`
  * (autotimer.ts пишет её при каждом staff-переходе стадии заказа);
  * `null`, пока ни одной записи ещё нет, а не подрисованное число.
  */
@@ -12,16 +12,16 @@ import { checkedQuery, readInBatches, readQueryRows } from './data/query-rows';
 /**
  * Полная стоимость обслуживания заказа (§9): время, потраченное на подборы,
  * которые НЕ привели к заказу, разносится на выигранные через коэффициент
- * конверсии. Спека требует показывать это открыто — «полная стоимость
+ * конверсии. Спека требует показывать это открыто - «полная стоимость
  * обслуживания заказа с учётом несостоявшихся подборов», а не прятать
  * невыигранные RFQ из юнит-экономики.
  */
 export interface ServiceCost {
-  /** Средние часы на выигранный заказ — только его собственное время. */
+  /** Средние часы на выигранный заказ - только его собственное время. */
   directHours: number;
   /** Доля часов, разнесённая с несостоявшихся подборов. */
   allocatedHours: number;
-  /** Ставка часа закупщика из settings — параметр, а не константа (§9). */
+  /** Ставка часа закупщика из settings - параметр, а не константа (§9). */
   hourCostKzt: number;
   /** Полная себестоимость обслуживания одного выигранного заказа. */
   fullCostKzt: number;
@@ -41,7 +41,7 @@ export interface MetricsData {
   gmv: { closedOrders: number; totalKzt: number };
   commission: { closedOrders: number; totalKzt: number; avgKzt: number };
   avgHoursPerOrder: number | null;
-  /** Тренд активных часов на заказ по месяцам (§9) — одно среднее скрывает, растёт эффективность или нет. */
+  /** Тренд активных часов на заказ по месяцам (§9) - одно среднее скрывает, растёт эффективность или нет. */
   hoursTrend: HoursTrendPoint[];
   serviceCost: ServiceCost | null;
   /** Вклад после прямых затрат на заказ (§9): комиссия минус себестоимость обслуживания. */
@@ -143,7 +143,7 @@ export async function loadMetrics(supabase: SupabaseClient): Promise<MetricsData
       : null;
 
   // Тренд по месяцам (§9). Месяц берётся по времени самой записи учёта, а не
-  // по дате закрытия заказа: вопрос «сколько часов тратим сейчас» — про
+  // по дате закрытия заказа: вопрос «сколько часов тратим сейчас» - про
   // работу, которая идёт в этом месяце, а не про заказы, закрытые в нём.
   const monthly = new Map<string, { seconds: number; orders: Set<string> }>();
   for (const row of timeEntryRows ?? []) {
@@ -177,7 +177,7 @@ export async function loadMetrics(supabase: SupabaseClient): Promise<MetricsData
   const hourCostKzt = settingValue('procurement_hour_cost_kzt') ?? 0;
 
   // RFQ без сделки (§9): часы по подборам, не дошедшим до заказа,
-  // разносятся на выигранные — считает buildServiceCost ниже через ту же
+  // разносятся на выигранные - считает buildServiceCost ниже через ту же
   // конверсию RFQ → сделка, что показана отдельной метрикой выше, а не
   // через второй, отдельно посчитанный процент.
   const serviceCost = buildServiceCost({
@@ -216,7 +216,7 @@ export async function loadMetrics(supabase: SupabaseClient): Promise<MetricsData
 
 /**
  * Разнос времени несостоявшихся подборов на выигранные заказы (§9).
- * Коэффициент — конверсия RFQ → сделка: если из 10 подборов заказом
+ * Коэффициент - конверсия RFQ → сделка: если из 10 подборов заказом
  * стали 4, то на каждый выигранный заказ приходится ещё 1.5 подбора,
  * которые тоже кто-то делал руками.
  */

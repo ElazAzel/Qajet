@@ -2,21 +2,21 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { loadRequestComparison } from '../lib/comparison';
 
 /**
- * Данные для /demo (agents.md §13 «`/demo` — режим сцены», обязательный
- * пункт §15) — до этой правки маршрута не существовало вообще (не
+ * Данные для /demo (agents.md §13 «`/demo` - режим сцены», обязательный
+ * пункт §15) - до этой правки маршрута не существовало вообще (не
  * подхвачено ранее ни в одной волне, docs/state/routes.md его не
  * перечислял). Восемь сцен спеки дословно; вместо переизобретения каждого
  * экрана внутри /demo сцена показывает реальные цифры текущего
  * демо-заказа + ссылку «Открыть на сцене →» на настоящий, уже собранный
- * экран (сравнение, план, /metrics) — тот же живой UI, что видит
+ * экран (сравнение, план, /metrics) - тот же живой UI, что видит
  * консьерж/покупатель, не копия. Это честнее, чем дублировать вёрстку:
  * число одно и то же, потому что источник один и тот же.
  *
- * Сцены 1/3/4/5/6 — заказ на стадии `quotes_received` (agents.md §13:
+ * Сцены 1/3/4/5/6 - заказ на стадии `quotes_received` (agents.md §13:
  * «1 подготовленный заказ... 6 позиций, 5 КП, 2 с пропущенными полями,
- * 1 с невыполнимым сроком»). Сцены 2/8 — агрегаты по всей демо-истории
+ * 1 с невыполнимым сроком»). Сцены 2/8 - агрегаты по всей демо-истории
  * (та же логика, что /metrics и /admin/learning). Сцена 7 (утверждение,
- * аудит, документы) содержательно требует заказ, УЖЕ прошедший этот шаг —
+ * аудит, документы) содержательно требует заказ, УЖЕ прошедший этот шаг -
  * показывает реальный пример по другому, уже закрытому заказу сида,
  * это явно подписано в UI, а не выдаётся за тот же заказ.
  */
@@ -107,7 +107,7 @@ export async function loadDemoData(supabase: SupabaseClient): Promise<DemoData> 
       .eq('request_id', requestId);
     scene1 = {
       requestId,
-      requestTitle: request?.title ?? '—',
+      requestTitle: request?.title ?? '-',
       itemsTotal: items?.length ?? 0,
       itemsNeedingClarification: (items ?? [])
         .filter((i) => i.needs_clarification)
@@ -130,9 +130,9 @@ export async function loadDemoData(supabase: SupabaseClient): Promise<DemoData> 
       sampleReasons: (rfqs ?? []).slice(0, 3).map((r) => {
         const reason = r.selection_reason as { reason?: string; category?: string } | null;
         return {
-          supplierName: supplierNameById.get(r.supplier_company_id) ?? '—',
+          supplierName: supplierNameById.get(r.supplier_company_id) ?? '-',
           reason: reason?.reason ?? 'scored',
-          category: reason?.category ?? '—',
+          category: reason?.category ?? '-',
         };
       }),
     };
@@ -157,7 +157,7 @@ export async function loadDemoData(supabase: SupabaseClient): Promise<DemoData> 
         (l) => Object.keys((l.field_flags as Record<string, unknown>) ?? {}).length > 0,
       ).length,
       rejectedWithReasons: (rejections ?? []).slice(0, 2).map((r) => ({
-        supplierName: '—',
+        supplierName: '-',
         reasonHuman: r.reason_human,
       })),
     };
@@ -227,7 +227,7 @@ export async function loadDemoData(supabase: SupabaseClient): Promise<DemoData> 
       .eq('order_id', exampleClosedOrder.id);
     scene7 = {
       orderId: exampleClosedOrder.id,
-      requestTitle: request?.title ?? '—',
+      requestTitle: request?.title ?? '-',
       stageEventsCount: stageEventsCount ?? 0,
       documentsCount: documentsCount ?? 0,
     };

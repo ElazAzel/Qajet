@@ -2,11 +2,11 @@
  * Локальный прогон тех же ворот, что и .github/workflows/ci.yml.
  *
  * Зачем. Когда GitHub Actions недоступен (исчерпаны минуты, заблокирован
- * биллинг), проверки всё равно надо выполнять — иначе ветка едет вслепую.
+ * биллинг), проверки всё равно надо выполнять - иначе ветка едет вслепую.
  * Этот скрипт запускает те же команды теми же аргументами и выдаёт ту же
  * трёхзначную сводку PASS / FAIL / NOT RUN.
  *
- * Чем это НЕ является. Результат здесь — `passed-local`, а не `PASS` в CI.
+ * Чем это НЕ является. Результат здесь - `passed-local`, а не `PASS` в CI.
  * agents.md («Release semantics»): локальный прогон никогда не доказывает
  * поведение CI, провайдера, деплоя или production. Ворота CI остаются
  * NOT RUN, пока прогон в CI не выполнен. Поэтому итог пишется в
@@ -19,7 +19,7 @@
  *   pnpm ci:local --list           # показать имена задач и выйти
  *
  * Задачам с базой нужен запущенный локальный Supabase (`supabase start`).
- * Переменные берутся из `supabase status` в память — .env.local не трогается.
+ * Переменные берутся из `supabase status` в память - .env.local не трогается.
  */
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
@@ -36,7 +36,7 @@ const only = flag('only')?.split(',').filter(Boolean);
 const skip = flag('skip')?.split(',').filter(Boolean) ?? [];
 
 /**
- * Порядок повторяет ci.yml. `needsDb` — нужны ли переменные локальной Supabase.
+ * Порядок повторяет ci.yml. `needsDb` - нужны ли переменные локальной Supabase.
  * Каждая команда запускается из корня, как и в CI.
  */
 const JOBS = [
@@ -82,7 +82,7 @@ const JOBS = [
     needsDb: true,
     steps: [
       // Пересев данных разрушает локальную базу разработчика, поэтому он не
-      // делается по умолчанию: в CI база каждый раз новая, здесь — нет.
+      // делается по умолчанию: в CI база каждый раз новая, здесь - нет.
       ...(fresh
         ? [
             ['pnpm', ['--filter', '@qajet/db', 'db:migrate']],
@@ -117,7 +117,7 @@ if (selected.length === 0) {
   process.exit(1);
 }
 
-/** Переменные локальной Supabase — в память, без записи .env.local. */
+/** Переменные локальной Supabase - в память, без записи .env.local. */
 function localSupabaseEnv() {
   const result = spawnSync(
     process.execPath,
@@ -155,10 +155,10 @@ for (const job of selected) {
   console.log(`\n── ${job.title} (${job.name})`);
   let outcome = 'PASS';
   for (const [command, args, options = {}] of job.steps) {
-    // На Windows pnpm — это .cmd, который Node запускает только через shell.
+    // На Windows pnpm - это .cmd, который Node запускает только через shell.
     // Командная строка собирается целиком, а не передаётся аргументами при
     // shell: true: иначе Node предупреждает (DEP0190), что аргументы не
-    // экранируются. Экранировать здесь нечего — весь JOBS состоит из констант
+    // экранируются. Экранировать здесь нечего - весь JOBS состоит из констант
     // этого файла, внешний ввод в команду не попадает.
     const step =
       process.platform === 'win32'
@@ -171,14 +171,14 @@ for (const job of selected) {
         : spawnSync(command, args, { cwd: options.cwd ?? root, env, stdio: 'inherit' });
     if (step.status !== 0) {
       outcome = 'FAIL';
-      console.error(`ci:local: ${job.name} — упал шаг: ${command} ${args.join(' ')}`);
+      console.error(`ci:local: ${job.name} - упал шаг: ${command} ${args.join(' ')}`);
       break;
     }
   }
   results[job.name] = outcome;
 }
 
-// NOT RUN — именно то, что не запускали: пропуск не доказательство.
+// NOT RUN - именно то, что не запускали: пропуск не доказательство.
 for (const job of JOBS) results[job.name] ??= 'NOT RUN';
 
 const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' });
@@ -212,7 +212,7 @@ console.log(
   )}с. Записано gates.local.json.`,
 );
 console.log(
-  'Это локальный прогон: в терминах agents.md — passed-local, а не PASS. Ворота CI, провайдера, деплоя и production остаются NOT RUN.',
+  'Это локальный прогон: в терминах agents.md - passed-local, а не PASS. Ворота CI, провайдера, деплоя и production остаются NOT RUN.',
 );
 
 if (Object.values(results).includes('FAIL')) process.exit(1);

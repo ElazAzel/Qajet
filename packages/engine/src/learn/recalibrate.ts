@@ -17,14 +17,14 @@ import {
 } from '../match/match.js';
 
 /**
- * Контур обучения — agents.md §8G. `recalibrate()` вызывается при каждом
- * закрытии заказа и по крону раз в сутки; здесь — только пересчёт, запись
+ * Контур обучения - agents.md §8G. `recalibrate()` вызывается при каждом
+ * закрытии заказа и по крону раз в сутки; здесь - только пересчёт, запись
  * `model_snapshots` в БД остаётся за вызывающим кодом (движок не трогает
  * сеть и хранилище).
  */
 
 // ---------------------------------------------------------------------------
-// Калькулятор — коэффициенты регрессии и квантиль запаса по категориям
+// Калькулятор - коэффициенты регрессии и квантиль запаса по категориям
 // ---------------------------------------------------------------------------
 
 export interface CategoryHistory {
@@ -38,7 +38,7 @@ export interface EstimatorSnapshot {
   category: string;
   regression: LogLogRegression | null;
   marginPct: number;
-  /** MAPE — среднее абсолютное относительное отклонение оценки от факта. */
+  /** MAPE - среднее абсолютное относительное отклонение оценки от факта. */
   mape: number;
   nSamples: number;
 }
@@ -68,7 +68,7 @@ export function recalibrateEstimators(histories: readonly CategoryHistory[]): Es
 }
 
 // ---------------------------------------------------------------------------
-// Матчер — веса дообучаются батчем исходов с момента прошлой калибровки
+// Матчер - веса дообучаются батчем исходов с момента прошлой калибровки
 // ---------------------------------------------------------------------------
 
 export interface MatchOutcome {
@@ -94,7 +94,7 @@ export function recalibrateMatchWeights(
 }
 
 // ---------------------------------------------------------------------------
-// Срок — коэффициент надёжности k пересчитывается по каждому поставщику
+// Срок - коэффициент надёжности k пересчитывается по каждому поставщику
 // ---------------------------------------------------------------------------
 
 export interface SupplierLeadHistory {
@@ -117,7 +117,7 @@ export function recalibrateLeadTimes(
 }
 
 // ---------------------------------------------------------------------------
-// Рейтинги поставщика — agents.md §8F: три отдельных числа + N, без сводного балла
+// Рейтинги поставщика - agents.md §8F: три отдельных числа + N, без сводного балла
 // ---------------------------------------------------------------------------
 
 export interface OrderOutcome {
@@ -158,9 +158,9 @@ export interface RecalibrateInput {
   matchOutcomes: readonly MatchOutcome[];
   matchStartingWeights?: MatchWeights;
   leadTimeSuppliers: readonly SupplierLeadHistory[];
-  /** Ключ — supplierId. */
+  /** Ключ - supplierId. */
   supplierOutcomes: ReadonlyMap<string, readonly OrderOutcome[]>;
-  /** ISO-дата прогона — передаётся явно, движок не читает системные часы. */
+  /** ISO-дата прогона - передаётся явно, движок не читает системные часы. */
   now: string;
 }
 
@@ -172,7 +172,7 @@ export interface RecalibrateResult {
   recalibratedAt: string;
 }
 
-/** Полный прогон обучения — один вызов на каждое закрытие заказа и раз в сутки по крону. */
+/** Полный прогон обучения - один вызов на каждое закрытие заказа и раз в сутки по крону. */
 export function recalibrate(input: RecalibrateInput): RecalibrateResult {
   const supplierStats = new Map<string, SupplierStatsSnapshot>();
   for (const [supplierId, outcomes] of input.supplierOutcomes) {

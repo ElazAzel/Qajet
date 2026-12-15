@@ -7,7 +7,7 @@ import { orderActorFor, requireCurrentUser } from '../current-user';
 import { verifyRfqResponseToken } from '../rfq-response';
 
 /**
- * Ответ поставщика на RFQ и подтверждение доставки — agents.md §10
+ * Ответ поставщика на RFQ и подтверждение доставки - agents.md §10
  * «Поставщик». Все изменения проходят через серверные actions/RPC, а не
  * через доверенный UI-параметр.
  */
@@ -136,7 +136,7 @@ export async function confirmSupplierDelivery(
   return { ok: true, delivered: data === true };
 }
 
-/** Быстрый шаг публичной RFQ-ссылки — намерение взять заявку в работу. */
+/** Быстрый шаг публичной RFQ-ссылки - намерение взять заявку в работу. */
 export async function quickRespondRfqByLink(token: string): Promise<ActionResult> {
   const payload = verifyRfqResponseToken(token);
   if (!payload) return { ok: false, error: 'Ссылка RFQ недействительна или истекла' };

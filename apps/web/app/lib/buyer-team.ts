@@ -1,21 +1,21 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
- * Команда и доступы покупателя — agents.md §10: «приглашение, лимиты
+ * Команда и доступы покупателя - agents.md §10: «приглашение, лимиты
  * согласования, отзыв доступа». Экрана не существовало вовсе, пункт
  * навигации был убран как ведущий на 404 (см. комментарий в
  * `apps/web/app/buyer/layout.tsx`).
  *
  * Лимит согласования живёт колонкой `users.approval_limit_kzt` (§13 требует
- * «2 сотрудника с разными лимитами» — они и заведены сидом), а поимённые
- * права — строками `permissions`. Менять и то, и другое может только
- * владелец компании: лимит — через RPC `set_team_member_access` (RLS не
+ * «2 сотрудника с разными лимитами» - они и заведены сидом), а поимённые
+ * права - строками `permissions`. Менять и то, и другое может только
+ * владелец компании: лимит - через RPC `set_team_member_access` (RLS не
  * умеет ограничивать колонки, и политика на users дала бы владельцу право
- * переписать коллеге роль или email), права — напрямую под политиками
+ * переписать коллеге роль или email), права - напрямую под политиками
  * `permissions_insert_owner`/`permissions_update_owner`.
  */
 
-/** Ключи прав, которые компания выдаёт сотрудникам. Порядок — порядок в UI. */
+/** Ключи прав, которые компания выдаёт сотрудникам. Порядок - порядок в UI. */
 export const TEAM_PERMISSION_KEYS = [
   { key: 'can_create_request', label: 'Создавать заявки' },
   { key: 'can_approve_plan', label: 'Утверждать планы' },
@@ -41,7 +41,7 @@ export const ROLE_LABEL: Record<string, string> = {
 
 export async function loadTeam(supabase: SupabaseClient): Promise<TeamMember[]> {
   // RLS (`users_select_own_company`) уже ограничивает выборку компанией
-  // текущего пользователя — отдельного .eq по company_id здесь нет.
+  // текущего пользователя - отдельного .eq по company_id здесь нет.
   const { data: userRows } = await supabase
     .from('users')
     .select('id, full_name, email, role, approval_limit_kzt, is_active')

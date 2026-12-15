@@ -80,7 +80,7 @@ export default async function ConciergeQuotesPage({ params }: { params: Promise<
       </p>
       <h1 className="mt-2 text-2xl font-extrabold text-ink">КП · {title}</h1>
       <p className="mt-1 text-sm text-muted">
-        Версии не удаляются. Если данные неполные или неоднозначные, запросите исправление — новая
+        Версии не удаляются. Если данные неполные или неоднозначные, запросите исправление - новая
         версия появится рядом со старой и снова попадёт в сравнение только после проверки.
       </p>
 

@@ -2,7 +2,7 @@ import { type AliasEntry, normalizeText, resolveAlias } from '@qajet/engine/inta
 import { CATEGORY_LABEL, type CatalogCategory } from './catalog';
 
 /**
- * Подсказки из накопленных правок консьержа — qajet-master-spec.md §8A:
+ * Подсказки из накопленных правок консьержа - qajet-master-spec.md §8A:
  * «алиас с hits ≥ 3 начинает применяться».
  *
  * Алиасы пишутся при каждой правке классификации (item-actions.ts) и раньше

@@ -44,7 +44,7 @@ export function outboxStatusTone(status: string): OutboxStatusTone {
 }
 
 /**
- * Что известно о доставке отправленной записи (аудит F9). «Отправлено» — статус
+ * Что известно о доставке отправленной записи (аудит F9). «Отправлено» - статус
  * очереди, а не факт доставки: локальный журнал помечает запись `local:` и не
  * должен выглядеть как письмо, дошедшее до человека.
  */
@@ -76,7 +76,7 @@ export function buildRfqNotification(input: {
     kind: 'rfq_invitation',
     idempotencyKey: `rfq-invitation:${input.rfqId}`,
     recipient: input.recipient,
-    subject: `QAJET: запрос предложения — ${input.requestTitle}`,
+    subject: `QAJET: запрос предложения - ${input.requestTitle}`,
     body: [
       `Новая заявка QAJET: ${input.requestTitle}.`,
       `Ответьте до ${formatDate(input.respondBy, NUMERIC_DATE)}.`,

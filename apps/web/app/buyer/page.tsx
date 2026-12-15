@@ -11,7 +11,7 @@ import { requireActor } from '../lib/current-user';
 import { formatDate } from '../lib/dates';
 
 /**
- * Главная покупателя — список закупок. Заявка попадает сюда сразу после
+ * Главная покупателя - список закупок. Заявка попадает сюда сразу после
  * отправки формы, а не тогда, когда консьерж заведёт заказ. Наверху те
  * закупки, где сейчас ход покупателя: он видит, что от него ждут, не
  * открывая каждую.
@@ -52,7 +52,7 @@ export default async function BuyerHome() {
             <Visual asset="8/orders" sizes="140px" className="w-[140px] max-w-full" />
             <h2 className="text-lg font-bold text-ink">Закупок пока нет</h2>
             <p className="max-w-md text-sm text-muted">
-              Опишите задачу — консьерж оценит стоимость, соберёт предложения исполнителей и
+              Опишите задачу. Консьерж оценит стоимость, соберёт предложения исполнителей и
               проведёт заказ до закрывающих документов.
             </p>
             <Link href="/buyer/requests/new" className={buttonClass('primary')}>
@@ -114,7 +114,7 @@ export default async function BuyerHome() {
   );
 }
 
-/** Первая строка — самый срочный шаг (список уже отсортирован), её кнопка главная. */
+/** Первая строка - самый срочный шаг (список уже отсортирован), её кнопка главная. */
 function WaitingRow({ item, primary }: { item: BuyerCaseSummary; primary: boolean }) {
   const { description } = item;
   const action = description.nextAction;

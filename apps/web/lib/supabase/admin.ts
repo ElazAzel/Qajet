@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 
 /**
  * Клиент под service_role: обходит RLS полностью. Только сервер, никогда из
- * Client Component и не со страницы без входа. (`/metrics` по ссылке жюри —
+ * Client Component и не со страницы без входа. (`/metrics` по ссылке жюри -
  * отдельный, уже самопроверяющийся клиент в `app/metrics/_jury-access.ts`.)
  *
  * Сама функция никого не авторизует: вызывающий обязан сначала проверить
@@ -25,7 +25,7 @@ export function createSupabaseAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceRoleKey) {
-    throw new Error('SUPABASE_SERVICE_ROLE_KEY не задан — функция недоступна в этом окружении.');
+    throw new Error('SUPABASE_SERVICE_ROLE_KEY не задан - функция недоступна в этом окружении.');
   }
   return createClient(url, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },

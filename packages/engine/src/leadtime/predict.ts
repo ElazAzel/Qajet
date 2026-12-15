@@ -1,7 +1,7 @@
 /**
- * Прогноз срока — agents.md §8E.
+ * Прогноз срока - agents.md §8E.
  *
- * До КП поставщика мы не знаем ничего, кроме прошлых заказов категории —
+ * До КП поставщика мы не знаем ничего, кроме прошлых заказов категории -
  * медиана факта. После КП есть заявленный срок конкретного поставщика,
  * который корректируется его личным коэффициентом надёжности `k`,
  * стянутым к 1.0 при малой истории (shrinkage, тот же принцип §8).
@@ -24,7 +24,7 @@ function median(values: readonly number[]): number {
   return (a + b) / 2;
 }
 
-/** До получения КП — медианный фактический срок исполнения по категории. */
+/** До получения КП - медианный фактический срок исполнения по категории. */
 export function predictBeforeQuote(historicalActualDays: readonly number[]): number {
   return median(historicalActualDays);
 }
@@ -37,7 +37,7 @@ export interface SupplierLeadHistoryEntry {
 export interface SupplierReliability {
   /** Медиана факт/заявлено по истории поставщика. */
   k: number;
-  /** Сдвинутый к 1.0 коэффициент — то, что реально применяется в прогнозе. */
+  /** Сдвинутый к 1.0 коэффициент - то, что реально применяется в прогнозе. */
   kShrunk: number;
   nSamples: number;
 }
@@ -61,7 +61,7 @@ export function calculateSupplierReliability(
 export interface PredictAfterQuoteInput {
   declaredLeadDays: number;
   supplierHistory: readonly SupplierLeadHistoryEntry[];
-  /** Буфер логистики по городу доставки — Алматы 1 день, межгород по таблице у вызывающего кода. */
+  /** Буфер логистики по городу доставки - Алматы 1 день, межгород по таблице у вызывающего кода. */
   logisticsBufferDays: number;
 }
 
@@ -71,7 +71,7 @@ export interface LeadTimePrediction {
 }
 
 /**
- * Прогноз = заявленный срок × k' + буфер логистики — сама формула,
+ * Прогноз = заявленный срок × k' + буфер логистики - сама формула,
  * вынесена отдельно от `predictAfterQuote()`, чтобы вызывающий код мог
  * применить её к УЖЕ посчитанной и сохранённой надёжности (например,
  * из последнего `model_snapshots` типа 'leadtime'), не пересчитывая
@@ -86,7 +86,7 @@ export function applyReliability(
   return declaredLeadDays * reliability.kShrunk + logisticsBufferDays;
 }
 
-/** После получения КП — прогноз = заявленный срок × k' поставщика + буфер логистики. */
+/** После получения КП - прогноз = заявленный срок × k' поставщика + буфер логистики. */
 export function predictAfterQuote(input: PredictAfterQuoteInput): LeadTimePrediction {
   const reliability = calculateSupplierReliability(input.supplierHistory);
   const predictedDays = applyReliability(
@@ -98,7 +98,7 @@ export function predictAfterQuote(input: PredictAfterQuoteInput): LeadTimePredic
 }
 
 /**
- * slack_days = дедлайн − прогноз. Точка отсчёта прогноза — дата старта
+ * slack_days = дедлайн − прогноз. Точка отсчёта прогноза - дата старта
  * (обычно дата отправки RFQ или дата принятия плана), не "сегодня".
  */
 export function calculateSlackDays(

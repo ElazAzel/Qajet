@@ -37,8 +37,8 @@ import {
 } from './identity.js';
 
 /**
- * Закупочный цикл — agents.md §5. Изоляция поставщиков (§3.4, тест §15):
- * `rfqs`/`quotes`/`quote_lines` фильтруются по `supplier_company_id` —
+ * Закупочный цикл - agents.md §5. Изоляция поставщиков (§3.4, тест §15):
+ * `rfqs`/`quotes`/`quote_lines` фильтруются по `supplier_company_id` -
  * поставщик A физически не получает строки поставщика B по тому же RFQ,
  * потому что policy сравнивает с ЕГО company_id, а не с company_id заказа.
  */
@@ -46,11 +46,11 @@ import {
 const staffOnly = sql`${currentRoleSubquery} in ('concierge', 'admin')`;
 
 /**
- * Видимость строки, привязанной к requests через request_id — покупателю
+ * Видимость строки, привязанной к requests через request_id - покупателю
  * своей заявки и staff. НЕ через "id in (select id from requests)": до
  * requests_select_supplier_via_rfq так делали почти все select_via_request
  * policy ниже, и это молча предполагало, что requests видна ТОЛЬКО
- * покупателю — как только requests стала видна ещё и поставщику (по его
+ * покупателю - как только requests стала видна ещё и поставщику (по его
  * RFQ), это давало утечку: поставщик получал доступ к estimates/prepayments/
  * plans/plan_rejections чужой заявки только потому, что мог прочитать саму
  * requests. Явная проверка buyer_company_id/staff не зависит от того, кому
@@ -117,7 +117,7 @@ export const requests = pgTable(
       using: staffOnly,
       withCheck: staffOnly,
     }),
-    // Поставщик видит заявку, только если ему по ней отправили RFQ — не
+    // Поставщик видит заявку, только если ему по ней отправили RFQ - не
     // раньше. Через SECURITY DEFINER-функцию (identity.ts,
     // rfqRequestIdsForCurrentSupplierSubquery), а не прямой подзапрос в
     // "rfqs": rfqs_select_buyer_of_request (миграция 0000) сама подзапрашивает
@@ -163,7 +163,7 @@ export const requestItems = pgTable(
     check('request_items_qty_positive', sql`${t.qty} > 0`),
     index('request_items_request_id_idx').on(t.requestId),
     // Позиции нужны и поставщику с RFQ по этой заявке (без них нечего
-    // оценивать в форме ответа) — единственная из этой группы policy, где
+    // оценивать в форме ответа) - единственная из этой группы policy, где
     // видимость сознательно шире buyer+staff.
     pgPolicy('request_items_select_via_request', {
       as: 'permissive',
@@ -172,7 +172,7 @@ export const requestItems = pgTable(
       using: sql`${visibleToBuyerOrStaff(t.requestId)} or ${t.requestId} in (select ${rfqRequestIdsForCurrentSupplierSubquery})`,
     }),
     // Мастер заявки (agents.md §10 «Покупатель») пишет позиции сам, от
-    // своей же компании — единственная точка входа для request_items,
+    // своей же компании - единственная точка входа для request_items,
     // orders для этой заявки появится позже, отдельным действием консьержа.
     pgPolicy('request_items_insert_buyer_own', {
       as: 'permissive',
@@ -182,10 +182,10 @@ export const requestItems = pgTable(
         select id from ${requests} where buyer_company_id = ${currentCompanyIdSubquery}
       )`,
     }),
-    // Правка категории/названия консьержем (agents.md §8A: исправление —
+    // Правка категории/названия консьержем (agents.md §8A: исправление -
     // источник обучающего сигнала для Classification Engine) и split/merge
-    // позиций (Dependency Engine) — обе идут через staff-сессию, не
-    // service_role. «Допустимо ли на этой стадии заказа» — в приложении
+    // позиций (Dependency Engine) - обе идут через staff-сессию, не
+    // service_role. «Допустимо ли на этой стадии заказа» - в приложении
     // (ITEMS_EDITABLE_STATES), не в policy, тем же приёмом, что уже
     // используется у plans/orders.
     pgPolicy('request_items_update_staff', {
@@ -196,9 +196,9 @@ export const requestItems = pgTable(
       withCheck: staffOnly,
     }),
     // Dependency Engine (agents.md §8A, волна 1 шаг 6): split/merge позиции
-    // консьержем — рукописные SQL-функции split_request_item/
+    // консьержем - рукописные SQL-функции split_request_item/
     // merge_request_items (миграция 0011) сами insert новые строки и delete
-    // исходные одной транзакцией, SECURITY INVOKER — выполняются от имени
+    // исходные одной транзакцией, SECURITY INVOKER - выполняются от имени
     // вызывающего, эти две policy и есть реальная граница доступа.
     pgPolicy('request_items_insert_staff', {
       as: 'permissive',
@@ -206,7 +206,7 @@ export const requestItems = pgTable(
       to: authenticatedRole,
       withCheck: staffOnly,
     }),
-    // Первая DELETE-политика на этой таблице — раньше строки request_items
+    // Первая DELETE-политика на этой таблице - раньше строки request_items
     // не удалялись никогда (только insert/update), split/merge впервые
     // вводит такую операцию.
     pgPolicy('request_items_delete_staff', {
@@ -225,7 +225,7 @@ export const requestItems = pgTable(
   ],
 ).enableRLS();
 
-/** Калькулятор предоплаты — agents.md §8B. */
+/** Калькулятор предоплаты - agents.md §8B. */
 export const estimates = pgTable(
   'estimates',
   {
@@ -296,7 +296,7 @@ export const prepayments = pgTable(
     // Без UPDATE-политики staff не мог ни выставить счёт повторно (upsert падал на
     // ON CONFLICT DO UPDATE), ни подтвердить предоплату: confirm_prepayment берёт
     // строку через SELECT ... FOR UPDATE, а под RLS блокировка строки невозможна
-    // без права UPDATE — строка «не находилась». Статус paid по-прежнему требует
+    // без права UPDATE - строка «не находилась». Статус paid по-прежнему требует
     // банковского факта (триггер prepayments_paid_guard).
     pgPolicy('prepayments_update_staff', {
       as: 'permissive',
@@ -343,7 +343,7 @@ export const rfqs = pgTable(
     index('rfqs_request_id_idx').on(t.requestId),
     index('rfqs_supplier_company_id_idx').on(t.supplierCompanyId),
     index('rfqs_assigned_supplier_user_id_idx').on(t.assignedSupplierUserId),
-    // Изоляция поставщиков — agents.md §3.4, обязательный тест §15.
+    // Изоляция поставщиков - agents.md §3.4, обязательный тест §15.
     // Поставщик видит ТОЛЬКО RFQ, отправленные ЕГО компании.
     pgPolicy('rfqs_select_own_supplier', {
       as: 'permissive',
@@ -357,9 +357,9 @@ export const rfqs = pgTable(
     // requests_select_supplier_via_rfq сделал заявку видимой ещё и
     // поставщику (у которого есть RFQ по ней), это давало утечку между
     // поставщиками: поставщик A видел ВСЕ rfqs той же заявки, включая
-    // строку поставщика B — нарушение agents.md §3.4 (обязательный тест
+    // строку поставщика B - нарушение agents.md §3.4 (обязательный тест
     // изоляции). Явная проверка buyer_company_id возвращает policy к её
-    // исходному смыслу — «покупатель видит RFQ своей заявки» — не завися
+    // исходному смыслу - «покупатель видит RFQ своей заявки» - не завися
     // от того, кому ещё видна сама requests.
     pgPolicy('rfqs_select_staff', {
       as: 'permissive',
@@ -405,7 +405,7 @@ export const quotes = pgTable(
   (t) => [
     index('quotes_rfq_id_idx').on(t.rfqId),
     uniqueIndex('quotes_rfq_version_unique').on(t.rfqId, t.version),
-    // Через rfq_id таблица уже наследует изоляцию поставщиков rfqs —
+    // Через rfq_id таблица уже наследует изоляцию поставщиков rfqs -
     // «свой RFQ» здесь означает и «своё quote».
     pgPolicy('quotes_select_own_supplier', {
       as: 'permissive',
@@ -414,17 +414,17 @@ export const quotes = pgTable(
       using: sql`${t.rfqId} in (select id from ${rfqs} where supplier_company_id = ${currentCompanyIdSubquery} and public.supplier_can_access_rfq(id))`,
     }),
     // Раньше здесь была quotes_select_buyer_of_request (тот же риск, что у
-    // rfqs_select_buyer_of_request — см. комментарий там). Убрана целиком
-    // (не сужена) при аудите agents.md §10: quotes.notes/file_url —
+    // rfqs_select_buyer_of_request - см. комментарий там). Убрана целиком
+    // (не сужена) при аудите agents.md §10: quotes.notes/file_url -
     // свободный текст и файл от ИМЕНИ поставщика (не структурные price/
     // lead_time), способные раскрыть личность исполнителя напрямую
-    // (подпись, контакты, брендированный PDF) — то, что покупателю
+    // (подпись, контакты, брендированный PDF) - то, что покупателю
     // недоступно по замыслу. RLS не различает колонки внутри строки, а
     // ни один buyer-маршрут в apps/web не читает quotes вообще (только
-    // agregированный combine()-результат через comparison.ts — экран
-    // сравнения консьержа, не buyer) — политика была чистой дырой без
+    // agregированный combine()-результат через comparison.ts - экран
+    // сравнения консьержа, не buyer) - политика была чистой дырой без
     // единого легитимного применения. Понадобится покупателю view на
-    // quotes — заводить её явно суженной (без notes/file_url), не
+    // quotes - заводить её явно суженной (без notes/file_url), не
     // возвращать это разрешение.
     pgPolicy('quotes_select_staff', {
       as: 'permissive',
@@ -490,7 +490,7 @@ export const quoteLines = pgTable(
   ],
 ).enableRLS();
 
-/** Варианты плана — agents.md §8D, сердце продукта. */
+/** Варианты плана - agents.md §8D, сердце продукта. */
 export const plans = pgTable(
   'plans',
   {
@@ -529,10 +529,10 @@ export const plans = pgTable(
       to: authenticatedRole,
       using: staffOnly,
     }),
-    // Пишет только движок сравнения через packages/engine order/transition() —
+    // Пишет только движок сравнения через packages/engine order/transition() -
     // agents.md §6: единственная функция переходов, прямых update из UI нет.
-    // Здесь — кто физически может дёрнуть запись: staff предлагает план
-    // (proposePlan), покупатель утверждает свой (approvePlan) — граница
+    // Здесь - кто физически может дёрнуть запись: staff предлагает план
+    // (proposePlan), покупатель утверждает свой (approvePlan) - граница
     // «допустимый ли это переход» проверяется в приложении, а не в policy.
     pgPolicy('plans_insert_staff', {
       as: 'permissive',
@@ -547,12 +547,12 @@ export const plans = pgTable(
       using: staffOnly,
       withCheck: staffOnly,
     }),
-    // Было plans_update_buyer_own — UPDATE без ограничения по колонкам,
+    // Было plans_update_buyer_own - UPDATE без ограничения по колонкам,
     // хотя approvePlan() в приложении трогает только status. RLS не умеет
     // колоночно: прямой PostgREST-запрос от покупателя мог бы переписать
     // commission_kzt/total_kzt/total_supplier_kzt в СВОЁМ же плане (подмена
     // цены). Заменено на SECURITY DEFINER RPC
-    // approve_plan(p_order_id, p_expected_plan_id, p_expected_plan_version) —
+    // approve_plan(p_order_id, p_expected_plan_id, p_expected_plan_version) -
     // тот же приём, что split_request_item/merge_request_items (волна 1,
     // шаг 6): функция сама проверяет владение заказом и меняет только
     // status, буквальный UPDATE-доступ покупателю на эту таблицу больше не
@@ -585,9 +585,9 @@ export const planLines = pgTable(
       .references(() => quoteLines.id, { onDelete: 'restrict' }),
     qty: integer('qty').notNull(),
     lineTotalKzt: bigint('line_total_kzt', { mode: 'number' }).notNull(),
-    /** Комиссия по этой конкретной позиции — по умолчанию плоский процент
+    /** Комиссия по этой конкретной позиции - по умолчанию плоский процент
      *  из settings (proposePlan), консьерж может задать другой в диапазоне
-     *  10-15% (packages/engine/src/commission). Снимок на момент правки —
+     *  10-15% (packages/engine/src/commission). Снимок на момент правки -
      *  agents.md §7 правило 8: задним числом не меняется, только вперёд. */
     commissionPct: real('commission_pct').notNull().default(15),
     commissionKzt: bigint('commission_kzt', { mode: 'number' }).notNull().default(0),
@@ -600,16 +600,16 @@ export const planLines = pgTable(
     index('plan_lines_supplier_company_id_idx').on(t.supplierCompanyId),
     index('plan_lines_quote_line_id_idx').on(t.quoteLineId),
     // Имя не переименовано в *_select_staff (drizzle-kit иначе спрашивает
-    // интерактивно rename-or-new, недоступно в этой среде — тот же приём,
+    // интерактивно rename-or-new, недоступно в этой среде - тот же приём,
     // что уже применялся в этой сессии для extraction_aliases_select_staff)
-    // — было `planId in (select id from plans)`, тот же анти-паттерн, что
+    // - было `planId in (select id from plans)`, тот же анти-паттерн, что
     // уже пофикшен для requests/rfqs (см. комментарий у visibleToBuyerOrStaff
     // выше): раз plans видна и покупателю, то и ЛЮБАЯ plan_lines была видна
-    // ему целиком через прямой PostgREST — включая supplier_company_id,
+    // ему целиком через прямой PostgREST - включая supplier_company_id,
     // прямое нарушение ADR-0009 (личность поставщика не раскрывается
     // покупателю). Ни один buyer-маршрут сегодня напрямую .from('plan_lines')
     // не читает (только order-actions.ts/comparison.ts на стороне
-    // консьержа) — сузить до staff можно без потери функциональности.
+    // консьержа) - сузить до staff можно без потери функциональности.
     pgPolicy('plan_lines_select_via_plan', {
       as: 'permissive',
       for: 'select',
@@ -633,7 +633,7 @@ export const planLines = pgTable(
       to: authenticatedRole,
       withCheck: staffOnly,
     }),
-    // Первая UPDATE-политика на этой таблице — нужна для правки
+    // Первая UPDATE-политика на этой таблице - нужна для правки
     // commission_pct/commission_kzt консьержем (updatePlanLineCommission).
     pgPolicy('plan_lines_update_staff', {
       as: 'permissive',
@@ -652,7 +652,7 @@ export const planLines = pgTable(
   ],
 ).enableRLS();
 
-/** Журнал отбраковки — agents.md §8D, продуктовая функция, видна покупателю. */
+/** Журнал отбраковки - agents.md §8D, продуктовая функция, видна покупателю. */
 export const planRejections = pgTable(
   'plan_rejections',
   {
@@ -729,12 +729,12 @@ export const orders = pgTable(
     }),
     // Допустимость самого перехода (from → to по актёру) проверяет
     // packages/engine order/transition() в server action ДО этого UPDATE;
-    // здесь — только «кто в принципе имеет право трогать эту строку».
-    // Триггер enforce_order_transition (см. миграцию) — второй, независимый
+    // здесь - только «кто в принципе имеет право трогать эту строку».
+    // Триггер enforce_order_transition (см. миграцию) - второй, независимый
     // барьер на уровне БД: запрещает переход, которого нет в графе, даже
     // если бы кто-то обошёл приложение и написал UPDATE напрямую.
     // Заказ физически появляется, когда консьерж берёт заявку в работу
-    // (intakeRequest — плейсхолдер-план + orders на state='draft') — до
+    // (intakeRequest - плейсхолдер-план + orders на state='draft') - до
     // этого момента заявка существует сама по себе, без orders-строки.
     pgPolicy('orders_insert_staff', {
       as: 'permissive',
@@ -785,7 +785,7 @@ export const orders = pgTable(
   ],
 ).enableRLS();
 
-/** Подтверждения доставки по каждому поставщику — agents.md §6. */
+/** Подтверждения доставки по каждому поставщику - agents.md §6. */
 export const orderSupplierDeliveries = pgTable(
   'order_supplier_deliveries',
   {
@@ -847,7 +847,7 @@ export const orderSupplierDeliveries = pgTable(
   ],
 ).enableRLS();
 
-/** Audit log перехода состояний — agents.md §6: «каждый переход пишет событие с автором». */
+/** Audit log перехода состояний - agents.md §6: «каждый переход пишет событие с автором». */
 export const orderStageEvents = pgTable(
   'order_stage_events',
   {
@@ -940,7 +940,7 @@ export const supplierPayouts = pgTable(
 ).enableRLS();
 
 /**
- * Аудируемые банковские факты — входящие переводы покупателя, возвраты и
+ * Аудируемые банковские факты - входящие переводы покупателя, возвраты и
  * выплаты поставщикам. Статус заказа не является доказательством денег:
  * переходы используют только подтверждённые строки этой таблицы.
  */
@@ -1063,11 +1063,11 @@ export const documents = pgTable(
         )
       )`,
     }),
-    // Document Engine (agents.md §14 шаг 11) — счёт/акт пишет order-actions.ts
+    // Document Engine (agents.md §14 шаг 11) - счёт/акт пишет order-actions.ts
     // в момент перехода стадии заказа (prepaid → prepay_invoice, closed →
     // act), той же RLS-сессией текущего актёра, что и остальные записи
     // жизненного цикла (agents.md §6, без service_role). Актёр перехода
-    // closed — покупатель ИЛИ staff (packages/engine/order/transition.ts),
+    // closed - покупатель ИЛИ staff (packages/engine/order/transition.ts),
     // поэтому withCheck пускает оба случая; audit event заказа при этом
     // создаётся отдельным PostgreSQL-триггером.
     pgPolicy('documents_insert_via_order', {

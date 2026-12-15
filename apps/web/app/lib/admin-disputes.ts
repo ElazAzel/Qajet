@@ -2,9 +2,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { pluralizeRu } from './pluralize';
 
 /**
- * Журнал споров — agents.md §10 «Админ → Споры». Состояние `disputed`
+ * Журнал споров - agents.md §10 «Админ → Споры». Состояние `disputed`
  * существует в графе с самого начала (packages/engine/src/order/transition.ts),
- * но нигде не собрано отдельным списком — консьерж видит спорный заказ
+ * но нигде не собрано отдельным списком - консьерж видит спорный заказ
  * только если сам на него попадёт со своей доски.
  */
 
@@ -15,13 +15,13 @@ export interface DisputeRow {
   disputedAt: string | null;
   disputedNote: string | null;
   isResolved: boolean;
-  /** Консьерж, за которым заказ; null — не назначен. */
+  /** Консьерж, за которым заказ; null - не назначен. */
   conciergeName: string | null;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Как давно спор ждёт решения — целые сутки с момента открытия. */
+/** Как давно спор ждёт решения - целые сутки с момента открытия. */
 export function disputeAgeLabel(disputedAt: string | null, now: Date = new Date()): string {
   if (!disputedAt) return 'дата открытия неизвестна';
   const days = Math.floor((now.getTime() - Date.parse(disputedAt)) / DAY_MS);
@@ -31,10 +31,10 @@ export function disputeAgeLabel(disputedAt: string | null, now: Date = new Date(
 }
 
 export async function loadAdminDisputes(supabase: SupabaseClient): Promise<DisputeRow[]> {
-  // Источник списка — событие «стал disputed», а не текущее состояние
+  // Источник списка - событие «стал disputed», а не текущее состояние
   // заказа: заказ, для которого спор уже разрешён (accepted/cancelled),
   // обязан остаться в журнале, поэтому фильтровать по списку конечных
-  // состояний было бы хрупко — проще идти от факта, что спор был.
+  // состояний было бы хрупко - проще идти от факта, что спор был.
   const { data: eventRows } = await supabase
     .from('order_stage_events')
     .select(
@@ -43,7 +43,7 @@ export async function loadAdminDisputes(supabase: SupabaseClient): Promise<Dispu
     .eq('to_state', 'disputed')
     .order('at', { ascending: false });
 
-  // Имена консьержей — отдельным запросом по id: у orders несколько ссылок на
+  // Имена консьержей - отдельным запросом по id: у orders несколько ссылок на
   // users, и встраивание по имени связи было бы хрупким.
   const conciergeIds = [
     ...new Set(
@@ -75,8 +75,8 @@ export async function loadAdminDisputes(supabase: SupabaseClient): Promise<Dispu
       : null;
     return {
       orderId: row.order_id,
-      requestTitle: request?.title ?? '—',
-      buyerCompany: company?.name ?? '—',
+      requestTitle: request?.title ?? '-',
+      buyerCompany: company?.name ?? '-',
       disputedAt: row.at,
       disputedNote: row.note,
       isResolved: order?.state !== 'disputed',

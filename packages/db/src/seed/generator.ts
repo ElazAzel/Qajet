@@ -36,7 +36,7 @@ import { createRng, pickMany, randInt } from './random.js';
 import type { SeedCategory } from './suppliers.js';
 
 /**
- * Генератор сида (agents.md §13) — единый детерминированный проход по
+ * Генератор сида (agents.md §13) - единый детерминированный проход по
  * пулу категорий, растущему по ходу генерации: каждый следующий закрытый
  * заказ видит наблюдения и ошибки прошлых, поэтому запас/MAPE в снимках
  * модели снижаются по-настоящему, посчитано движком, а не подрисовано.
@@ -45,7 +45,7 @@ import type { SeedCategory } from './suppliers.js';
  * плана): approvedPlanId not null, поэтому вместе с заказом сразу пишется
  * план-заглушка (version 1, kind 'manual', status 'draft'); когда combine()
  * реально считает вариант, появляется version 2 и заглушка помечается
- * superseded — так orders.state способен пройти весь orderStateEnum,
+ * superseded - так orders.state способен пройти весь orderStateEnum,
  * включая ранние стадии до появления настоящего плана.
  */
 
@@ -55,8 +55,8 @@ import type { SeedCategory } from './suppliers.js';
 
 /**
  * Базовые АКТИВНЫЕ минуты консьержа на стадию (agents.md §9). Именно
- * активные — не календарное время между переходами: стадия «производство»
- * длится неделю, но консьерж тратит на неё минуты. Числа — порядок величины
+ * активные - не календарное время между переходами: стадия «производство»
+ * длится неделю, но консьерж тратит на неё минуты. Числа - порядок величины
  * ручной работы закупщика, а не замер; нормализация КП самая тяжёлая, это
  * ровно та работа, которую продукт и автоматизирует.
  */
@@ -72,14 +72,14 @@ const ACTIVE_MINUTES_BY_TIME_ENTRY_STAGE: Record<TimeEntryStage, number> = {
 
 /**
  * Насколько падают часы на заказ к концу истории (§13, сцена 8: «часы на
- * заказ падают, точность растёт»). Падение — следствие накопленной истории
+ * заказ падают, точность растёт»). Падение - следствие накопленной истории
  * (шаблоны, известные поставщики, меньше уточнений), поэтому масштабируется
  * тем же `progress`, что и качество моделей.
  */
 const ACTIVE_TIME_LEARNING_DROP = 0.45;
 
 /**
- * Заголовок заявки демо-заказа §13 — единственный устойчивый признак, по
+ * Заголовок заявки демо-заказа §13 - единственный устойчивый признак, по
  * которому его можно отличить от боевых заказов. Экспортируется, потому что
  * `pnpm db:demo-order` обязан сносить ПРЕДЫДУЩИЙ демо-заказ, а не любой
  * заказ на стадии `quotes_received`: на непустой базе это удаляло бы чужую
@@ -87,7 +87,7 @@ const ACTIVE_TIME_LEARNING_DROP = 0.45;
  */
 export const DEMO_ORDER_REQUEST_TITLE = 'Демо: мерч к корпоративному мероприятию';
 
-/** Те же демо-значения, что settings.qajet_requisites (agents.md §11.3) —
+/** Те же демо-значения, что settings.qajet_requisites (agents.md §11.3) -
  *  Document Engine подставляет их и в живой счёт/акт, и здесь, в историю сида. */
 const QAJET_SEED_REQUISITES = {
   legalName: 'ТОО "QAJET"',
@@ -103,7 +103,7 @@ const QAJET_SEED_REQUISITES = {
 const HISTORY_ORDER_COUNT = 24;
 const HISTORY_SPAN_START_DAYS = 270;
 const HISTORY_SPAN_END_DAYS = 14;
-/** Скользящее окно последних ошибок на категорию для P80 запаса — см. комментарий у пуша. */
+/** Скользящее окно последних ошибок на категорию для P80 запаса - см. комментарий у пуша. */
 const RELATIVE_ERROR_WINDOW = 6;
 const CATEGORIES: readonly SeedCategory[] = ['merch', 'corporate-gifts', 'printing'];
 
@@ -126,7 +126,7 @@ const CANONICAL_ORDER_STATES = [
 type CanonicalState = (typeof CANONICAL_ORDER_STATES)[number];
 type OrderState = (typeof schema.orderStateEnum.enumValues)[number];
 
-/** Исключительные ветки — состояние → точка ветвления в канонической последовательности (для расчёта длины цикла). */
+/** Исключительные ветки - состояние → точка ветвления в канонической последовательности (для расчёта длины цикла). */
 const EXCEPTION_BRANCHES: Record<
   'awaiting_internal_approval' | 'on_hold' | 'cancelled' | 'disputed',
   CanonicalState
@@ -151,7 +151,7 @@ function isoDateOnly(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Курсор времени внутри одного заказа — гарантирует монотонный рост меток стадий. */
+/** Курсор времени внутри одного заказа - гарантирует монотонный рост меток стадий. */
 class Clock {
   private current: Date;
   constructor(start: Date) {
@@ -167,7 +167,7 @@ class Clock {
 }
 
 // ---------------------------------------------------------------------------
-// Типы строк (выведены из самой Drizzle-схемы — имена полей не гадаются)
+// Типы строк (выведены из самой Drizzle-схемы - имена полей не гадаются)
 // ---------------------------------------------------------------------------
 
 type CompanyRow = typeof schema.companies.$inferInsert;
@@ -246,27 +246,27 @@ export interface SeedDataset {
 }
 
 export interface ExistingSeedState {
-  /** Компания-покупатель уже существует (ручной бутстрап до появления этого генератора) — не дублировать. */
+  /** Компания-покупатель уже существует (ручной бутстрап до появления этого генератора) - не дублировать. */
   buyerCompanyId?: string;
   /** Компания, к которой уже привязан живой supplier@demo.qajet.kz. */
   supplierCompanyId?: string;
   /**
    * БИН этой компании. Если он совпадает с одной из сид-компаний, пересев
    * переиспользует её под своим ключом (профиль и история остаются её), а не
-   * под DEMO_SUPPLIER_COMPANY_SEED_KEY — иначе появился бы её дубликат.
+   * под DEMO_SUPPLIER_COMPANY_SEED_KEY - иначе появился бы её дубликат.
    */
   supplierCompanyBin?: string | null | undefined;
-  /** email → уже существующий auth/public.users id — не создавать аккаунт и не вставлять users-строку заново. */
+  /** email → уже существующий auth/public.users id - не создавать аккаунт и не вставлять users-строку заново. */
   accountsByEmail?: Record<string, string>;
 }
 
 export interface GenerateSeedParams {
   seed: number;
-  /** ISO-дата "сейчас" — от неё считаются все относительные даты (agents.md §13). */
+  /** ISO-дата "сейчас" - от неё считаются все относительные даты (agents.md §13). */
   referenceDateIso: string;
   /**
    * Повторный прогон против непустой базы (agents.md §13: "один и тот же
-   * pnpm db:seed" — не только против пустой): уже существующие компанию
+   * pnpm db:seed" - не только против пустой): уже существующие компанию
    * покупателя, компанию поставщика демо-логина и аккаунты нужно переиспользовать,
    * а не дублировать второй раз с новыми id.
    */
@@ -317,7 +317,7 @@ export function generateSeedDataset(params: GenerateSeedParams): SeedDataset {
   dataset.settings.push(
     ...OPERATIONAL_SETTINGS,
     // Реквизиты QAJET (agents.md §11.3 «экран подтверждения с реквизитами»)
-    // — единственный ключ settings, читаемый и покупателем (RLS-политика
+    // - единственный ключ settings, читаемый и покупателем (RLS-политика
     // settings_select_public_requisites), Document Engine подставляет их
     // в счёт/акт. Демо-значения, не реальное юрлицо.
     {
@@ -432,11 +432,11 @@ export function generateSeedDataset(params: GenerateSeedParams): SeedDataset {
   }
 
   // --- Растущий пул наблюдений по категориям (наполняется хронологически) ---
-  // Ключ — itemKey, НЕ категория: у разных позиций одной категории (например,
+  // Ключ - itemKey, НЕ категория: у разных позиций одной категории (например,
   // "Подарок руководителю" за 22 000 и "Welcome-набор" за 8 000) настолько разная
   // базовая цена, что общая на категорию МНК-регрессия ln(price)=a+b·ln(qty) ловит
-  // не эффект тиража, а искусственную корреляцию из смешения товаров — и даёт дикие
-  // экстраполяции. Пер-товарный пул — то, что описано в agents.md §8B буквально.
+  // не эффект тиража, а искусственную корреляцию из смешения товаров - и даёт дикие
+  // экстраполяции. Пер-товарный пул - то, что описано в agents.md §8B буквально.
   const categoryObservations = new Map<string, LearnObservation[]>();
   const categoryRelativeErrors = new Map<string, number[]>();
   const supplierLeadHistory = new Map<string, SupplierLeadHistoryEntry[]>();
@@ -450,7 +450,7 @@ export function generateSeedDataset(params: GenerateSeedParams): SeedDataset {
     supplierOutcomes.set(seedKey, []);
   }
 
-  // Средняя базовая ставка поставщиков по категории — нормирует межпоставщический разброс цены.
+  // Средняя базовая ставка поставщиков по категории - нормирует межпоставщический разброс цены.
   const categoryAvgSupplierRate = new Map<SeedCategory, number>();
   for (const c of CATEGORIES) {
     const inCat = SEED_SUPPLIER_COMPANIES.filter((s) => s.supplier.categories.includes(c));
@@ -484,7 +484,7 @@ export function generateSeedDataset(params: GenerateSeedParams): SeedDataset {
         (i * (HISTORY_SPAN_START_DAYS - HISTORY_SPAN_END_DAYS)) / (HISTORY_ORDER_COUNT - 1),
       );
     const targetClosedAt = addDays(referenceDate, -daysAgo);
-    /** 0 → максимальный синтетический шум (мало данных), 1 → минимальный (богатая история) — отсюда падающий MAPE. */
+    /** 0 → максимальный синтетический шум (мало данных), 1 → минимальный (богатая история) - отсюда падающий MAPE. */
     const progress = i / (HISTORY_ORDER_COUNT - 1);
 
     buildOrder({
@@ -561,7 +561,7 @@ export function generateSeedDataset(params: GenerateSeedParams): SeedDataset {
   pushCommunications({ dataset, rng, buyerUserId, conciergeUserId });
 
   // --- Доступы сотрудников компании-покупателя (§10 «Команда и доступы») ---
-  // Лимит согласования живёт колонкой `users.approval_limit_kzt`; здесь —
+  // Лимит согласования живёт колонкой `users.approval_limit_kzt`; здесь -
   // именно права, которые владелец компании выдаёт и отзывает поимённо.
   for (const account of dataset.accounts) {
     if (account.companyId !== buyerCompanyId) continue;
@@ -639,7 +639,7 @@ export function generateSeedDataset(params: GenerateSeedParams): SeedDataset {
 }
 
 // ---------------------------------------------------------------------------
-// Построение одного заказа — переиспользуется и историей, и жизненным циклом
+// Построение одного заказа - переиспользуется и историей, и жизненным циклом
 // ---------------------------------------------------------------------------
 
 interface SharedCtx {
@@ -657,7 +657,7 @@ interface SharedCtx {
 interface BuildOrderParams {
   dataset: SeedDataset;
   rng: () => number;
-  /** 0..1 — как далеко в "обучении" мы находимся; управляет шумом синтетической цены. */
+  /** 0..1 - как далеко в "обучении" мы находимся; управляет шумом синтетической цены. */
   progress: number;
   targetState: OrderState;
   targetAt: Date;
@@ -665,7 +665,7 @@ interface BuildOrderParams {
 }
 
 /**
- * Скидка за тираж — реальная бизнес-логика (агентс.md §8B: "модель эффекта
+ * Скидка за тираж - реальная бизнес-логика (агентс.md §8B: "модель эффекта
  * тиража"), а заодно даёт fitLogLogRegression настоящую, а не шумовую связь
  * ln(price)=a+b·ln(qty) для обучения: без неё регрессия ловит только шум
  * и не сходится к стабильной модели, сколько исторических точек ни дай.
@@ -682,11 +682,11 @@ function pickCategory(rng: () => number): SeedCategory {
 }
 
 /**
- * Переписки, доступы и запросы на изменение плана — отдельным проходом по
+ * Переписки, доступы и запросы на изменение плана - отдельным проходом по
  * уже построенным заказам, а не внутри `buildOrder`: тот выходит через
  * несколько ранних `return` на разных целевых стадиях, и один общий хвост
  * в нём недостижим. Схема (`packages/db/src/schema/communication.ts`) и её
- * RLS существовали с фазы 1, но сид никогда сюда не писал — из-за чего
+ * RLS существовали с фазы 1, но сид никогда сюда не писал - из-за чего
  * экран сообщений покупателя стоял на выдуманных данных.
  */
 function pushCommunications(p: {
@@ -739,7 +739,7 @@ function pushCommunications(p: {
       {
         threadId: buyerThreadId,
         authorUserId: buyerUserId,
-        body: 'Спасибо. Срок жёсткий — если не проходим, скажите сразу, лучше сократим тираж.',
+        body: 'Спасибо. Срок жёсткий - если не проходим, скажите сразу, лучше сократим тираж.',
         attachments: [],
         createdAt: openedAt,
         updatedAt: openedAt,
@@ -756,7 +756,7 @@ function pushCommunications(p: {
       });
     }
 
-    // Внутренние заметки (§3.5, §10 «Консьерж → внутренние заметки») — kind
+    // Внутренние заметки (§3.5, §10 «Консьерж → внутренние заметки») - kind
     // 'internal', RLS физически закрывает их и от покупателя, и от поставщика.
     if (rng() < 0.35) {
       const internalThreadId = randomUUID();
@@ -772,7 +772,7 @@ function pushCommunications(p: {
       dataset.messages.push({
         threadId: internalThreadId,
         authorUserId: conciergeUserId,
-        body: 'Заметка: у клиента жёсткая приёмка по качеству печати — брать поставщиков с подтверждённым техпроцессом, не по минимальной цене.',
+        body: 'Заметка: у клиента жёсткая приёмка по качеству печати - брать поставщиков с подтверждённым техпроцессом, не по минимальной цене.',
         attachments: [],
         createdAt: firstAt,
         updatedAt: firstAt,
@@ -823,7 +823,7 @@ function buildOrder(p: BuildOrderParams): void {
     buyerCompanyId,
     createdBy: buyerUserId,
     title: requestItems.map((ri) => ri.item.name).join(', '),
-    rawText: `Нужно: ${requestItems.map((ri) => `${ri.item.name} — ${ri.qty} ${ri.item.unit}`).join('; ')}. Дедлайн ${isoDateOnly(deadlineDate)}.`,
+    rawText: `Нужно: ${requestItems.map((ri) => `${ri.item.name} - ${ri.qty} ${ri.item.unit}`).join('; ')}. Дедлайн ${isoDateOnly(deadlineDate)}.`,
     deadlineDate: isoDateOnly(deadlineDate),
     budgetKzt: roundKzt(budgetKzt),
     deliveryAddress: 'г. Алматы, офис заказчика',
@@ -850,7 +850,7 @@ function buildOrder(p: BuildOrderParams): void {
     });
   }
 
-  // Заглушка-план сразу же — orders.approvedPlanId not null, а реальный план
+  // Заглушка-план сразу же - orders.approvedPlanId not null, а реальный план
   // появится только после combine() на настоящих КП (см. комментарий у файла).
   const placeholderPlanId = randomUUID();
   dataset.plans.push({
@@ -869,7 +869,7 @@ function buildOrder(p: BuildOrderParams): void {
     supplierCount: 0,
     explanation: {
       decomposition: [],
-      notes: ['Черновик — реальный план собирается после получения КП.'],
+      notes: ['Черновик - реальный план собирается после получения КП.'],
       comparedOffersCount: 0,
       rejectedOffersCount: 0,
     } satisfies Explanation & { comparedOffersCount: number; rejectedOffersCount: number },
@@ -903,9 +903,9 @@ function buildOrder(p: BuildOrderParams): void {
       at,
     });
     // Учёт времени (§9) пишется тем же событием, что и переход, и только для
-    // консьержа — RLS `time_entries_insert_own` пускает вставку лишь
+    // консьержа - RLS `time_entries_insert_own` пускает вставку лишь
     // staff-ролям, а покупатель, утверждая план, времени QAJET не тратит.
-    // Записывается стадия, которую ПОКИДАЕМ, — та же семантика, что у живого
+    // Записывается стадия, которую ПОКИДАЕМ, - та же семантика, что у живого
     // автотаймера (apps/web/app/lib/autotimer.ts).
     if (actorUserId === conciergeUserId) {
       const stage = TIME_ENTRY_STAGE_BY_STATE[currentState];
@@ -930,7 +930,7 @@ function buildOrder(p: BuildOrderParams): void {
 
   requestRow.status = 'submitted';
 
-  // --- Оценка (agents.md §8B) — через реальный engine.estimate() с накопленным пулом ---
+  // --- Оценка (agents.md §8B) - через реальный engine.estimate() с накопленным пулом ---
   let totalP50 = 0;
   let totalP80 = 0;
   let maxMargin = 0;
@@ -1007,7 +1007,7 @@ function buildOrder(p: BuildOrderParams): void {
     candidates,
     Math.min(candidates.length, randInt(rng, 2, 4)),
   );
-  // combine() требует хотя бы одно допустимое предложение НА КАЖДУЮ позицию — pickMany выше
+  // combine() требует хотя бы одно допустимое предложение НА КАЖДУЮ позицию - pickMany выше
   // гарантирует только пересечение по категории, а не полное покрытие всех позиций заказа.
   for (const ri of requestItems) {
     if (chosenSuppliers.some((sc) => covers(sc, ri))) continue;
@@ -1067,7 +1067,7 @@ function buildOrder(p: BuildOrderParams): void {
     const supplierId = supplierCompanyIdBySeedKey.get(sc.seedKey) ?? '';
     const avgRate = categoryAvgSupplierRate.get(category) ?? sc.supplier.baseUnitPriceKzt;
     const priceFactor = (sc.supplier.baseUnitPriceKzt / avgRate) * (0.9 + rng() * 0.2);
-    /** Синтетический разброс сужается с прогрессом истории — реалистичное, а не подрисованное сближение факта с оценкой. */
+    /** Синтетический разброс сужается с прогрессом истории - реалистичное, а не подрисованное сближение факта с оценкой. */
     const noiseSpread = 0.22 - progress * 0.14;
     const bundleRule =
       rng() < 0.4
@@ -1354,7 +1354,7 @@ function buildOrder(p: BuildOrderParams): void {
   requestRow.status = 'closed';
 
   // Стадия `closing` (§9) не появляется из переходов: приёмку и закрытие
-  // совершает покупатель, а закрывающую работу — сверку и акт — делает
+  // совершает покупатель, а закрывающую работу - сверку и акт - делает
   // консьерж, и делает её именно здесь. Пишем её явно, иначе стадия
   // никогда не попала бы в учёт времени, хотя работа реальная.
   dataset.timeEntries.push({
@@ -1423,8 +1423,8 @@ function buildOrder(p: BuildOrderParams): void {
     createdAt: closedAt,
   });
   // Точность оценки меряется против стоимости ТОВАРА в собранном плане, а не против
-  // totalKzt: p50Kzt (agents.md §8B) — это оценка ДО КП, она никогда не включала
-  // доставку/setup fee/комиссию, поэтому сравнивать нужно с тем же самым — суммой
+  // totalKzt: p50Kzt (agents.md §8B) - это оценка ДО КП, она никогда не включала
+  // доставку/setup fee/комиссию, поэтому сравнивать нужно с тем же самым - суммой
   // строк плана, а не с полной суммой заказа, иначе категория с высоким setup fee
   // относительно цены товара (например, корпоративные подарки) даёт систематическую,
   // никогда не убывающую ошибку, которая на самом деле не про качество модели.
@@ -1436,7 +1436,7 @@ function buildOrder(p: BuildOrderParams): void {
     const errors = categoryRelativeErrors.get(ri.item.itemKey);
     if (!errors) continue;
     errors.push(relError);
-    // Скользящее окно: P80 по всей истории с начала времён никогда не "улучшится" —
+    // Скользящее окно: P80 по всей истории с начала времён никогда не "улучшится" -
     // старый шум навсегда тянет квантиль вверх. Recalibrate реально показывает
     // прогресс модели только на недавней истории, как и было бы в проде на кроне.
     if (errors.length > RELATIVE_ERROR_WINDOW)
@@ -1481,7 +1481,7 @@ function recordRatings(args: {
 }
 
 // ---------------------------------------------------------------------------
-// Снимки модели — реальный recalibrate() на накопленном к дате пуле
+// Снимки модели - реальный recalibrate() на накопленном к дате пуле
 // ---------------------------------------------------------------------------
 
 function pushModelSnapshots(args: {
@@ -1611,7 +1611,7 @@ function buildQuotesReceivedDemoOrder(args: {
     buyerCompanyId,
     createdBy: buyerUserId,
     title: DEMO_ORDER_REQUEST_TITLE,
-    rawText: `Нужно к мероприятию: ${requestItems.map((ri) => `${ri.item.name} — ${ri.qty} ${ri.item.unit}`).join('; ')}. Дедлайн ${isoDateOnly(deadlineDate)}.`,
+    rawText: `Нужно к мероприятию: ${requestItems.map((ri) => `${ri.item.name} - ${ri.qty} ${ri.item.unit}`).join('; ')}. Дедлайн ${isoDateOnly(deadlineDate)}.`,
     deadlineDate: isoDateOnly(deadlineDate),
     budgetKzt: roundKzt(requestItems.reduce((s, ri) => s + ri.item.baseUnitPriceKzt * ri.qty, 0)),
     deliveryAddress: 'г. Алматы, офис заказчика',
@@ -1646,7 +1646,7 @@ function buildQuotesReceivedDemoOrder(args: {
     marginPct: 0.14,
     basis: {
       nSamples: 24,
-      note: 'запас 14%, было 25% девять месяцев назад — демо-сценарий agents.md §13',
+      note: 'запас 14%, было 25% девять месяцев назад - демо-сценарий agents.md §13',
     },
     createdAt,
   });
@@ -1668,7 +1668,7 @@ function buildQuotesReceivedDemoOrder(args: {
     supplierCount: 0,
     explanation: {
       decomposition: [],
-      notes: ['КП получены — варианты ещё не собраны, это и есть демо-сцена agents.md §13.'],
+      notes: ['КП получены - варианты ещё не собраны, это и есть демо-сцена agents.md §13.'],
       comparedOffersCount: 0,
       rejectedOffersCount: 0,
     } satisfies Explanation & { comparedOffersCount: number; rejectedOffersCount: number },
@@ -1706,7 +1706,7 @@ function buildQuotesReceivedDemoOrder(args: {
         orderId,
         userId: conciergeUserId,
         stage: timeStage,
-        // Демо-заказ — «сегодняшний», то есть уже с накопленным опытом:
+        // Демо-заказ - «сегодняшний», то есть уже с накопленным опытом:
         // тот же множитель, что у последних закрытых заказов истории.
         seconds: Math.round(
           ACTIVE_MINUTES_BY_TIME_ENTRY_STAGE[timeStage] * 60 * (1 - ACTIVE_TIME_LEARNING_DROP),
@@ -1743,7 +1743,7 @@ function buildQuotesReceivedDemoOrder(args: {
 
     const submittedAt = addDays(rfqSentAt, randInt(rng, 1, 2));
     const quoteId = randomUUID();
-    // КП №4 (индекс 3) — невыполнимый срок; КП №1 и №2 — по пропущенному полю (agents.md §13: "2 с пропущенными полями, 1 с невыполнимым сроком").
+    // КП №4 (индекс 3) - невыполнимый срок; КП №1 и №2 - по пропущенному полю (agents.md §13: "2 с пропущенными полями, 1 с невыполнимым сроком").
     const isImpossibleDeadline = supplierIdx === 3;
     const hasMissingFields = supplierIdx === 0 || supplierIdx === 1;
 
@@ -1768,7 +1768,7 @@ function buildQuotesReceivedDemoOrder(args: {
         ri.item.baseUnitPriceKzt * priceFactor * qtyDiscountFactor(ri.item, ri.qty),
       );
       const leadTimeDays = isImpossibleDeadline
-        ? 45 // явно за пределами дедлайна — демонстрация отбраковки combine()
+        ? 45 // явно за пределами дедлайна - демонстрация отбраковки combine()
         : Math.max(1, Math.round(sc.supplier.leadTimeDaysDefault * (0.9 + rng() * 0.2)));
       dataset.quoteLines.push({
         id: randomUUID(),

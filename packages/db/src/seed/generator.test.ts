@@ -4,15 +4,15 @@ import { generateSeedDataset } from './generator.js';
 import { SEED_SUPPLIERS } from './suppliers.js';
 
 /**
- * Инварианты сида — agents.md §13. Без реальной БД: чистые функции,
+ * Инварианты сида - agents.md §13. Без реальной БД: чистые функции,
  * проверяем форму сгенерированного графа данных, а не побочные эффекты.
  */
 
 const PARAMS = { seed: 42, referenceDateIso: '2026-09-07' };
 
 describe('generateSeedDataset', () => {
-  it('детерминирован — два прогона с одним зерном дают идентичный результат', () => {
-    // id — randomUUID(), заведомо разный между прогонами; детерминизм проверяем
+  it('детерминирован - два прогона с одним зерном дают идентичный результат', () => {
+    // id - randomUUID(), заведомо разный между прогонами; детерминизм проверяем
     // по содержимому, не зависящему от случайных идентификаторов.
     const summarize = (d: ReturnType<typeof generateSeedDataset>) => ({
       orderStates: d.orders.map((o) => o.state).sort(),
@@ -99,7 +99,7 @@ describe('generateSeedDataset', () => {
     const impossibleLines = lines.filter((l) => l.leadTimeDays > 30);
     expect(impossibleLines.length).toBeGreaterThan(0);
 
-    // Нет ни плана, ни принятого заказа — демо-сцена именно на этой точке.
+    // Нет ни плана, ни принятого заказа - демо-сцена именно на этой точке.
     expect(demoOrder.approvedPlanId).toBeDefined();
     const plan = dataset.plans.find((pl) => pl.id === demoOrder.approvedPlanId);
     expect(plan?.status).toBe('draft');
@@ -123,7 +123,7 @@ describe('generateSeedDataset', () => {
     }
   });
 
-  it('запас (marginPct) в среднем снижается со временем — по всем трём категориям', () => {
+  it('запас (marginPct) в среднем снижается со временем - по всем трём категориям', () => {
     const dataset = generateSeedDataset(PARAMS);
     const estimatorSnapshots = dataset.modelSnapshots
       .filter((s) => s.model === 'estimator')
@@ -138,7 +138,7 @@ describe('generateSeedDataset', () => {
       const byCategory = (snap.metrics as { byCategory: { marginPct: number }[] }).byCategory;
       return byCategory.reduce((s, c) => s + c.marginPct, 0) / byCategory.length;
     };
-    // Первые 3 снимка (ранняя история) против последних 3 (зрелая история) —
+    // Первые 3 снимка (ранняя история) против последних 3 (зрелая история) -
     // усреднение сглаживает шум отдельного месяца/категории с малым N, но
     // сохраняет проверку самого тренда, требуемого agents.md §13.
     const earlyAvg = estimatorSnapshots.slice(0, 3).reduce((s, snap) => s + avgMargin(snap), 0) / 3;
@@ -154,7 +154,7 @@ describe('generateSeedDataset', () => {
     }
   });
 
-  it('5 демо-аккаунтов, 4 из них — быстрый вход, у 2 сотрудников покупателя разные лимиты согласования', () => {
+  it('5 демо-аккаунтов, 4 из них - быстрый вход, у 2 сотрудников покупателя разные лимиты согласования', () => {
     const dataset = generateSeedDataset(PARAMS);
     expect(dataset.accounts).toHaveLength(5);
     expect(dataset.accounts.filter((a) => a.isQuickLogin)).toHaveLength(4);
@@ -227,7 +227,7 @@ describe('generateSeedDataset', () => {
     const conciergeUserId = dataset.accounts.find((a) => a.seedKey === 'demo-concierge')?.userId;
 
     expect(dataset.timeEntries.length).toBeGreaterThan(0);
-    // Покупатель не тратит время QAJET — RLS всё равно пустила бы только staff.
+    // Покупатель не тратит время QAJET | RLS всё равно пустила бы только staff.
     expect(dataset.timeEntries.every((t) => t.userId === conciergeUserId)).toBe(true);
 
     // Активные часы, а не календарные: стадия «производство» идёт неделю,
@@ -347,7 +347,7 @@ describe('generateSeedDataset', () => {
     }
   });
 
-  it('у демо-заказа дедлайн шире реальных сроков в КП — иначе сравнивать нечего', () => {
+  it('у демо-заказа дедлайн шире реальных сроков в КП - иначе сравнивать нечего', () => {
     const dataset = generateSeedDataset(PARAMS);
     const order = dataset.orders.find((o) => o.state === 'quotes_received');
     const request = dataset.requests.find((r) => r.id === order?.requestId);

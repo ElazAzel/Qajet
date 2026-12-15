@@ -12,7 +12,7 @@ import {
   sgdUpdate,
 } from './match.js';
 
-/** Детерминированный PRNG (mulberry32) — статистические тесты не должны быть флаки. */
+/** Детерминированный PRNG (mulberry32) - статистические тесты не должны быть флаки. */
 function seededRng(seed: number): () => number {
   let a = seed;
   return () => {
@@ -193,7 +193,7 @@ describe('pickExplorationCandidate', () => {
   it('поставщик без истории реально может выиграть слот исследования, а не символически', () => {
     const candidates: ExplorationCandidate[] = [
       { id: 'incumbent', successCount: 40, failCount: 5 }, // сильная история, среднее ~0.89
-      { id: 'newcomer', successCount: 0, failCount: 0 }, // Beta(1,1) — равномерный априор
+      { id: 'newcomer', successCount: 0, failCount: 0 }, // Beta(1,1) - равномерный априор
     ];
     const rng = seededRng(123);
     let newcomerWins = 0;
@@ -201,13 +201,13 @@ describe('pickExplorationCandidate', () => {
     for (let i = 0; i < trials; i++) {
       if (pickExplorationCandidate(candidates, rng) === 'newcomer') newcomerWins++;
     }
-    // Не должен побеждать часто (у incumbent реальная история), но и не ноль —
+    // Не должен побеждать часто (у incumbent реальная история), но и не ноль -
     // именно высокая дисперсия Beta(1,1) даёт новым поставщикам шанс.
     expect(newcomerWins).toBeGreaterThan(0);
     expect(newcomerWins).toBeLessThan(trials);
   });
 
-  it('пустой список кандидатов — null, а не ошибка', () => {
+  it('пустой список кандидатов - null, а не ошибка', () => {
     expect(pickExplorationCandidate([])).toBeNull();
   });
 });
@@ -218,7 +218,7 @@ describe('isExplorationSlot', () => {
     expect(flags.filter(Boolean).length).toBe(2); // индексы 0 и 5
   });
 
-  it('everyN=0 или отрицательное — исследование выключено', () => {
+  it('everyN=0 или отрицательное - исследование выключено', () => {
     expect(isExplorationSlot(0, 0)).toBe(false);
     expect(isExplorationSlot(5, -1)).toBe(false);
   });

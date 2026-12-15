@@ -38,7 +38,7 @@ import { BrowserShell } from '../ui/Shell';
 /**
  * Путь покупателя в реальном интерфейсе QAJET: заявка → разбор →
  * стадии закупки → варианты → подтверждение → исполнение и документы.
- * Все ключевые кадры — в src/journey/script.ts.
+ * Все ключевые кадры - в src/journey/script.ts.
  */
 
 /** Прямоугольник страницы → прямоугольник кадра (через прокрутку и камеру). */
@@ -67,7 +67,7 @@ export const Journey: React.FC = () => {
 
   // RouteTransition продукта: opacity 0 → 1 и сдвиг 4px за quick (180 мс).
   const rt = routeStart === 0 ? 1 : progress(frame, routeStart, PRODUCT.quick, PRODUCT.standard);
-  // Вход окна: снизу, с наклоном (наклон — в ключах камеры).
+  // Вход окна: снизу, с наклоном (наклон - в ключах камеры).
   const enterY = interpolate(frame, [J.enterStart, J.enterEnd], [320, 0], {
     ...CLAMP,
     easing: EASE_OUT,

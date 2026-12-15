@@ -6,7 +6,7 @@ import { createJuryMetricsClient, JURY_LINK_TTL_SECONDS, JURY_SCOPE } from './_j
  * createJuryMetricsClient() возвращает клиент под service_role, то есть в обход
  * RLS. Раньше единственной защитой было то, что вызывающий не забыл вызвать
  * isValidJuryToken() перед ним: забытая проверка открыла бы метрики любому.
- * Теперь проверка токена — часть самой фабрики.
+ * Теперь проверка токена - часть самой фабрики.
  */
 describe('createJuryMetricsClient', () => {
   beforeEach(() => {
@@ -53,7 +53,7 @@ describe('createJuryMetricsClient', () => {
     expect(createJuryMetricsClient(validToken())).toBeDefined();
   });
 
-  it('с валидным токеном, но без ключа service_role — отказ, а не тихий клиент без прав', () => {
+  it('с валидным токеном, но без ключа service_role - отказ, а не тихий клиент без прав', () => {
     vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', '');
     expect(() => createJuryMetricsClient(validToken())).toThrow(/SUPABASE_SERVICE_ROLE_KEY/);
   });

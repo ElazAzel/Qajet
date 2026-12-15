@@ -1,9 +1,9 @@
 /**
- * Подбор поставщиков под RFQ — agents.md §8C.
+ * Подбор поставщиков под RFQ - agents.md §8C.
  *
  * Жёсткие фильтры отсекают то, что физически не подходит, до всякого
  * скоринга. Прошедшие ранжируются взвешенной суммой признаков, веса
- * которой дообучаются онлайн логистической регрессией с SGD. Отдельно —
+ * которой дообучаются онлайн логистической регрессией с SGD. Отдельно -
  * слот исследования: без него сеть поставщиков никогда не растёт, потому
  * что у новых просто нет истории, чтобы набрать высокий скор честно.
  */
@@ -20,7 +20,7 @@ export interface SupplierCandidate {
   categories: readonly string[];
   capabilities: readonly string[];
   minOrderKzt: number | null;
-  /** null — поставщик обслуживает любой город (например самовывоз/доставка почтой). */
+  /** null - поставщик обслуживает любой город (например самовывоз/доставка почтой). */
   servesCities: readonly string[] | null;
 }
 
@@ -81,7 +81,7 @@ export function passesHardFilters(
 
 /**
  * Признаки уже нормализованы к 0..1 вызывающим кодом (скорость ответа,
- * свежесть сделки и т.п. — величины разной природы, приводить их к общей
+ * свежесть сделки и т.п. - величины разной природы, приводить их к общей
  * шкале не задача матчера).
  */
 export interface ScoringFeatures {
@@ -94,7 +94,7 @@ export interface ScoringFeatures {
   currentLoad: number;
 }
 
-/** Порядок весов зеркалит порядок признаков — dot product, без магии. */
+/** Порядок весов зеркалит порядок признаков - dot product, без магии. */
 export interface MatchWeights {
   categoryMatch: number;
   onTimeRate: number;
@@ -105,7 +105,7 @@ export interface MatchWeights {
   currentLoad: number;
 }
 
-/** Разумные стартовые веса — currentLoad отрицательный, остальное поощряется поровну. */
+/** Разумные стартовые веса - currentLoad отрицательный, остальное поощряется поровну. */
 export const DEFAULT_WEIGHTS: MatchWeights = {
   categoryMatch: 1,
   onTimeRate: 1,
@@ -152,7 +152,7 @@ export function predictSuccessProbability(
 /**
  * Один шаг онлайн-обучения (SGD) логистической регрессии:
  * w_i += learningRate · (target − predicted) · x_i.
- * target ∈ {0,1} — фактический исход ("КП пришло вовремя и было допустимо",
+ * target ∈ {0,1} - фактический исход ("КП пришло вовремя и было допустимо",
  * либо более сильный сигнал "строка вошла в утверждённый план").
  */
 export function sgdUpdate(
@@ -171,10 +171,10 @@ export function sgdUpdate(
 }
 
 // ---------------------------------------------------------------------------
-// Слот исследования — Thompson sampling по бета-распределению
+// Слот исследования - Thompson sampling по бета-распределению
 // ---------------------------------------------------------------------------
 
-/** Box–Muller — стандартная нормаль из равномерного генератора. */
+/** Box–Muller - стандартная нормаль из равномерного генератора. */
 function sampleStandardNormal(rng: () => number): number {
   let u = 0;
   let v = 0;
@@ -221,7 +221,7 @@ export interface ExplorationCandidate {
 /**
  * Выбирает поставщика для слота исследования из пула с малой историей:
  * сэмплирует Beta(successCount+1, failCount+1) для каждого (априор
- * Beta(1,1) — равномерный при нулевой истории) и берёт максимум сэмпла.
+ * Beta(1,1) - равномерный при нулевой истории) и берёт максимум сэмпла.
  * Именно это даёт новым поставщикам реальный шанс, а не символический.
  */
 export function pickExplorationCandidate(
@@ -240,7 +240,7 @@ export function pickExplorationCandidate(
   return bestId;
 }
 
-/** Один слот из каждых `everyN` рассылаемых RFQ — agents.md §8C. */
+/** Один слот из каждых `everyN` рассылаемых RFQ - agents.md §8C. */
 export function isExplorationSlot(indexInBatch: number, everyN: number): boolean {
   if (everyN <= 0) return false;
   return indexInBatch % everyN === 0;

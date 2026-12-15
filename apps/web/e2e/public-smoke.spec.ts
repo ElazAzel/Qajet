@@ -7,7 +7,7 @@ test('public landing opens from the production standalone server', async ({ page
 });
 
 /**
- * Посадочная за «три секунды»: кто мы и чем полезны — в первом экране, на
+ * Посадочная за «три секунды»: кто мы и чем полезны - в первом экране, на
  * телефоне и на десктопе, без горизонтальной прокрутки.
  */
 for (const viewport of [
@@ -140,7 +140,7 @@ test('посадочная: шаги показаны реальными экр�
   for (const name of [/Что нужно закупить/, /Подбираем исполнителей/, /Документы заказа/]) {
     await expect(page.getByRole('img', { name })).toBeVisible();
   }
-  // Пример фразы — тот же, что разбирает форма заявки (landing-example.test.ts).
+  // Пример фразы - тот же, что разбирает форма заявки (landing-example.test.ts).
   await expect(
     page.getByText('150 welcome-наборов для новых сотрудников', { exact: false }).first(),
   ).toBeVisible();
@@ -170,7 +170,7 @@ test('service worker не предзагружает демо-видео', async
  * Ролики по ролям: посетитель выбирает роль и видит путь именно этой роли.
  * Видео не грузится, пока его не попросили (preload="none"), и само не играет.
  */
-test('посадочная: путь каждой роли — отдельный ролик по вкладке', async ({ page }) => {
+test('посадочная: путь каждой роли - отдельный ролик по вкладке', async ({ page }) => {
   await page.goto('/');
   const section = page.getByRole('region', { name: 'Как это выглядит у каждой роли' });
   const tabs = section.getByRole('tab');
@@ -204,7 +204,7 @@ test('посадочная: путь каждой роли — отдельны�
 test('посадочная: схема набора показывает, кто делает каждую часть', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  const section = page.getByRole('region', { name: 'Один набор — четыре производства' });
+  const section = page.getByRole('region', { name: 'Один набор. Четыре производства' });
   await section.scrollIntoViewIfNeeded();
   const parts = section.locator('details');
   await expect(parts).toHaveCount(4);
@@ -233,7 +233,7 @@ test('посадочная: отвечает на вопросы о тираже
 
 test('посадочная: не обещает того, что ещё не подтверждено', async ({ page }) => {
   await page.goto('/');
-  // §11.9: «проверенные» — только с раскрытием. Эффект по вычету ждёт бухгалтера.
+  // §11.9: «проверенные» - только с раскрытием. Эффект по вычету ждёт бухгалтера.
   await expect(page.getByRole('main')).not.toContainText(/проверенн(ым|ые|ых) поставщик/i);
   await expect(page.getByRole('main')).not.toContainText(/налог/i);
 });
@@ -296,7 +296,7 @@ for (const path of [
 ]) {
   test(`фирменный знак QAJET на ${path} ведёт на главную`, async ({ page }) => {
     await page.goto(path);
-    const brand = page.getByRole('link', { name: 'QAJET — главная', exact: true }).first();
+    const brand = page.getByRole('link', { name: 'QAJET, главная', exact: true }).first();
     await expect(brand).toBeVisible();
     await expect(brand.locator('svg')).toHaveAttribute('viewBox', '-2 -4 541 118');
     await expect(brand).toHaveAttribute('href', '/');

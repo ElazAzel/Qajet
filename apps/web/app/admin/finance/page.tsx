@@ -48,7 +48,7 @@ function relatedTitle(row: PaymentFactRow): string {
 
 function companyName(row: PaymentFactRow): string {
   const company = Array.isArray(row.companies) ? row.companies[0] : row.companies;
-  return company?.name ?? '—';
+  return company?.name ?? '-';
 }
 
 export default async function AdminFinancePage() {
@@ -148,7 +148,7 @@ export default async function AdminFinancePage() {
                         </Stamp>
                       </td>
                       <td className="max-w-44 break-words px-2 py-3 text-muted">
-                        {row.reference ?? '—'}
+                        {row.reference ?? '-'}
                       </td>
                     </tr>
                   ))}

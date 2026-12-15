@@ -11,7 +11,7 @@ import { MarkThreadRead, MessageBubble } from '../../lib/message-ui';
 import { loadSupplierThreads } from '../../lib/supplier-messages';
 
 /**
- * Рабочее место переписки поставщика — тот же supplier-thread, который
+ * Рабочее место переписки поставщика - тот же supplier-thread, который
  * видит консьерж, но с RLS-изоляцией конкретной компании. Здесь нет
  * buyer-thread: поставщик общается с QAJET по своему заказу и не получает
  * переписку другого исполнителя.
@@ -106,7 +106,7 @@ export default async function SupplierMessagesPage({
           <div className="flex min-h-64 flex-1 flex-col gap-3.5 overflow-y-auto p-6">
             {active && <MarkThreadRead threadId={active.id} />}
             {messages.length === 0 ? (
-              <p className="m-auto text-fine text-muted">Сообщений пока нет — напишите первым.</p>
+              <p className="m-auto text-fine text-muted">Сообщений пока нет. Напишите первым.</p>
             ) : (
               messages.map((message) => (
                 <MessageBubble

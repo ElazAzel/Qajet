@@ -8,13 +8,13 @@ import { turnoverNote } from '../lib/turnover-note';
 import { SupplierVerificationActions } from './companies/_company-actions';
 
 /**
- * Обзор платформы / верификация поставщиков — §10 «Админ». Первый пункт
- * раздела: «Верификация и комплаенс поставщиков» — companies.verified_at,
+ * Обзор платформы / верификация поставщиков - §10 «Админ». Первый пункт
+ * раздела: «Верификация и комплаенс поставщиков» - companies.verified_at,
  * verification_note (agents.md §5). Настройка комиссии, финансовая сверка
- * и «Как система учится» — отдельные разделы того же меню (см. layout).
+ * и «Как система учится» - отдельные разделы того же меню (см. layout).
  *
  * Раньше вся страница была хардкодом (STATS/VENDORS/USERS/PAYOUTS прямо
- * тут) — найдено при UI-аудите: реальный логин показывал реального
+ * тут) - найдено при UI-аудите: реальный логин показывал реального
  * админа в шапке и вымышленные цифры/компании под ней. Данные теперь из
  * lib/admin-home.ts, тот же принцип, что у /metrics (lib/metrics.ts).
  */
@@ -39,7 +39,7 @@ export default async function AdminHome() {
       <Reveal>
         <h1 className="text-2xl font-extrabold">Верификация поставщиков</h1>
         <p className="mt-1.5 text-fine text-muted">
-          Комплаенс и статус проверки — компании появляются в очереди сразу после регистрации.
+          Комплаенс и статус проверки - компании появляются в очереди сразу после регистрации.
         </p>
       </Reveal>
 
@@ -95,9 +95,9 @@ export default async function AdminHome() {
                       <td className="px-2 py-3 text-muted">
                         {v.category
                           ? (CATEGORY_LABEL[v.category as CatalogCategory] ?? v.category)
-                          : '—'}
+                          : '-'}
                       </td>
-                      <td className="px-2 py-3 text-muted">{v.city ?? '—'}</td>
+                      <td className="px-2 py-3 text-muted">{v.city ?? '-'}</td>
                       <td className="px-2 py-3 text-muted">{formatDate(v.submittedAt)}</td>
                       <td className="px-2 py-3">
                         <Stamp tone={STATUS_TONE[v.status]}>{STATUS_LABEL[v.status]}</Stamp>
@@ -109,7 +109,7 @@ export default async function AdminHome() {
                         {v.status === 'pending' ? (
                           <SupplierVerificationActions companyId={v.companyId} />
                         ) : (
-                          <span className="text-muted">—</span>
+                          <span className="text-muted">-</span>
                         )}
                       </td>
                     </tr>

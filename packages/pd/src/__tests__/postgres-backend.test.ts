@@ -4,11 +4,11 @@ import { createPostgresPdBackend } from '../postgres-backend';
 /**
  * Юнит-тест без реального Postgres: подменяет `Sql` фейком, который
  * записывает каждый вызов (текст шаблона + подставленные значения) и
- * отдаёт заранее заданные строки — этого достаточно, чтобы проверить
+ * отдаёт заранее заданные строки - этого достаточно, чтобы проверить
  * САМ КОНТРАКТ (какая claim уходит в set_config, каким id идёт запрос,
  * как маппится snake_case → camelCase), не поднимая живую БД. Реальная
  * проверка RLS на этом бэкенде требует DATABASE_URL к базе с применёнными
- * миграциями packages/db/policies — тот же открытый пункт, что и у
+ * миграциями packages/db/policies - тот же открытый пункт, что и у
  * packages/db/src/__tests__/supplier-isolation.test.ts (см. README
  * «Известные ограничения»).
  */
@@ -24,7 +24,7 @@ function createFakeSql(rowsByCallIndex: unknown[][]) {
 
   function tag(strings: TemplateStringsArray, ...values: unknown[]) {
     calls.push({ strings: Array.from(strings), values });
-    // Первый вызов внутри begin() — всегда set_config, не возвращает строк,
+    // Первый вызов внутри begin() - всегда set_config, не возвращает строк,
     // которые нас интересуют; строки данных отдаём по следующим вызовам.
     const isSetConfig = strings.some((s) => s.includes('set_config'));
     if (isSetConfig) return Promise.resolve([]);

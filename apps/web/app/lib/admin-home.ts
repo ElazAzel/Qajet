@@ -3,7 +3,7 @@ import { readAllPages } from './data/read-all-pages';
 
 /**
  * Данные для /admin (agents.md §10 «Админ»: верификация и комплаенс
- * поставщиков) — раньше вся страница была хардкодом (STATS/VENDORS/USERS/
+ * поставщиков) - раньше вся страница была хардкодом (STATS/VENDORS/USERS/
  * PAYOUTS прямо в page.tsx), найдено при UI-аудите. Тот же принцип, что и
  * apps/web/app/lib/metrics.ts: реальные запросы к Supabase, честные «нет
  * данных» вместо подставных чисел там, где данных действительно нет.
@@ -202,8 +202,8 @@ export async function loadAdminHome(supabase: SupabaseClient): Promise<AdminHome
       : null;
     return {
       payoutId: p.id,
-      orderTitle: request?.title ?? '—',
-      supplierName: supplier?.name ?? '—',
+      orderTitle: request?.title ?? '-',
+      supplierName: supplier?.name ?? '-',
       amountKzt: p.amount_kzt,
     };
   });

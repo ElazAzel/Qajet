@@ -9,12 +9,12 @@ import { createJuryMetricsClient, isValidJuryToken } from './_jury-access';
 import { JuryLinkButton } from './_jury-link-button';
 
 /**
- * /metrics — agents.md §9: «доступен админу и по временной ссылке для
- * жюри». `?jury=<токен>` — подписанный токен без входа
+ * /metrics - agents.md §9: «доступен админу и по временной ссылке для
+ * жюри». `?jury=<токен>` - подписанный токен без входа
  * (`../lib/signed-link.ts`), проверяется здесь до `requireCurrentUser()`,
  * поэтому по валидной ссылке экран открывается вообще без сессии.
  * Реальные данные жюри показываются через `service_role`-клиент
- * (`_jury-access.ts`) — обоснование там же, в комментарии.
+ * (`_jury-access.ts`) - обоснование там же, в комментарии.
  *
  * Отдельная от AdminShell страница: экран рассчитан на демонстрацию
  * «на сцене», не на повседневную навигацию внутри админки.
@@ -50,7 +50,7 @@ export default async function MetricsPage({
           <div className="flex items-start justify-between gap-4">
             <div>
               {/* Экран вне оболочки админа (он для сцены), но не тупик: под сессией
-                  админа есть путь назад. По ссылке жюри админки нет — и ссылки тоже (F8). */}
+                  админа есть путь назад. По ссылке жюри админки нет - и ссылки тоже (F8). */}
               {!isJuryAccess && (
                 <Link
                   href="/admin"
@@ -67,11 +67,11 @@ export default async function MetricsPage({
               </p>
               <h1 className="mt-1 text-3xl font-extrabold text-ink">Юнит-экономика</h1>
               <p className="mt-2 max-w-2xl text-sm text-muted">
-                Комиссия {metrics.commissionRatePct}% — параметр в settings. Числа зависят от
+                Комиссия {metrics.commissionRatePct}% - параметр в settings. Числа зависят от
                 выбранной среды; demo seed и реальные pilot-заказы не смешиваются.
               </p>
             </div>
-            {/* Кнопка выпуска ссылки — только под сессией админа, не по самой ссылке жюри
+            {/* Кнопка выпуска ссылки - только под сессией админа, не по самой ссылке жюри
                 (у неё нет своей сессии, чтобы выпускать новые ссылки). */}
             {!isJuryAccess && <JuryLinkButton />}
           </div>
@@ -100,7 +100,7 @@ export default async function MetricsPage({
           <StatTile
             title="Компании с повторным заказом"
             value={repeatPct !== null ? `${repeatPct}%` : 'нет данных'}
-            note={`${metrics.repeatCompanies.repeat} из ${metrics.repeatCompanies.total} компаний — главная метрика пилота`}
+            note={`${metrics.repeatCompanies.repeat} из ${metrics.repeatCompanies.total} компаний - главная метрика пилота`}
             tone="highlight"
             className="p-6"
           />
@@ -186,7 +186,7 @@ async function requireAdminSession() {
   return createSupabaseServerClient();
 }
 
-/** Ширина полосы относительно самого длинного месяца — сравнение внутри
+/** Ширина полосы относительно самого длинного месяца - сравнение внутри
  *  ряда, а не абсолютная шкала: важно направление тренда. */
 function barWidthPct(hours: number, trend: { hoursPerOrder: number }[]): number {
   const max = Math.max(...trend.map((p) => p.hoursPerOrder));

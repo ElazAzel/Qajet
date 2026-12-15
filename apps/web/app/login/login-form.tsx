@@ -35,7 +35,7 @@ export function LoginForm({ resumeProgramBrief = false }: { resumeProgramBrief?:
       <section className="w-full max-w-sm rounded-card border border-rule bg-surface p-6">
         <h1 className="text-lg font-extrabold text-ink">
           <span className="sr-only">Вход в QAJET</span>
-          <Link href="/" aria-label="QAJET — главная" className="inline-flex min-h-11 items-center">
+          <Link href="/" aria-label="QAJET, главная" className="inline-flex min-h-11 items-center">
             <Wordmark width={139} />
           </Link>
         </h1>

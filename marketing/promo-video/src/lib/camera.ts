@@ -77,7 +77,7 @@ export const cameraAt = (frame: number, keys: readonly CameraKey[]): Camera => {
 
 /**
  * Камера не заходит за край окна: на крупном плане кадр целиком занят
- * интерфейсом, без полос сцены. Если окно на этом зуме уже кадра —
+ * интерфейсом, без полос сцены. Если окно на этом зуме уже кадра -
  * фокус по этой оси встаёт в центр окна.
  */
 const clampAxis = (v: number, halfView: number, size: number): number => {
@@ -140,7 +140,7 @@ export const cameraBlur = (
   const prev = cameraAt(frame - 1, keys);
   let speed = 0;
   for (const s of PROBES) {
-    // Какая точка окна сейчас под пробой — и где она была кадр назад.
+    // Какая точка окна сейчас под пробой - и где она была кадр назад.
     const w = {
       x: now.x + (s.x - STAGE.width / 2) / now.zoom,
       y: now.y + (s.y - STAGE.height / 2) / now.zoom,

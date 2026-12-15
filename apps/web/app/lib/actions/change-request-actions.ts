@@ -30,7 +30,7 @@ export async function requestPlanChange(
   if (!parsed.success) return { ok: false, error: 'Опишите изменение и корректную сумму' };
 
   const supabase = await createSupabaseServerClient();
-  // Проверки состояния, запись запроса и сообщение покупателю — один RPC в
+  // Проверки состояния, запись запроса и сообщение покупателю - один RPC в
   // одной транзакции; единственность pending держит частичный индекс.
   const { error } = await supabase.rpc('request_plan_change', {
     p_order_id: orderId,

@@ -106,8 +106,8 @@ The candidate was registered as migration
 idx 63) on main; the file under `docs/release/candidates/` was removed. On a
 fresh local Supabase (CLI 2.117.0) with synthetic data:
 
-- REPRODUCED: main chain through 0062 — 10 failed / 232 passed of 242 DB tests.
-- PASS: chain through 0063 — 29 files, 242/242 DB tests; `@qajet/pd` RLS 1/1.
+- REPRODUCED: main chain through 0062 - 10 failed / 232 passed of 242 DB tests.
+- PASS: chain through 0063 - 29 files, 242/242 DB tests; `@qajet/pd` RLS 1/1.
 - `pnpm --filter @qajet/db db:migrate` (the supported command) applied the
   chain; the earlier tsx IPC limitation did not occur in this environment.
 - NOT RUN: production ledger and function definitions (no read access from

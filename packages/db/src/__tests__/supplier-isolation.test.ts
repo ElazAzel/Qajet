@@ -2,35 +2,35 @@ import postgres from 'postgres';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Тест изоляции поставщиков — agents.md §3.4, обязательный тест §15:
+ * Тест изоляции поставщиков - agents.md §3.4, обязательный тест §15:
  * «Поставщик A физически не может получить данные поставщика B по тому же
  * заказу». Соединение открывается под ролью `authenticated`, а личность
  * пользователя подставляется через `request.jwt.claims`, ровно как это
- * делает PostgREST на каждый запрос — так тест проверяет настоящие RLS
+ * делает PostgREST на каждый запрос - так тест проверяет настоящие RLS
  * policy, а не эмулирует их в приложении.
  *
- * `set_config(..., true)` — LOCAL, живёт только до конца ТЕКУЩЕЙ
- * транзакции: без явного sql.begin() — тот же приём, что в
- * packages/pd/src/postgres-backend.ts — `auth.uid()` снова null уже на
+ * `set_config(..., true)` - LOCAL, живёт только до конца ТЕКУЩЕЙ
+ * транзакции: без явного sql.begin() - тот же приём, что в
+ * packages/pd/src/postgres-backend.ts - `auth.uid()` снова null уже на
  * следующем отдельном запросе, и импersonation молча не работает. Именно
  * поэтому ассерт ниже проверяет не только отсутствие ЧУЖОЙ строки, но и
  * присутствие СВОЕЙ: изоляция, проверенная только «не вижу чужого», молча
  * проходит и тогда, когда impersonation вообще не сработала и поставщик A
- * не видит ВООБЩЕ НИЧЕГО — находка ревью (P1) при первом переносе этого
+ * не видит ВООБЩЕ НИЧЕГО - находка ревью (P1) при первом переносе этого
  * приёма в новый тестовый файл: без sql.begin() запрос после set_config
  * шёл в новой транзакции и терял claims, но тест этого не ловил.
  *
- * Требует `DATABASE_URL` — прямое подключение к Postgres проекта Supabase
+ * Требует `DATABASE_URL` - прямое подключение к Postgres проекта Supabase
  * (Project Settings → Database → Connection string, роль postgres или
  * пулер в session-режиме). Сервисные ключи и пароль БД никогда не должны
- * попадать в git — значение берётся только из окружения (CI secret или
+ * попадать в git - значение берётся только из окружения (CI secret или
  * локальный .env, оба в .gitignore).
  */
 
 const DATABASE_URL = process.env.DATABASE_URL;
 const describeIfConfigured = DATABASE_URL ? describe : describe.skip;
 
-/** Фикстуры всегда возвращают строку — на пустой результат тест должен упасть, а не пройти молча. */
+/** Фикстуры всегда возвращают строку - на пустой результат тест должен упасть, а не пройти молча. */
 function one<T>(rows: T[]): T {
   const row = rows[0];
   if (row === undefined) {
@@ -45,7 +45,7 @@ describeIfConfigured('изоляция поставщиков (RLS)', () => {
 
     try {
       // Фикстуры: покупатель, два поставщика, заявка, позиция, два RFQ,
-      // два КП с одной строкой каждое — минимальный набор для проверки.
+      // два КП с одной строкой каждое - минимальный набор для проверки.
       const buyerCompany = one(
         await admin<{ id: string }[]>`
           insert into companies (type, name) values ('buyer', 'Test Buyer Co') returning id
@@ -133,7 +133,7 @@ describeIfConfigured('изоляция поставщиков (RLS)', () => {
         `,
       );
 
-      // Соединение под ролью authenticated с JWT-claims поставщика A —
+      // Соединение под ролью authenticated с JWT-claims поставщика A -
       // ровно то, что PostgREST выставляет на каждый запрос. set_config и
       // запрос обязаны жить в одной транзакции (см. комментарий в шапке).
       const asSupplierA = postgres(DATABASE_URL as string, {

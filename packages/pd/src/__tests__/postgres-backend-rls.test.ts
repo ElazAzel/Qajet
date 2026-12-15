@@ -4,7 +4,7 @@ import { createPostgresPdBackend } from '../postgres-backend';
 
 /**
  * Интеграционный тест `createPostgresPdBackend()` против РЕАЛЬНОГО
- * Postgres с применёнными RLS-политиками — не фейковый `Sql`, как
+ * Postgres с применёнными RLS-политиками - не фейковый `Sql`, как
  * `postgres-backend.test.ts` (тот проверяет только форму SQL/claims,
  * не то, что RLS реально ограничивает видимость строк). Тот же приём и
  * то же требование к окружению, что и у
@@ -13,7 +13,7 @@ import { createPostgresPdBackend } from '../postgres-backend';
  *
  * Открытый пункт из ADR-0005/runbook переезда закрывается именно этим:
  * `PD_BACKEND=postgres` был проверен только юнит-тестами на фейковом
- * `Sql` — здесь тот же путь идёт через настоящую RLS-политику `requests`
+ * `Sql` - здесь тот же путь идёт через настоящую RLS-политику `requests`
  * (agents.md §3.4, ADR-0007), не через подмену.
  */
 
@@ -29,7 +29,7 @@ function one<T>(rows: T[]): T {
 }
 
 describeIfConfigured('createPostgresPdBackend против реального RLS', () => {
-  it('getDeliveryAddress отдаёт адрес своей компании и null — для чужой', async () => {
+  it('getDeliveryAddress отдаёт адрес своей компании и null - для чужой', async () => {
     const admin = postgres(DATABASE_URL as string, { prepare: false });
 
     try {

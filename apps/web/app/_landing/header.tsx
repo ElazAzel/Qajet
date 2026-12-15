@@ -34,7 +34,7 @@ export function PublicHeader() {
       <div className="relative mx-auto flex h-18 max-w-[1440px] items-center justify-between gap-4 px-5 sm:h-23 sm:px-10">
         <Link
           href="/"
-          aria-label="QAJET — главная"
+          aria-label="QAJET, главная"
           className="flex min-h-11 shrink-0 items-center"
           onClick={() => setOpen(false)}
         >

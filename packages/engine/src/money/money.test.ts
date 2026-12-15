@@ -18,7 +18,7 @@ describe('sumKzt', () => {
 
 describe('distributeProportionally', () => {
   it('сумма частей всегда равна total, даже когда независимое округление не сошлось бы', () => {
-    // 100 / 3 = 33.33... — наивное округление каждой доли даст 33+33+33=99, не 100.
+    // 100 / 3 = 33.33... - наивное округление каждой доли даст 33+33+33=99, не 100.
     const parts = distributeProportionally(100, [1, 1, 1]);
     expect(sumKzt(parts)).toBe(100);
     expect(parts).toEqual([34, 33, 33]);
@@ -35,7 +35,7 @@ describe('distributeProportionally', () => {
     expect(parts).toEqual([500, 0, 0]);
   });
 
-  it('пустой список весов — пустой результат', () => {
+  it('пустой список весов - пустой результат', () => {
     expect(distributeProportionally(500, [])).toEqual([]);
   });
 

@@ -4,20 +4,20 @@ import { describe, expect, it } from 'vitest';
 /**
  * Комиссия по позиции плана (agents.md §7, задача «комиссия платформы»):
  * request_items_update_staff теперь есть и на plan_lines (commission_pct/
- * commission_kzt), а сама таблица сужена до staff-only SELECT — было
+ * commission_kzt), а сама таблица сужена до staff-only SELECT - было
  * `planId in (select id from plans)`, что отдавало buyer-сессии всю
  * plan_lines целиком (включая supplier_company_id, нарушение ADR-0009),
  * раз plans видна и покупателю. Заодно проверяет approve_plan() RPC,
  * который заменил plans_update_buyer_own (снятую отдельно из-за
- * отсутствия колоночного ограничения — buyer мог бы UPDATE
+ * отсутствия колоночного ограничения - buyer мог бы UPDATE
  * commission_kzt/total_kzt в своём же плане напрямую).
  *
- * `set_config(..., true)` — LOCAL, требует sql.begin() в одной транзакции
- * с последующими запросами — тот же приём и та же на практике найденная
+ * `set_config(..., true)` - LOCAL, требует sql.begin() в одной транзакции
+ * с последующими запросами - тот же приём и та же на практике найденная
  * ошибка (P1 в supplier-isolation.test.ts), что и в остальных RLS-тестах
  * этого пакета.
  *
- * Требует DATABASE_URL — см. supplier-isolation.test.ts.
+ * Требует DATABASE_URL - см. supplier-isolation.test.ts.
  */
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -190,7 +190,7 @@ describeIfConfigured('комиссия по позиции плана (RLS + app
       });
 
       try {
-        // Покупатель не видит plan_lines вовсе — раньше видел всю строку,
+        // Покупатель не видит plan_lines вовсе - раньше видел всю строку,
         // включая supplier_company_id (нарушение ADR-0009).
         const buyerSelect = await asBuyer.begin(async (tx) => {
           await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: authBuyer.id, role: 'authenticated' })}, true)`;
@@ -207,7 +207,7 @@ describeIfConfigured('комиссия по позиции плана (RLS + app
         });
         expect(buyerUpdateLine).toHaveLength(0);
 
-        // Покупатель не может UPDATE plans напрямую — plans_update_buyer_own
+        // Покупатель не может UPDATE plans напрямую - plans_update_buyer_own
         // снята, остался только staffOnly и approve_plan() RPC.
         const buyerUpdatePlan = await asBuyer.begin(async (tx) => {
           await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: authBuyer.id, role: 'authenticated' })}, true)`;
@@ -229,7 +229,7 @@ describeIfConfigured('комиссия по позиции плана (RLS + app
         expect(conciergeUpdateLine).toHaveLength(1);
         expect(conciergeUpdateLine[0]?.commission_pct).toBe(12);
         // postgres.js возвращает bigint как строку (защита от потери
-        // точности за пределами Number.MAX_SAFE_INTEGER) — приводим явно.
+        // точности за пределами Number.MAX_SAFE_INTEGER) - приводим явно.
         expect(Number(conciergeUpdateLine[0]?.commission_kzt)).toBe(12000);
 
         // Чужой покупатель (не владелец заявки) не может утвердить план.
@@ -241,7 +241,7 @@ describeIfConfigured('комиссия по позиции плана (RLS + app
           .catch(() => null);
         expect(otherBuyerApprove).toBeNull();
 
-        // Покупатель-владелец может утвердить план через RPC — статус меняется.
+        // Покупатель-владелец может утвердить план через RPC - статус меняется.
         const buyerApprove = await asBuyer.begin(async (tx) => {
           await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: authBuyer.id, role: 'authenticated' })}, true)`;
           return approvePlan(tx, order.id);

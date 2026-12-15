@@ -1,20 +1,20 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 /**
- * Подписанная ссылка без входа — общий примитив для двух мест из
+ * Подписанная ссылка без входа - общий примитив для двух мест из
  * agents.md: временная ссылка на `/metrics` для жюри (§9) и
  * двухступенчатый ответ поставщика на RFQ по защищённой ссылке (§10).
  *
  * HMAC-SHA256 поверх `{scope, payload, exp}`, без внешних зависимостей
- * (`jsonwebtoken` и т.п. не нужен — формат проще JWT: нет алгоритмов на
- * выбор, значит нет и класса уязвимостей вокруг `alg: none`). `scope` —
+ * (`jsonwebtoken` и т.п. не нужен - формат проще JWT: нет алгоритмов на
+ * выбор, значит нет и класса уязвимостей вокруг `alg: none`). `scope` -
  * не опция, а обязательная часть подписанной нагрузки: токен для
  * `/metrics` не должен провериться как валидный где-то ещё, даже если
  * секрет утечёт вместе с одним конкретным токеном.
  *
- * `LINK_SIGNING_SECRET` — обязателен в проде. Только в разработке используется
+ * `LINK_SIGNING_SECRET` - обязателен в проде. Только в разработке используется
  * фиксированная dev-заглушка (agents.md §2: проект обязан запускаться
- * без единого внешнего ключа) — она НЕ секрет, любой, кто читал этот
+ * без единого внешнего ключа) - она НЕ секрет, любой, кто читал этот
  * файл, может подделать токен, если реальный секрет не задан.
  */
 
@@ -22,7 +22,7 @@ const DEV_FALLBACK_SECRET = 'qajet-dev-only-insecure-link-signing-secret-do-not-
 
 function getSecret(): string {
   if (!process.env.LINK_SIGNING_SECRET && process.env.NODE_ENV === 'production') {
-    throw new Error('LINK_SIGNING_SECRET не задан — подписанные ссылки отключены.');
+    throw new Error('LINK_SIGNING_SECRET не задан - подписанные ссылки отключены.');
   }
   return process.env.LINK_SIGNING_SECRET || DEV_FALLBACK_SECRET;
 }
@@ -42,7 +42,7 @@ interface SignedLinkBody<T> {
   exp: number;
 }
 
-/** Создаёт подписанный токен со сроком действия. Возвращает сам токен, не URL — вызывающий код решает, куда его подставить. */
+/** Создаёт подписанный токен со сроком действия. Возвращает сам токен, не URL - вызывающий код решает, куда его подставить. */
 export function createSignedLink<T>(scope: string, payload: T, ttlSeconds: number): string {
   const body: SignedLinkBody<T> = {
     scope,
@@ -56,7 +56,7 @@ export function createSignedLink<T>(scope: string, payload: T, ttlSeconds: numbe
 
 /**
  * Проверяет токен: подпись, скоуп, срок действия. Возвращает payload
- * только если все три проверки прошли — иначе null, без деталей о том,
+ * только если все три проверки прошли - иначе null, без деталей о том,
  * какая именно проверка не прошла (не давать атакующему обратную связь).
  */
 export function verifySignedLink<T>(token: string, expectedScope: string): T | null {

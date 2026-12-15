@@ -3,11 +3,11 @@ import { generateSeedDataset, type SeedDataset } from '../src/seed/generator.js'
 
 /**
  * Разовый инструмент: генерирует сид и печатает его как SQL INSERT-строки
- * вместо того, чтобы вставлять напрямую через Drizzle/postgres.js — для
+ * вместо того, чтобы вставлять напрямую через Drizzle/postgres.js - для
  * сессий без DATABASE_URL, где применение идёт через Supabase MCP
  * (`execute_sql`) внешним оркестратором, а не отсюда напрямую.
  *
- * Не часть `pnpm db:seed` — тот использует index.ts с настоящим соединением.
+ * Не часть `pnpm db:seed` - тот использует index.ts с настоящим соединением.
  * Запуск: `tsx packages/db/scripts/dump-seed-sql.ts <existing.json> <outDir>`.
  */
 
@@ -66,7 +66,7 @@ const dataset: SeedDataset = generateSeedDataset({
 });
 
 // manager@demo.qajet.kz: auth.users уже создан отдельным SQL (клон пароля buyer),
-// но public.users — ещё нет. Ничего в графе не ссылается на этот id снаружи
+// но public.users - ещё нет. Ничего в графе не ссылается на этот id снаружи
 // собственной строки users, поэтому точечная подмена безопасна.
 const NEW_MANAGER_AUTH_ID = process.env.SEED_MANAGER_USER_ID;
 if (NEW_MANAGER_AUTH_ID) {
@@ -104,7 +104,7 @@ const tableOrder: [string, keyof SeedDataset][] = [
 
 for (const [table, key] of tableOrder) {
   const rows = dataset[key] as unknown as Record<string, unknown>[];
-  // settings.value — jsonb, но хранит примитивы (числа, строки), не объекты:
+  // settings.value - jsonb, но хранит примитивы (числа, строки), не объекты:
   // общий сериализатор угадывает jsonb только по typeof === 'object', поэтому
   // здесь нужен явный JSON.stringify независимо от типа значения.
   const normalizedRows =

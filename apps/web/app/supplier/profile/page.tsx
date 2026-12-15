@@ -48,7 +48,7 @@ export default async function SupplierProfilePage() {
             <div>
               <h2 className="text-base font-bold text-ink">{company?.name ?? user.companyName}</h2>
               <p className="mt-1 text-fine text-muted">
-                БИН {company?.bin ?? '—'} · {company?.city ?? '—'}
+                БИН {company?.bin ?? '-'} · {company?.city ?? '-'}
               </p>
             </div>
             <span

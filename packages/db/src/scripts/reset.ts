@@ -6,28 +6,28 @@ import { TABLES_IN_DELETE_ORDER } from '../seed/reset-tables.js';
 import { assertSeedEnv, runSeed } from '../seed/run.js';
 
 /**
- * `pnpm db:reset` — agents.md §15, первый пункт чек-листа готовности:
+ * `pnpm db:reset` - agents.md §15, первый пункт чек-листа готовности:
  * «`pnpm i && pnpm db:reset && pnpm dev` поднимает заполненную систему без
  * единого внешнего ключа». До этого скрипта существовал только `db:seed`
  * (чистая вставка), поэтому повторный прогон против непустой базы удваивал
- * демо-историю, а восстановить протухшее демо было нечем — и оно протухло:
+ * демо-историю, а восстановить протухшее демо было нечем - и оно протухло:
  * заказ на стадии `quotes_received`, вокруг которого построены §13 и экран
  * сравнения, израсходовался прогонами и в базе не осталось ни одного.
  *
  * Что НЕ удаляется: строки `users` пяти демо-аккаунтов и их компании.
  * `public.users.id` обязан совпадать с `auth.users.id`, а аккаунты в
- * GoTrue этот скрипт не трогает — снеся их здесь, мы получили бы новые id
+ * GoTrue этот скрипт не трогает - снеся их здесь, мы получили бы новые id
  * при пересеве и рассинхрон с Auth. Ровно этот случай уже умеет
  * `generateSeedDataset({ existing })`, которым пользуется `runSeed()`.
  */
 
-/** Порядок обязан идти от детей к родителям — внешние ключи без каскада. */
+/** Порядок обязан идти от детей к родителям - внешние ключи без каскада. */
 
 async function main(): Promise<void> {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
     throw new Error(
-      'db:reset: не задан DATABASE_URL. Локально это `supabase start`, в облаке — настройки проекта Supabase.',
+      'db:reset: не задан DATABASE_URL. Локально это `supabase start`, в облаке - настройки проекта Supabase.',
     );
   }
   // По хосту, а не только по NODE_ENV: из локальной консоли с DATABASE_URL
@@ -35,7 +35,7 @@ async function main(): Promise<void> {
   const remote = process.env.NODE_ENV === 'production' || !isLocalDatabaseUrl(databaseUrl);
   if (remote && !process.argv.includes('--force')) {
     throw new Error(
-      'db:reset: база не локальная. Это удаление всех данных — повторите с --force, если действительно этого хотите.',
+      'db:reset: база не локальная. Это удаление всех данных - повторите с --force, если действительно этого хотите.',
     );
   }
 
@@ -56,8 +56,8 @@ async function main(): Promise<void> {
   console.log('Сношу демо-данные…');
   // Одной транзакцией снос и пересев не обёрнуты сознательно: `runSeed()`
   // открывает своё соединение и вдобавок ходит в Admin API GoTrue за
-  // аккаунтами — общий BEGIN/COMMIT покрыл бы только половину работы и
-  // создавал бы ложное чувство атомарности. Защита здесь — preflight выше.
+  // аккаунтами - общий BEGIN/COMMIT покрыл бы только половину работы и
+  // создавал бы ложное чувство атомарности. Защита здесь - preflight выше.
   for (const table of TABLES_IN_DELETE_ORDER) {
     await db.execute(sql.raw(`delete from ${table}`));
   }

@@ -1,7 +1,7 @@
 import { logActionFailure } from './server-log';
 
 /**
- * Единый результат server action — qajet-master-spec.md и agents.md:
+ * Единый результат server action - qajet-master-spec.md и agents.md:
  * «стабильные безопасные коды и сообщения, непрозрачный supportId, никогда
  * сырые ошибки базы или провайдера».
  *
@@ -22,7 +22,7 @@ export interface ActionResult {
   ok: boolean;
   error?: string;
   code?: ActionErrorCode;
-  /** Ошибки конкретных полей формы: ключ — имя поля, значение — текст рядом с ним. */
+  /** Ошибки конкретных полей формы: ключ - имя поля, значение - текст рядом с ним. */
   fieldErrors?: Record<string, string>;
   /** Есть только у сбоев: по нему сбой находится в серверном журнале. */
   supportId?: string;
@@ -49,9 +49,9 @@ function messageOf(err: unknown): string {
 }
 
 /**
- * Тексты RAISE EXCEPTION в миграциях — это авторские бизнес-сообщения
+ * Тексты RAISE EXCEPTION в миграциях - это авторские бизнес-сообщения
  * («Нужна причина от 5 до 2000 символов»), часть с техническим префиксом
- * `имя_функции: `. Префикс для человека бесполезен — снимаем его.
+ * `имя_функции: `. Префикс для человека бесполезен - снимаем его.
  */
 export function cleanBusinessMessage(raw: string): string {
   const text = raw.replace(/^[a-z_][a-z0-9_]*:\s+/, '').trim();
@@ -64,8 +64,8 @@ export function classifyError(err: unknown, fallback = GENERIC_FAILURE): Classif
   const errorName = (err as { name?: unknown } | null)?.constructor?.name ?? 'unknown';
   const base = { sqlstate, errorName: typeof errorName === 'string' ? errorName : 'unknown' };
 
-  // P0001 — RAISE EXCEPTION без явного кода: задуманный бизнес-отказ.
-  // 23514 из RAISE ... USING ERRCODE — тоже; но не текст самого Postgres
+  // P0001 - RAISE EXCEPTION без явного кода: задуманный бизнес-отказ.
+  // 23514 из RAISE ... USING ERRCODE - тоже; но не текст самого Postgres
   // о нарушенном CHECK-ограничении, в нём имена таблиц и ограничений.
   if (
     sqlstate === 'P0001' ||
@@ -154,7 +154,7 @@ export function failureText(operation: string, err: unknown, fallback?: string):
 
 /**
  * Ошибки Supabase Auth. Часть из них человек должен увидеть, чтобы исправить
- * ввод («пароль совпадает со старым»), — их GoTrue отдаёт кодом. Известные коды
+ * ввод («пароль совпадает со старым»), - их GoTrue отдаёт кодом. Известные коды
  * получают русский текст, остальное идёт безопасным путём.
  */
 const AUTH_MESSAGE: Record<string, string> = {

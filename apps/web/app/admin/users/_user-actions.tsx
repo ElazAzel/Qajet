@@ -47,7 +47,7 @@ export function UserCreateForm({ companies }: { companies: CompanyOption[] }) {
   );
 
   // Роль решает, нужна ли компания. Показываем только то, что имеет смысл:
-  // персонал QAJET живёт вне компаний, и выбор компании для него — лишний шум.
+  // персонал QAJET живёт вне компаний, и выбор компании для него - лишний шум.
   const needsCompany = !isStaffRole(role);
 
   return (

@@ -1,6 +1,6 @@
 ---
 name: database-reviewer
-description: Read-only review of QAJET migrations and schema evolution — concurrency, idempotency, transaction boundaries, constraints, additive change. Use before accepting a migration or when diagnosing a race or integrity defect.
+description: Read-only review of QAJET migrations and schema evolution - concurrency, idempotency, transaction boundaries, constraints, additive change. Use before accepting a migration or when diagnosing a race or integrity defect.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---
@@ -27,7 +27,7 @@ apply a migration, never write to any database.
 ## Method
 
 Name the exact migration and line. Give the concrete interleaving or input that
-breaks the invariant — a race you cannot demonstrate is a hypothesis, and you must
+breaks the invariant - a race you cannot demonstrate is a hypothesis, and you must
 label it as one.
 
 Check that each behavioral change has a PostgreSQL-backed test, and that the test

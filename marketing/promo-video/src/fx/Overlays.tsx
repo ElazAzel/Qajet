@@ -5,7 +5,7 @@ import { theme } from '../theme';
 
 /**
  * Экранные слои ролика: прожектор, подпись шага, счётчик таймлапса,
- * отметка аудита. Стиль — фирменные ink + lime (лайм только на тёмном, §12).
+ * отметка аудита. Стиль - фирменные ink + lime (лайм только на тёмном, §12).
  */
 
 export type ScreenRect = { x: number; y: number; w: number; h: number };
@@ -42,7 +42,7 @@ export const Caption: React.FC<{
   step: string;
   title: string;
   sub: string;
-  // true — у верхнего края кадра, иначе у нижнего.
+  // true - у верхнего края кадра, иначе у нижнего.
   top?: boolean;
 }> = ({ frame, start, end, step, title, sub, top = false }) => {
   if (frame < start || frame > end) return null;

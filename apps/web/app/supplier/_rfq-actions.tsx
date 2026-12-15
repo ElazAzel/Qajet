@@ -5,7 +5,7 @@ import { Button } from '@qajet/ui/primitives';
 import Link from 'next/link';
 import { declineRfq } from '../lib/actions/supplier-actions';
 
-/** Двухступенчатый ответ, шаг 1 — agents.md §10: «берусь / не берусь» до полного КП. */
+/** Двухступенчатый ответ, шаг 1 - agents.md §10: «берусь / не берусь» до полного КП. */
 export function RfqActions({ rfqId }: { rfqId: string }) {
   const { run, pending, error } = useAsyncAction(declineRfq);
 

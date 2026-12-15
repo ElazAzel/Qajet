@@ -7,20 +7,20 @@ import type { ActItem, QajetRequisites } from '../../lib/documents';
 import { PrintDocumentButton } from '../_print-button';
 
 /**
- * Просмотрщик документов Document Engine (agents.md §11.3, §14 шаг 11) —
+ * Просмотрщик документов Document Engine (agents.md §11.3, §14 шаг 11) -
  * счёт на предоплату / акт выполненных работ, пишутся в order-actions.ts
- * (../../lib/documents.ts) при переходе стадии заказа. Не PDF — структура
+ * (../../lib/documents.ts) при переходе стадии заказа. Не PDF - структура
  * данных из `documents.meta`, отрендеренная как обычная страница; RLS
  * `documents_select_via_order` уже решает, кто видит (покупатель заказа
- * или staff — supplier_invoice сюда не попадает, только prepay_invoice/
+ * или staff - supplier_invoice сюда не попадает, только prepay_invoice/
  * act/final_invoice).
  *
- * `final_invoice` — совместимый старый тип, которым
+ * `final_invoice` - совместимый старый тип, которым
  * packages/db/src/seed/generator.ts помечает закрывающий документ
- * демо-истории; он рендерится тем же блоком, что и `act`, с честным «—»
+ * демо-истории; он рендерится тем же блоком, что и `act`, с честным «-»
  * вместо undefined там, где историческая запись неполная.
  *
- * Отдельный от ролевых оболочек маршрут (тот же приём, что /metrics) —
+ * Отдельный от ролевых оболочек маршрут (тот же приём, что /metrics) -
  * документ открывают и покупатель, и консьерж по одной и той же ссылке.
  */
 
@@ -53,7 +53,7 @@ const SETTLEMENT_LABEL: Record<string, string> = {
 const DOCUMENT_DATE = { year: 'numeric', month: 'long', day: 'numeric' } as const;
 
 function RequisitesBlock({ requisites }: { requisites: QajetRequisites | null | undefined }) {
-  if (!requisites) return <p className="text-fine text-muted">—</p>;
+  if (!requisites) return <p className="text-fine text-muted">-</p>;
   return (
     <div className="text-fine text-muted">
       <p className="font-semibold text-ink">{requisites.legalName}</p>
@@ -99,7 +99,7 @@ export default async function DocumentPage({
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-micro tracking-wide text-muted uppercase">Счёт на предоплату</p>
-            <h1 className="mt-1 text-2xl font-extrabold text-ink">{meta.invoiceNo ?? '—'}</h1>
+            <h1 className="mt-1 text-2xl font-extrabold text-ink">{meta.invoiceNo ?? '-'}</h1>
             <p className="mt-1 text-sm text-muted">от {formatDate(meta.issuedAt, DOCUMENT_DATE)}</p>
           </div>
           <PrintDocumentButton />
@@ -114,7 +114,7 @@ export default async function DocumentPage({
 
         <Card padding="sm" className="mt-4">
           <p className="text-fine font-semibold text-muted">Заказчик</p>
-          <p className="mt-2 font-semibold text-ink">{meta.buyerCompany?.name ?? '—'}</p>
+          <p className="mt-2 font-semibold text-ink">{meta.buyerCompany?.name ?? '-'}</p>
           {meta.buyerCompany?.bin && (
             <p className="text-fine text-muted">БИН {meta.buyerCompany.bin}</p>
           )}
@@ -143,7 +143,7 @@ export default async function DocumentPage({
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-micro tracking-wide text-muted uppercase">Акт выполненных работ</p>
-            <h1 className="mt-1 text-2xl font-extrabold text-ink">{meta.actNo ?? '—'}</h1>
+            <h1 className="mt-1 text-2xl font-extrabold text-ink">{meta.actNo ?? '-'}</h1>
             <p className="mt-1 text-sm text-muted">от {formatDate(meta.closedAt, DOCUMENT_DATE)}</p>
           </div>
           <PrintDocumentButton />
@@ -158,7 +158,7 @@ export default async function DocumentPage({
 
         <Card padding="sm" className="mt-4">
           <p className="text-fine font-semibold text-muted">Заказчик</p>
-          <p className="mt-2 font-semibold text-ink">{meta.buyerCompany?.name ?? '—'}</p>
+          <p className="mt-2 font-semibold text-ink">{meta.buyerCompany?.name ?? '-'}</p>
           {meta.buyerCompany?.bin && (
             <p className="text-fine text-muted">БИН {meta.buyerCompany.bin}</p>
           )}

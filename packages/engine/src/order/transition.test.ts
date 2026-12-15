@@ -15,7 +15,7 @@ describe('transition', () => {
     }
   });
 
-  it('решающие точки — только покупатель', () => {
+  it('решающие точки - только покупатель', () => {
     expect(transition('plan_proposed', 'plan_approved', 'buyer')).toEqual({ ok: true });
     expect(transition('delivered', 'accepted', 'buyer')).toEqual({ ok: true });
     expect(transition('accepted', 'closed', 'buyer')).toEqual({ ok: true });
@@ -53,7 +53,7 @@ describe('transition', () => {
     expect(transition('accepted', 'closed', 'supplier').ok).toBe(false);
   });
 
-  it('closed и cancelled — терминальные состояния без исходящих рёбер', () => {
+  it('closed и cancelled - терминальные состояния без исходящих рёбер', () => {
     expect(ORDER_TRANSITION_GRAPH.closed).toHaveLength(0);
     expect(ORDER_TRANSITION_GRAPH.cancelled).toHaveLength(0);
   });

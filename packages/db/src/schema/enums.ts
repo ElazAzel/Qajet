@@ -1,7 +1,7 @@
 import { pgEnum } from 'drizzle-orm/pg-core';
 
 /**
- * Перечисления — agents.md §3, §5, §6. Значения дословно из спеки,
+ * Перечисления - agents.md §3, §5, §6. Значения дословно из спеки,
  * не сокращать и не переименовывать без правки agents.md.
  */
 
@@ -40,7 +40,7 @@ export const planStatusEnum = pgEnum('plan_status', [
   'superseded',
 ]);
 
-/** Машина состояний заказа — agents.md §6, дословно. */
+/** Машина состояний заказа - agents.md §6, дословно. */
 export const orderStateEnum = pgEnum('order_state', [
   'draft',
   'estimated',

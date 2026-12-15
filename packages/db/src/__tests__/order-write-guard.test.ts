@@ -2,7 +2,7 @@ import postgres from 'postgres';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Прямая запись в orders и подтверждение доставки — qajet-master-spec.md §6, §3.4.
+ * Прямая запись в orders и подтверждение доставки - qajet-master-spec.md §6, §3.4.
  *
  * Приложение не пишет в `orders` напрямую, но PostgREST даёт это любой
  * сессии с таблицей `orders` в схеме `public`. Поэтому защита обязана жить
@@ -183,7 +183,7 @@ describeIfConfigured('защита записи в orders и подтвержд�
       await tx`update orders set state = 'accepted', accepted_at = now() where id = ${f.order}`;
     }));
 
-  it('неназначенный менеджер поставщика не подтверждает доставку, назначенный — может', async () =>
+  it('неназначенный менеджер поставщика не подтверждает доставку, назначенный - может', async () =>
     scenario(async (tx, f) => {
       await asUser(tx, f.buyerOwner);
       const [plan] = await tx<{ id: string; version: number }[]>`

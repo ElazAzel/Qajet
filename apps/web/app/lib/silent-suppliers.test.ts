@@ -18,7 +18,7 @@ function rfq(overrides: Partial<RfqContactRow>): RfqContactRow {
 
 /**
  * Поставщики не следят за сайтом (у них мало заказов от QAJET), поэтому молчание
- * до срока — повод консьержу связаться напрямую, а не ждать, пока RFQ истечёт.
+ * до срока - повод консьержу связаться напрямую, а не ждать, пока RFQ истечёт.
  */
 describe('findSilentRfqs', () => {
   it('does not flag a fresh RFQ far from its deadline', () => {

@@ -85,7 +85,7 @@ export function TimeTracking({
 
       {stages.length === 0 ? (
         <p className="mt-2 text-fine text-muted">
-          Записей пока нет — автотаймер добавит их при следующем переходе стадии.
+          Записей пока нет - автотаймер добавит их при следующем переходе стадии.
         </p>
       ) : (
         <ul className="mt-3 flex flex-col gap-1.5">
@@ -161,7 +161,7 @@ export function TimeTracking({
         </Button>
       </div>
       <p className="mt-2 text-micro text-muted">
-        «Этап» — историческое elapsed-время между переходами. «Активно» — только видимая вкладка;
+        «Этап» - историческое elapsed-время между переходами. «Активно» - только видимая вкладка;
         пауза дольше минуты не начисляется.
       </p>
       {elapsedSeconds > 0 && (

@@ -1,7 +1,7 @@
 import { runSeed } from './run.js';
 
 /**
- * `pnpm db:seed` — только вставка (agents.md §13). Если база уже заполнена,
+ * `pnpm db:seed` - только вставка (agents.md §13). Если база уже заполнена,
  * нужен `pnpm db:reset`: он сносит демо-данные и зовёт этот же `runSeed()`.
  */
 runSeed()

@@ -57,15 +57,15 @@ export default async function AdminCompaniesPage() {
                       <td className="px-2 py-3">
                         <p className="font-semibold text-ink">{company.name}</p>
                         <p className="text-micro text-muted">
-                          БИН {company.bin ?? '—'} · {company.city ?? '—'}
+                          БИН {company.bin ?? '-'} · {company.city ?? '-'}
                         </p>
                       </td>
                       <td className="px-2 py-3">
                         {company.type === 'buyer' ? 'Покупатель' : 'Поставщик'}
                       </td>
                       <td className="px-2 py-3">
-                        <p>{owner?.full_name ?? '—'}</p>
-                        <p className="text-micro text-muted">{owner?.email ?? '—'}</p>
+                        <p>{owner?.full_name ?? '-'}</p>
+                        <p className="text-micro text-muted">{owner?.email ?? '-'}</p>
                       </td>
                       <td className="px-2 py-3">
                         {company.type === 'supplier'
@@ -74,7 +74,7 @@ export default async function AdminCompaniesPage() {
                             : company.verification_note
                               ? 'Отклонён'
                               : 'На проверке'
-                          : '—'}
+                          : '-'}
                         {company.verification_note && (
                           <p className="mt-1 max-w-xs text-micro text-muted">
                             {company.verification_note}

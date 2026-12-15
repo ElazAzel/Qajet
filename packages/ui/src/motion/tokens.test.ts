@@ -10,9 +10,9 @@ describe('seconds', () => {
   });
 });
 
-describe('variantBarChoreography — сигнатурная сцена §12', () => {
+describe('variantBarChoreography - сигнатурная сцена §12', () => {
   it('длительность сцены не разошлась с токеном duration.deliberate', () => {
-    // Правило из agents.md §12: "новых длительностей не заводить" — сцена
+    // Правило из agents.md §12: "новых длительностей не заводить" - сцена
     // роста полос обязана читать длительность из общего токена, а не
     // держать своё магическое число, которое можно незаметно поправить.
     expect(variantBarChoreography.durationMs).toBe(duration.deliberate);

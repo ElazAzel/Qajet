@@ -25,7 +25,7 @@ test.describe('форма новой заявки', () => {
 
     await page.getByRole('button', { name: 'Отправить заявку' }).click();
 
-    // Ошибки стоят рядом с полями, поля помечены, фокус — на первом из них.
+    // Ошибки стоят рядом с полями, поля помечены, фокус - на первом из них.
     await expect(page.getByText('Введите название заявки')).toBeVisible();
     await expect(page.getByText('Добавьте хотя бы одну позицию')).toBeVisible();
     await expect(page.locator('#request-title')).toHaveAttribute('aria-invalid', 'true');
@@ -37,7 +37,7 @@ test.describe('форма новой заявки', () => {
   test('срок в прошлом отклоняется с ошибкой у поля даты', async ({ page }) => {
     await page.locator('#request-title').fill(e2eTitle('past-date'));
     await page.getByRole('button', { name: 'Добавить позицию из каталога' }).click();
-    // type=date с min не даёт выбрать прошлое мышью, но значение можно ввести —
+    // type=date с min не даёт выбрать прошлое мышью, но значение можно ввести -
     // сервер обязан проверить сам.
     await page.locator('#request-date').fill('2020-01-01');
     await page.getByRole('button', { name: 'Отправить заявку' }).click();
@@ -64,7 +64,7 @@ test.describe('форма новой заявки', () => {
 
     await page.waitForURL(/\/buyer\/requests\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
-    // Заявка без заказа — тоже закупка со стадией и понятным следующим шагом.
+    // Заявка без заказа - тоже закупка со стадией и понятным следующим шагом.
     await expect(page.getByText('Получено', { exact: true })).toBeVisible();
     await expect(page.getByText('Сейчас ход за')).toBeVisible();
     await expect(page.getByText('QAJET', { exact: true }).first()).toBeVisible();
@@ -150,7 +150,7 @@ test.describe('мобильная ширина', () => {
     // Первая строка: ссылка-название, затем её действие.
     await expect(decisions.getByRole('link').nth(1)).toBeInViewport({ ratio: 1 });
 
-    // Главный шаг выделен цветом один раз; остальные решения — вторичные кнопки.
+    // Главный шаг выделен цветом один раз; остальные решения - вторичные кнопки.
     const purple = await decisions
       .getByRole('link')
       .evaluateAll(

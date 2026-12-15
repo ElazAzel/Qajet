@@ -6,27 +6,27 @@ import type { CorpusDoc } from './corpus.js';
 import { INDEX_DB_PATH, INDEX_DIR } from './paths.js';
 
 /**
- * Индекс корпуса — гибрид FTS5 (BM25) + `sqlite-vec` (векторный KNN),
- * оба через встроенный `node:sqlite`. Векторный слой — ADR-0004, «что
+ * Индекс корпуса - гибрид FTS5 (BM25) + `sqlite-vec` (векторный KNN),
+ * оба через встроенный `node:sqlite`. Векторный слой - ADR-0004, «что
  * осталось»: реализован в этой сессии, проверено, что `sqlite-vec`
  * реально грузится как загружаемое расширение через `db.allowExtension`
  * (та неопределённость, из-за которой векторный слой откладывался).
  *
  * `node:sqlite` помечен Node как экспериментальный API. Это приемлемо здесь:
- * индекс — инструмент разработки, не часть рантайма продукта (agents.md §2
+ * индекс - инструмент разработки, не часть рантайма продукта (agents.md §2
  * запрещает внешние вызовы и LLM в рантайме основного сценария, но ничего
  * не говорит про инструменты сборки).
  *
  * Честная деталь реализации: `node:sqlite`'s параметр-биндинг не работает
  * с `vec0`-таблицами, когда в одном вызове `.run()` смешаны INTEGER-rowid
- * и BLOB (падает с «Only integers are allows for primary key values» —
- * проверено эмпирически в этой сессии). Обход — rowid всегда наш
+ * и BLOB (падает с «Only integers are allows for primary key values» -
+ * проверено эмпирически в этой сессии). Обход - rowid всегда наш
  * собственный внутренний счётчик (никогда не пользовательский ввод),
  * поэтому он инлайнится в текст SQL как проверенное целое число, а BLOB
  * остаётся единственным биндингом.
  */
 
-const SCHEMA_VERSION = '2'; // v2 — добавлен документный vec0-индекс (D.3)
+const SCHEMA_VERSION = '2'; // v2 - добавлен документный vec0-индекс (D.3)
 
 export function openIndex(): DatabaseSync {
   mkdirSync(INDEX_DIR, { recursive: true });
@@ -72,9 +72,9 @@ export function openIndex(): DatabaseSync {
 
 /**
  * Полная перезапись индекса, включая эмбеддинги. Корпус мал (сотни
- * секций) — инкрементальность не нужна, а `documents`/`documents_vec`
+ * секций) - инкрементальность не нужна, а `documents`/`documents_vec`
  * обязаны использовать один и тот же rowid для одного документа (так их
- * можно JOIN'ить в search.ts), поэтому rowid здесь — явный индекс
+ * можно JOIN'ить в search.ts), поэтому rowid здесь - явный индекс
  * массива (1-based), а не то, что молча назначит SQLite.
  */
 export function rebuildIndex(
@@ -99,7 +99,7 @@ export function rebuildIndex(
       if (!Number.isInteger(rowid) || rowid <= 0) {
         throw new Error(`Ожидался положительный целый rowid, получено ${rowid}`);
       }
-      // rowid инлайнится намеренно — см. комментарий в начале файла.
+      // rowid инлайнится намеренно - см. комментарий в начале файла.
       const insertVec = db.prepare(
         `INSERT INTO documents_vec (rowid, embedding) VALUES (${rowid}, ?)`,
       );
@@ -126,7 +126,7 @@ export function getMeta(db: DatabaseSync, key: string): string | undefined {
   return row?.value;
 }
 
-/** true, если индекс уже собран этой ровно версией схемы на этом отпечатке корпуса — иначе нужен rebuildIndex(). */
+/** true, если индекс уже собран этой ровно версией схемы на этом отпечатке корпуса - иначе нужен rebuildIndex(). */
 export function isIndexUpToDate(db: DatabaseSync, fingerprint: string): boolean {
   return (
     getMeta(db, 'fingerprint') === fingerprint && getMeta(db, 'schema_version') === SCHEMA_VERSION

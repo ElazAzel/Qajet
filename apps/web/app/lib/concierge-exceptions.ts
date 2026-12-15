@@ -5,18 +5,18 @@ import { findSilentRfqs, type RfqContactRow, type RfqStatus } from './silent-sup
 import { buildRfqReminderText, whatsappChatUrl } from './whatsapp';
 
 /**
- * Обработка исключений — agents.md §10 «Консьерж → Исключения». Состояния
+ * Обработка исключений - agents.md §10 «Консьерж → Исключения». Состояния
  * `on_hold`/`disputed` существуют в графе с самого начала, но заказ в
  * одном из них виден только на общей доске вперемешку со штатным потоком
- * — здесь тот же список, отфильтрованный и приоритизированный по тому,
+ * - здесь тот же список, отфильтрованный и приоритизированный по тому,
  * что требует решения прямо сейчас.
  *
- * Третий вид строки — заказ, по которому отбракованы все КП (аудит F1, F6).
+ * Третий вид строки - заказ, по которому отбракованы все КП (аудит F1, F6).
  * Это НЕ состояние заказа, а вывод сравнения, поэтому он выводится запросом,
  * а не фильтром по `state`: заводить ради него новую стадию жизненного цикла
  * значит менять инвариант ради ярлыка на экране.
  *
- * Четвёртый — «поставщик молчит» (`silent-suppliers.ts`): RFQ без ответа перед
+ * Четвёртый - «поставщик молчит» (`silent-suppliers.ts`): RFQ без ответа перед
  * сроком. Поставщики на старте не следят за сайтом, и до пилотного объёма
  * заказов канал «консьерж связался напрямую» надёжнее любой рассылки.
  */
@@ -36,7 +36,7 @@ export interface ExceptionRow {
 
 export interface SupplierReminder {
   supplierName: string;
-  /** Ссылка wa.me с готовым текстом; null — номер WhatsApp не указан. */
+  /** Ссылка wa.me с готовым текстом; null - номер WhatsApp не указан. */
   whatsappUrl: string | null;
 }
 
@@ -48,7 +48,7 @@ export const EXCEPTION_LABEL: Record<ExceptionKind, string> = {
 };
 
 // Срок, который видит консьерж, обязан совпадать с датой в WhatsApp-напоминании
-// поставщику — оба берут календарь Алматы из ./dates.
+// поставщику - оба берут календарь Алматы из ./dates.
 function formatDeadline(iso: string | null): string {
   return iso ? `срок ${formatDate(iso)}` : 'срок не задан';
 }
@@ -159,7 +159,7 @@ function describe(row: OrderRow) {
       ? request.companies[0]
       : request.companies
     : null;
-  return { requestTitle: request?.title ?? '—', buyerCompany: company?.name ?? '—' };
+  return { requestTitle: request?.title ?? '-', buyerCompany: company?.name ?? '-' };
 }
 
 export async function loadConciergeExceptions(
@@ -167,7 +167,7 @@ export async function loadConciergeExceptions(
   now: Date = new Date(),
 ): Promise<ExceptionRow[]> {
   // Один запрос на оба вида: заказы в исключительных состояниях и кандидаты
-  // на «все КП отбракованы». Разделение — уже в памяти.
+  // на «все КП отбракованы». Разделение - уже в памяти.
   const { data } = await supabase
     .from('orders')
     .select('id, request_id, state, updated_at, requests(title, companies(name))')
@@ -200,7 +200,7 @@ export async function loadConciergeExceptions(
     .in('to_state', ['on_hold', 'disputed', 'quotes_received'])
     .order('at', { ascending: false });
 
-  // Последнее событие входа в это положение — момент, с которого заказ ждёт
+  // Последнее событие входа в это положение - момент, с которого заказ ждёт
   // решения. `updated_at` заказа не годится: он двигается и от других правок.
   const latestEventByOrder = new Map<string, { at: string; note: string | null }>();
   for (const event of eventRows ?? []) {
@@ -222,7 +222,7 @@ export async function loadConciergeExceptions(
       kind: blockedHit ? 'blocked_quotes' : (row.state as ExceptionKind),
       since: event?.at ?? row.updated_at,
       note: blockedHit
-        ? `Нет ни одного допустимого КП по позиции «${blockedHit.blockingItemName}» — запросите исправление.`
+        ? `Нет ни одного допустимого КП по позиции «${blockedHit.blockingItemName}» - запросите исправление.`
         : (event?.note ?? null),
     });
   }

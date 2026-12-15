@@ -4,7 +4,7 @@ import path from 'node:path';
 import { AGENTS_MD_PATH, DECISIONS_DIR, JOURNAL_DIR, STATE_DIR } from './paths.js';
 
 /**
- * Один документ индекса. `source` определяет, как документ был получен —
+ * Один документ индекса. `source` определяет, как документ был получен -
  * это то, что показывается в результатах поиска, чтобы «нашлось в §8D
  * полной спеки и «нашлось в ADR-0003» читались по-разному.
  */
@@ -12,7 +12,7 @@ export interface CorpusDoc {
   id: string;
   source: 'spec' | 'decision' | 'journal' | 'state';
   title: string;
-  /** Путь относительно корня репозитория — для перехода из результата поиска. */
+  /** Путь относительно корня репозитория - для перехода из результата поиска. */
   path: string;
   content: string;
   updatedAt: string;
@@ -20,9 +20,9 @@ export interface CorpusDoc {
 
 /**
  * Нарезка полной спеки по заголовкам ## и ###. Верхнеуровневые заголовки #
- * не режут корпус отдельно — это заголовок всего документа, а не раздел.
+ * не режут корпус отдельно - это заголовок всего документа, а не раздел.
  * Каждая секция включает вложенный текст до следующего заголовка того же
- * уровня или выше — так §8A…§8G не растворяются в одном гигантском §8.
+ * уровня или выше - так §8A…§8G не растворяются в одном гигантском §8.
  */
 export function sliceAgentsMd(markdown: string): CorpusDoc[] {
   const lines = markdown.split('\n');
@@ -41,9 +41,9 @@ export function sliceAgentsMd(markdown: string): CorpusDoc[] {
 
   const docs: CorpusDoc[] = [];
   sections.forEach((current, i) => {
-    // Конец секции — следующий заголовок ТОГО ЖЕ уровня или выше (меньшее
+    // Конец секции - следующий заголовок ТОГО ЖЕ уровня или выше (меньшее
     // число #). Более глубокий заголовок (### внутри ##) остаётся частью
-    // родительской секции — иначе поиск по §8D не находил бы контекст §8.
+    // родительской секции - иначе поиск по §8D не находил бы контекст §8.
     const next = sections.slice(i + 1).find((s) => s.level <= current.level);
     const end = next?.startLine ?? lines.length;
     const body = lines.slice(current.startLine, end).join('\n').trim();
@@ -112,7 +112,7 @@ export async function loadCorpus(): Promise<CorpusDoc[]> {
   return [...specDocs, ...decisions, ...journal, ...state];
 }
 
-/** Хеш корпуса — чтобы `rag:check` мог сказать «индекс устарел» без пересборки. */
+/** Хеш корпуса - чтобы `rag:check` мог сказать «индекс устарел» без пересборки. */
 export function corpusFingerprint(docs: CorpusDoc[]): string {
   const hash = createHash('sha256');
   for (const doc of [...docs].sort((a, b) => a.id.localeCompare(b.id))) {

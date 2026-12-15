@@ -10,8 +10,8 @@ import { orderActorFor, requireCurrentUser } from '../current-user';
 import { isDeadlineInPast, requestFieldErrors } from '../request-validation';
 
 /**
- * Создание заявки покупателем — agents.md §10. Пишет только requests +
- * request_items; orders для этой заявки ещё нет — консьерж заводит его
+ * Создание заявки покупателем - agents.md §10. Пишет только requests +
+ * request_items; orders для этой заявки ещё нет - консьерж заводит его
  * отдельным действием (intakeRequest, order-actions.ts), когда берёт
  * заявку в работу. До этого момента заявка существует сама по себе.
  *
@@ -28,7 +28,7 @@ export interface CreateRequestItemInput {
   itemKey: string;
   qty: number;
   /** Исходная фраза, если позиция добавлена через быстрый разбор текста
-   *  (@qajet/engine/intake) — сохраняется в specs.sourceText, чтобы
+   *  (@qajet/engine/intake) - сохраняется в specs.sourceText, чтобы
    *  консьерж видел, из чего резолвнута позиция, при правке категории. */
   sourceText?: string | undefined;
 }
@@ -111,11 +111,11 @@ export async function createRequest(
     };
   }
 
-  // Жёсткий фильтр категорий (agents.md §11.5) — именно здесь, в валидаторе
+  // Жёсткий фильтр категорий (agents.md §11.5) - именно здесь, в валидаторе
   // на сервере, а не подсказкой в интерфейсе: клиентскую проверку можно
   // обойти, отправив запрос напрямую. Позиции берутся из фиксированного
   // каталога, где регулируемых категорий нет вовсе, поэтому проверяется
-  // свободный текст — название и описание заявки.
+  // свободный текст - название и описание заявки.
   const restricted = findRestrictedCategory(requestInput.title, requestInput.description);
   if (restricted) {
     const message = restrictedCategoryMessage(restricted);
@@ -164,12 +164,12 @@ export async function createRequest(
 }
 
 /**
- * Повтор заказа в один клик с новым количеством (agents.md §10) — обёртка
+ * Повтор заказа в один клик с новым количеством (agents.md §10) - обёртка
  * над `createRequest()`, а не второй путь записи: та же проверка роли, те
  * же `request_items` с категорией и техпроцессами из каталога.
  *
  * Город и адрес доставки берутся из последней заявки этой компании, а не
- * спрашиваются заново: повтор — это ровно «то же самое, только другой
+ * спрашиваются заново: повтор - это ровно «то же самое, только другой
  * тираж», и заставлять покупателя вводить адрес во второй раз значит
  * превращать один клик в форму.
  */
@@ -190,9 +190,9 @@ export async function reorderItem(
     .maybeSingle();
 
   return createRequest({
-    title: `${catalogItem.name} — повтор`,
+    title: `${catalogItem.name} - повтор`,
     city: previous?.city ?? 'Алматы',
-    description: `Повтор заказа: ${catalogItem.name} — ${qty} ${catalogItem.unit}.`,
+    description: `Повтор заказа: ${catalogItem.name} - ${qty} ${catalogItem.unit}.`,
     deliveryAddress: previous?.delivery_address ?? undefined,
     items: [{ itemKey, qty }],
     submissionKey,

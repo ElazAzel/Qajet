@@ -14,7 +14,7 @@ export const hasSupabaseEnv = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
  * финансовых фактов после этого неизменяемы. Поэтому они идут только против
  * одноразовой локальной базы (`supabase start`), а не против любого проекта,
  * на который случайно указывает окружение. Удалённый проект допускается лишь
- * явным `E2E_ALLOW_REMOTE=1` — для выделенного тестового окружения.
+ * явным `E2E_ALLOW_REMOTE=1` - для выделенного тестового окружения.
  */
 export function isLocalSupabase(url = process.env.NEXT_PUBLIC_SUPABASE_URL): boolean {
   if (!url) return false;
@@ -29,8 +29,8 @@ export function isLocalSupabase(url = process.env.NEXT_PUBLIC_SUPABASE_URL): boo
 export const canRunLive =
   hasSupabaseEnv && (isLocalSupabase() || process.env.E2E_ALLOW_REMOTE === '1');
 export const skipLiveReason = hasSupabaseEnv
-  ? 'NEXT_PUBLIC_SUPABASE_URL указывает не на локальную базу — задайте E2E_ALLOW_REMOTE=1 только для выделенного тестового окружения'
-  : 'NEXT_PUBLIC_SUPABASE_URL не задан — нет живой Supabase-сессии для e2e';
+  ? 'NEXT_PUBLIC_SUPABASE_URL указывает не на локальную базу - задайте E2E_ALLOW_REMOTE=1 только для выделенного тестового окружения'
+  : 'NEXT_PUBLIC_SUPABASE_URL не задан - нет живой Supabase-сессии для e2e';
 
 /** Идентификатор прогона: все создаваемые записи получают заголовок `E2E-<runId>-<имя теста>`. */
 export const RUN_ID = process.env.E2E_RUN_ID ?? Date.now().toString(36);
@@ -46,8 +46,8 @@ export const e2eTitle = (testName: string): string => `E2E-${RUN_ID}-${testName}
  *
  * Ждать «какой-нибудь POST server action» нельзя: на странице консьержа
  * регулярно уходят heartbeat-запросы учёта времени, тоже server action, и они
- * подойдут под любой такой фильтр. Поэтому после клика ждём сетевой тишины —
- * действие и обновление страницы завершились, — а результат вызывающий код
+ * подойдут под любой такой фильтр. Поэтому после клика ждём сетевой тишины -
+ * действие и обновление страницы завершились, - а результат вызывающий код
  * проверяет по видимому состоянию.
  */
 export async function press(page: Page, locator: Locator): Promise<void> {
@@ -58,8 +58,8 @@ export async function press(page: Page, locator: Locator): Promise<void> {
 /**
  * Рассылка RFQ идёт по трём лучшим по оценке поставщикам, а оценка меняется от
  * накопленной нагрузки: демо-поставщик, единственный с входом в систему, иногда
- * выпадал из тройки и не видел запроса — сценарий проходил или падал на одном и
- * том же коммите. Размер рассылки — параметр экономики на экране админа
+ * выпадал из тройки и не видел запроса - сценарий проходил или падал на одном и
+ * том же коммите. Размер рассылки - параметр экономики на экране админа
  * (agents.md §9), им и пользуется тест: рассылка идёт всем подходящим.
  */
 export async function setSetting(browser: Browser, label: string, value: string) {
@@ -90,12 +90,12 @@ export async function loginAs(page: Page, email: string): Promise<void> {
 }
 
 /**
- * Строка списка/карточки, содержащая заданный текст — обёртка над XPath
+ * Строка списка/карточки, содержащая заданный текст - обёртка над XPath
  * ancestor::, чтобы не привязываться к конкретным классам разметки.
- * Название и кнопка/ссылка действия в разметке — не соседи (заголовок
+ * Название и кнопка/ссылка действия в разметке - не соседи (заголовок
  * лежит во вложенном `<div className="min-w-0">`), поэтому берём не
  * ближайшего предка вообще, а ближайшего предка, который уже содержит
- * button/ссылку — иначе `ancestor::div[1]` попадает во внутренний div
+ * button/ссылку - иначе `ancestor::div[1]` попадает во внутренний div
  * без действия и повисает в ожидании несуществующей кнопки внутри него.
  */
 export function rowContaining(page: Page, text: string, tag: 'div' | 'li' = 'div') {
@@ -105,7 +105,7 @@ export function rowContaining(page: Page, text: string, tag: 'div' | 'li' = 'div
 }
 
 /**
- * Открывает страницу и ждёт конкретную кнопку — без перезагрузок и пауз.
+ * Открывает страницу и ждёт конкретную кнопку - без перезагрузок и пауз.
  * Раньше здесь был цикл до пяти `goto()` с `waitForTimeout(1500)` и
  * проглоченной ошибкой: он прятал причину, а не искал её. Postgres читает в
  * READ COMMITTED, поэтому запись другой роли видна следующему запросу сразу;
@@ -122,17 +122,17 @@ export async function gotoUntilButtonVisible(page: Page, url: string, label: str
 export async function advanceStage(page: Page, orderUrl: string, label: string): Promise<void> {
   const button = await gotoUntilButtonVisible(page, orderUrl, label);
   await press(page, button);
-  // Результат — новое состояние на странице, а не исчезновение кнопки.
+  // Результат - новое состояние на странице, а не исчезновение кнопки.
   const state = label.replace('→ ', '');
   await expect(page.getByText(state, { exact: true }).first()).toBeVisible();
 }
 
 /**
- * Доводит новый заказ живым UI-путём до `quotes_received` — общая для
+ * Доводит новый заказ живым UI-путём до `quotes_received` - общая для
  * order-lifecycle.spec.ts (продолжает до closed) и 00-animation-budget.spec.ts
  * (которому для экрана сравнения нужна только эта стадия). Каждый вызов
  * создаёт настоящую заявку в реальной БД под уникальным заголовком
- * (`E2E fixture <ts>`) — не удаляется автоматически, см. предупреждение
+ * (`E2E fixture <ts>`) - не удаляется автоматически, см. предупреждение
  * в order-lifecycle.spec.ts.
  */
 export async function createQuotesReceivedOrder(
@@ -228,7 +228,7 @@ export async function createQuotesReceivedOrder(
       .first()
       .fill(String(options.minQty ?? 1));
     // Без подтверждённой возможности исполнения КП не попадает в сравнение:
-    // §7.2 — данные КП не додумываются, отбраковка идёт до сравнения цен.
+    // §7.2 - данные КП не додумываются, отбраковка идёт до сравнения цен.
     await supplier
       .getByRole('checkbox', {
         name: 'Подтверждаю, что могу исполнить эту позицию и указанные условия.',
@@ -249,7 +249,7 @@ export async function createQuotesReceivedOrder(
 }
 
 /**
- * Доводит новую закупку до рассылки RFQ и останавливается: ответ поставщика —
+ * Доводит новую закупку до рассылки RFQ и останавливается: ответ поставщика -
  * дело вызывающего теста. Каждый шаг ждёт СВОЕГО следующего действия на той же
  * странице, а не «исчезновения кнопки»: пока server action выполняется, кнопка
  * тоже исчезает, и уход со страницы в этот момент обрывает действие (заказ

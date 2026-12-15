@@ -140,7 +140,7 @@ export function SupplierProfileForm({
         </span>
       </label>
       <label className="text-fine text-muted">
-        Портфолио — по одной HTTPS-ссылке на строку
+        Портфолио - по одной HTTPS-ссылке на строку
         <textarea
           value={portfolio}
           onChange={(event) => setPortfolio(event.target.value)}

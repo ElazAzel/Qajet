@@ -13,17 +13,17 @@ import {
 import { ConfirmPlanCta } from './_confirm-cta';
 
 /**
- * Экран подтверждения заказа — agents.md §11.3. Спека требует именно
+ * Экран подтверждения заказа - agents.md §11.3. Спека требует именно
  * ЗАФИКСИРОВАТЬ И ПОКАЗАТЬ перед утверждением: юрлицо QAJET, БИН, цену,
  * статус НДС, состав, количество, срок, адрес и способ доставки, порядок
- * оплаты, условия возврата — и сохранить audit log «кто → когда → какую
+ * оплаты, условия возврата - и сохранить audit log «кто → когда → какую
  * версию плана → подтвердил».
  *
  * До этого экрана покупатель утверждал план кнопкой прямо на карточке
  * заказа: ни одного реквизита перед ним не показывалось, а в
  * `order_stage_events` не попадало, КАКУЮ версию плана он утвердил.
  * Версия теперь пишется в `note` того же события (approvePlan,
- * order-actions.ts) — отдельной таблицы аудита для этого не нужно, «кто»
+ * order-actions.ts) - отдельной таблицы аудита для этого не нужно, «кто»
  * и «когда» там уже есть.
  */
 
@@ -62,7 +62,7 @@ export default async function ConfirmOrderPage({ params }: { params: Promise<{ i
               </p>
             </div>
           ) : (
-            <p className="mt-2 text-fine text-muted">—</p>
+            <p className="mt-2 text-fine text-muted">-</p>
           )}
         </Card>
       </Reveal>
@@ -70,9 +70,9 @@ export default async function ConfirmOrderPage({ params }: { params: Promise<{ i
       <Reveal className="mb-4">
         <Card padding="sm">
           <p className="text-fine font-semibold text-muted">Заказчик</p>
-          <p className="mt-2 font-semibold text-ink">{buyerCompany?.name ?? '—'}</p>
+          <p className="mt-2 font-semibold text-ink">{buyerCompany?.name ?? '-'}</p>
           {buyerCompany?.bin && <p className="text-fine text-muted">БИН {buyerCompany.bin}</p>}
-          <p className="text-fine text-muted">{buyerCompany?.vatStatusLabel ?? '—'}</p>
+          <p className="text-fine text-muted">{buyerCompany?.vatStatusLabel ?? '-'}</p>
         </Card>
       </Reveal>
 
@@ -107,7 +107,7 @@ export default async function ConfirmOrderPage({ params }: { params: Promise<{ i
             />
             <Row
               label="Адрес доставки"
-              value={confirmation.deliveryAddress ?? confirmation.city ?? '—'}
+              value={confirmation.deliveryAddress ?? confirmation.city ?? '-'}
             />
             <Row label="Способ доставки" value="Доставка силами QAJET до указанного адреса" />
           </dl>

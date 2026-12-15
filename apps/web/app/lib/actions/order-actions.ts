@@ -29,7 +29,7 @@ import { buildRfqNotification, type OutboxMessageInput } from '../outbox';
 import { matcherFeatures } from '../supplier-matcher';
 
 /** Ставка за единицу для позиций вне справочника каталога (не должно случаться
- *  для заявок, созданных через createRequest, — только защита от старых данных). */
+ *  для заявок, созданных через createRequest, - только защита от старых данных). */
 const FALLBACK_BASE_RATE_KZT = 5000;
 const RFQ_RESPOND_WINDOW_DAYS = 5;
 /** Сколько поставщиков на позицию рассылаются по умолчанию, если в settings нет rfq_batch_size_per_item. */
@@ -38,14 +38,14 @@ const FALLBACK_RFQ_BATCH_SIZE = 5;
 const FALLBACK_RFQ_EXPLORATION_EVERY_N = 4;
 
 /**
- * Единственная точка, откуда состояние заказа реально меняется в БД —
+ * Единственная точка, откуда состояние заказа реально меняется в БД -
  * agents.md §6: «прямые update state из UI отсутствуют физически». Каждая
  * функция здесь: (1) резолвит актёра из сессии, (2) проверяет переход через
  * packages/engine/order/transition() ДО записи, (3) пишет через
- * RLS-сессию текущего пользователя (не service role — политики в
+ * RLS-сессию текущего пользователя (не service role - политики в
  * packages/db/src/schema/procurement.ts уже ограничивают, кто и что может
  * тронуть), (4) оставляет запись аудита Postgres-триггеру в той же
- * транзакции. enforce_order_transition и guard_order_actor — независимые
+ * транзакции. enforce_order_transition и guard_order_actor - независимые
  * барьеры на случай прямого обращения мимо этого файла.
  */
 
@@ -126,7 +126,7 @@ export async function loadOrder(
 }
 
 /**
- * Оценка исполнения после закрытия заказа — единственная точка записи
+ * Оценка исполнения после закрытия заказа - единственная точка записи
  * рейтинга. Проверка заказа, поставщика, повторной оценки и пересчёт
  * `supplier_stats` выполняются внутри submit_supplier_rating() одной
  * транзакцией; клиент не получает права писать рейтинги напрямую.
@@ -232,7 +232,7 @@ function revalidateOrder(orderId: string): void {
 }
 
 /**
- * Консьерж берёт поданную заявку в работу — создаёт плейсхолдер-план и
+ * Консьерж берёт поданную заявку в работу - создаёт плейсхолдер-план и
  * orders(state='draft'), тем же приёмом, что и packages/db/src/seed/
  * generator.ts (approved_plan_id NOT NULL с самого начала, реальный план
  * появится только после КП). До этого действия заявка существует сама по
@@ -269,7 +269,7 @@ export async function intakeRequest(
   return { ok: true, orderId: orderId as string };
 }
 
-/** Консьерж/админ предлагает план — quotes_received → plan_proposed. */
+/** Консьерж/админ предлагает план - quotes_received → plan_proposed. */
 export async function proposePlan(requestId: string, kind: PlanKind): Promise<ActionResult> {
   const user = await requireCurrentUser();
   const actor = orderActorFor(user);
@@ -531,15 +531,15 @@ export async function confirmSettlementPayment(
 
 export interface AdvanceOptions {
   settlement?: 'refund' | 'surcharge' | 'exact';
-  /** Сумма из формы сверки, всегда положительная — знак выставляет сам action по типу расчёта. */
+  /** Сумма из формы сверки, всегда положительная - знак выставляет сам action по типу расчёта. */
   settlementAmountKzt?: number;
-  /** Причина для паузы, отмены или открытия спора — обязательна и сохраняется в audit log. */
+  /** Причина для паузы, отмены или открытия спора - обязательна и сохраняется в audit log. */
   reason?: string;
 }
 
 /**
  * Все остальные рёбра графа: suppliers_paid…shipped (консьерж/админ),
- * accepted (покупатель), disputed/on_hold/cancelled (покупатель или staff — см. граф).
+ * accepted (покупатель), disputed/on_hold/cancelled (покупатель или staff - см. граф).
  */
 export async function advanceOrderStage(
   orderId: string,
@@ -739,12 +739,12 @@ export async function advanceOrderStage(
 }
 
 /**
- * agents.md §8B — реальный engine.estimate() по накопленным
+ * agents.md §8B - реальный engine.estimate() по накопленным
  * price_observations (ключ item_key, та же группировка, что в
- * packages/db/src/seed/generator.ts), не подрисованная сумма. baseRateKzt —
+ * packages/db/src/seed/generator.ts), не подрисованная сумма. baseRateKzt -
  * из справочника каталога по itemKey, сохранённому в request_items.specs
- * при createRequest(); пусто/не найдено — честный плоский фолбэк, не сбой.
- * Суммирование по позициям и marginPct = max по позициям — дословно тот же
+ * при createRequest(); пусто/не найдено - честный плоский фолбэк, не сбой.
+ * Суммирование по позициям и marginPct = max по позициям - дословно тот же
  * метод агрегации, что в generator.ts, для сопоставимости с демо-историей.
  */
 async function computeEstimate(
@@ -846,7 +846,7 @@ async function issuePrepaymentInvoiceForOrder(
   if (existingError) return failureText('order.issuePrepaymentInvoice', existingError);
   if (existing?.status === 'paid') return null;
   if (existing && existing.amount_kzt !== amountKzt) {
-    return 'Счёт уже выставлен на другую сумму — создайте новую версию условий';
+    return 'Счёт уже выставлен на другую сумму. Создайте новую версию условий';
   }
   const invoiceNo = existing?.invoice_no ?? `PRE-${order.id.slice(0, 8)}`;
   const { error: prepaymentError } = await supabase.from('prepayments').upsert(
@@ -924,32 +924,32 @@ interface PreparedRfqs {
   outbox: OutboxMessageInput[];
 }
 
-/** Поставщик без единого закрытого заказа или отправленного RFQ — кандидат в слот исследования (agents.md §8C). */
+/** Поставщик без единого закрытого заказа или отправленного RFQ - кандидат в слот исследования (agents.md §8C). */
 const LOW_HISTORY_THRESHOLD = 3;
 
 /**
- * Подбор и ранжирование поставщиков под RFQ — agents.md §8C: жёсткие
+ * Подбор и ранжирование поставщиков под RFQ - agents.md §8C: жёсткие
  * фильтры (packages/engine/match/passesHardFilters), затем скоринг
  * (scoreSupplier по стартовым весам DEFAULT_WEIGHTS) с отбором топ-N на
  * позицию, и слот исследования (Thompson sampling) для поставщиков без
- * истории — обязательный пункт чек-листа §15.
+ * истории - обязательный пункт чек-листа §15.
  *
- * `supplier_profiles.service_cities` — явная зона обслуживания; пустой
+ * `supplier_profiles.service_cities` - явная зона обслуживания; пустой
  * список означает «любой город». `companies.city` используется только для
  * тарифа и прогноза локальной/межгородской доставки.
  * - orderValueKzt берётся из requests.budget_kzt, но если бюджет не
- *   указан — не 0 (0 отсекал бы буквально всех поставщиков с ненулевым
+ *   указан - не 0 (0 отсекал бы буквально всех поставщиков с ненулевым
  *   minOrderKzt, см. комментарий у orderValueKzt ниже), а +∞, чтобы
  *   отсутствие бюджета не отсекало никого по минимальной сумме заказа.
  */
 /**
- * Completeness Engine — agents.md §7.4/§8. Гейт СЕРВЕРНЫЙ, не только
+ * Completeness Engine - agents.md §7.4/§8. Гейт СЕРВЕРНЫЙ, не только
  * визуальный: вызывается здесь, до createRfqsForOrder, а не только
- * скрывает/показывает кнопку в UI — иначе его можно обойти прямым
- * вызовом server action. packages/engine/src/completeness/check.ts —
+ * скрывает/показывает кнопку в UI - иначе его можно обойти прямым
+ * вызовом server action. packages/engine/src/completeness/check.ts -
  * почему блокер именно на deadline_date, а не на needs_clarification
  * позиций (последнее сегодня почти никогда не срабатывает, каталожные
- * позиции полны по построению — станет живым, когда появится
+ * позиции полны по построению - станет живым, когда появится
  * split/merge позиций).
  */
 async function checkCompletenessBeforeRfq(
@@ -998,11 +998,11 @@ async function prepareRfqsForOrder(
     .maybeSingle();
   const city = requestRow?.city ?? '';
   // budget_kzt в заявке необязателен (agents.md: покупатель может его не
-  // указать). passesHardFilters() трактует below_min_order буквально —
+  // указать). passesHardFilters() трактует below_min_order буквально -
   // 0 здесь означал бы «заказ на нулевую сумму» и отсёк бы ЛЮБОГО
   // поставщика с ненулевым minOrderKzt, то есть почти всех. Неизвестный
   // бюджет обязан не отсекать по минимальной сумме заказа, а не отсекать
-  // максимально жёстко — отсюда Infinity, а не 0.
+  // максимально жёстко - отсюда Infinity, а не 0.
   const orderValueKzt = requestRow?.budget_kzt ?? Number.POSITIVE_INFINITY;
 
   const [{ data: supplierRows }, { data: activityOrders }, { data: activityPlanLines }] =
@@ -1089,9 +1089,9 @@ async function prepareRfqsForOrder(
     return 'Не нашлось ни одного поставщика по категории и техпроцессам этой заявки';
   }
 
-  // Дообученные веса матчера (agents.md §8C, §8G) — читает последний
+  // Дообученные веса матчера (agents.md §8C, §8G) - читает последний
   // снапшот 'matcher', который order-actions.ts/recalibration.ts пишет
-  // при закрытии заказа; без истории — DEFAULT_WEIGHTS, то же поведение,
+  // при закрытии заказа; без истории - DEFAULT_WEIGHTS, то же поведение,
   // что было до подключения контура обучения.
   const [{ data: latestMatcherSnapshot }, { count: matcherSnapshotCount }] = await Promise.all([
     supabase
@@ -1109,7 +1109,7 @@ async function prepareRfqsForOrder(
       .eq('model', 'matcher'),
   ]);
   // Обученные веса применяются только после накопления заказов: один заказ даёт
-  // наблюдение на каждый разосланный RFQ, и почти все они — проигрыши, поэтому
+  // наблюдение на каждый разосланный RFQ, и почти все они - проигрыши, поэтому
   // ранняя модель систематически смещается вниз. Подробнее в match-weights.ts.
   const { weights: matchWeights, learned: usedLearnedWeights } = weightsForDispatch(
     (latestMatcherSnapshot?.params as { weights?: MatchWeights } | null)?.weights,
@@ -1175,7 +1175,7 @@ async function prepareRfqsForOrder(
         })),
       );
       // is_exploration отмечается только когда слот реально добавил
-      // кандидата сверх обычного топ-N по скору — если Thompson sampling
+      // кандидата сверх обычного топ-N по скору - если Thompson sampling
       // выбрал того же поставщика, что и так вошёл бы по счёту, это не
       // «вырощенный сетью» поставщик (agents.md §8C), а совпадение, и
       // считать его в метрику слотов исследования было бы нечестно.
@@ -1261,7 +1261,7 @@ async function prepareRfqsForOrder(
 }
 
 /**
- * Внутренняя заметка по заказу — agents.md §5, §10 «Консьерж → внутренние
+ * Внутренняя заметка по заказу - agents.md §5, §10 «Консьерж → внутренние
  * заметки». Тред `kind='internal'` заводится лениво, при первой заметке.
  */
 export async function addInternalNote(orderId: string, body: string): Promise<ActionResult> {

@@ -20,7 +20,7 @@ describe('createEmailAdapter', () => {
     expect(() => createEmailAdapter()).toThrow(/RESEND_API_KEY/);
   });
 
-  it('пробельный ключ в production — то же самое, что его отсутствие', () => {
+  it('пробельный ключ в production - то же самое, что его отсутствие', () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('RESEND_API_KEY', '   ');
     expect(() => createEmailAdapter()).toThrow(/RESEND_API_KEY/);

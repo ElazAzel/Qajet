@@ -36,7 +36,7 @@ FROM (VALUES
     SELECT 1 FROM pol WHERE policyname = 'documents_select_via_order' AND body LIKE '%refund_confirmation%')),
   ('0065', 'Новый план с комиссией 15% сохраняется', EXISTS (
     SELECT 1 FROM fn WHERE name = 'guard_plan_line_contract' AND body LIKE '%commission_pct < 10%')),
-  ('журнал', 'Есть журнал Drizzle (если да — сначала сверить его)',
+  ('журнал', 'Есть журнал Drizzle (если да - сначала сверить его)',
     to_regclass('drizzle.__drizzle_migrations') IS NOT NULL)
 ) AS t(migration, what, applied)
 ORDER BY migration;

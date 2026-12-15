@@ -155,7 +155,7 @@ test('владелец скачивает файл по подписанной �
     const file = await fetch(signedUrl);
     expect(file.status).toBe(200);
     expect(await file.text()).toBe(CONTENT);
-    // Исходное имя файла пользователя сохраняется при скачивании, хотя ключ объекта — ASCII.
+    // Исходное имя файла пользователя сохраняется при скачивании, хотя ключ объекта - ASCII.
     const disposition = decodeURIComponent(file.headers.get('content-disposition') ?? '');
     expect(disposition).toContain(FILE);
   } finally {
@@ -205,7 +205,7 @@ test('чужие и гость не получают ссылку на файл 
   }
 });
 
-test('Storage не отдаёт файл без ссылки: гость, чужой пользователь; владелец — контроль', async () => {
+test('Storage не отдаёт файл без ссылки: гость, чужой пользователь; владелец - контроль', async () => {
   // Публичный адрес приватного бакета и адрес с ключом anon.
   const publicRes = await fetch(`${url}/storage/v1/object/public/${BUCKET}/${objectKey}`);
   expect(publicRes.status).not.toBe(200);
@@ -228,7 +228,7 @@ test('Storage не отдаёт файл без ссылки: гость, чуж
   const buyerSide = await download('buyer@demo.qajet.kz');
   expect(buyerSide.data, 'покупатель не должен получить файл поставщика напрямую').toBeNull();
 
-  // Контроль: владелец тем же способом файл получает, значит отказы выше — не из-за неверного ключа.
+  // Контроль: владелец тем же способом файл получает, значит отказы выше - не из-за неверного ключа.
   const owner = await download('supplier@demo.qajet.kz');
   expect(owner.error).toBeNull();
   expect(await owner.data?.text()).toBe(CONTENT);

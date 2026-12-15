@@ -32,7 +32,7 @@ import { Share2 } from '../icons';
 import { Button, Card, DefRow, Pill } from '../primitives';
 
 /**
- * Страница закупки — реплика apps/web/app/buyer/requests/[id]/page.tsx
+ * Страница закупки - реплика apps/web/app/buyer/requests/[id]/page.tsx
  * и BuyerOrderView (orders/[id]/_order-view.tsx). Один адрес на всю жизнь
  * закупки: «на каком мы этапе, чей ход и что делать дальше».
  * Одна и та же страница показывает таймлапс стадий до выбора варианта (B)
@@ -365,7 +365,7 @@ export const RequestPage: React.FC = () => {
   );
 };
 
-/** «Сейчас ход за»: при смене значения — фиолетовая вспышка; «Вы» остаётся подсвеченным. */
+/** «Сейчас ход за»: при смене значения - фиолетовая вспышка; «Вы» остаётся подсвеченным. */
 const WaitingValue: React.FC<{ value: string; changedAt: number; frame: number }> = ({
   value,
   changedAt,
@@ -497,7 +497,7 @@ const PlanCard: React.FC<{ frame: number; y: number; approved: boolean; shownAt:
                     variant={selected ? 'primary' : 'secondary'}
                     size="sm"
                     width="100%"
-                    // В продукте выбранный вариант — disabled-кнопка (opacity 40 %).
+                    // В продукте выбранный вариант - disabled-кнопка (opacity 40 %).
                     style={{ marginTop: 'auto', opacity: selected ? 0.4 : 1 }}
                   />
                 </Card>

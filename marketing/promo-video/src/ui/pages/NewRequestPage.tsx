@@ -27,7 +27,7 @@ import { ChevronDown } from '../icons';
 import { Button, Card, Caret, FieldLabel, InputBox } from '../primitives';
 
 /**
- * Мастер новой заявки — реплика apps/web/app/buyer/requests/new/page.tsx.
+ * Мастер новой заявки - реплика apps/web/app/buyer/requests/new/page.tsx.
  * Настоящий сценарий продукта: текст → «Разобрать» → «Что мы поняли» →
  * «Добавить в заявку» → поля заполнены → название → «Отправить заявку».
  */
@@ -105,7 +105,7 @@ export const NewRequestPage: React.FC = () => {
     }
   }, [rects]);
 
-  // Разбиваем текст запроса на куски: токены — отдельные span с подсветкой.
+  // Разбиваем текст запроса на куски: токены - отдельные span с подсветкой.
   const segments = splitByTokens(quickText);
 
   return (
@@ -261,7 +261,7 @@ export const NewRequestPage: React.FC = () => {
         style={{ position: 'absolute', left: L.parseBtn.x, top: L.parseBtn.y }}
       />
 
-      {/* «Что мы поняли» — превью разбора (реальный вывод @qajet/engine/intake) */}
+      {/* «Что мы поняли» - превью разбора (реальный вывод @qajet/engine/intake) */}
       {open > 0 ? (
         <div
           style={{
@@ -589,7 +589,7 @@ const SidePanel: React.FC<{ frame: number }> = ({ frame }) => {
   const dateSet = frame >= J.aFillDate;
   const budgetSet = frame >= J.aFillBudget;
   // В продукте дата и бюджет в этой карточке всегда серые и без форматирования
-  // (`${budget} ₸`) — так и показываем.
+  // (`${budget} ₸`) - так и показываем.
   const rows: [string, string, boolean, number][] = [
     [NEW_REQUEST.summaryItems, itemsSet ? '1' : '0', true, J.aFillItems],
     [NEW_REQUEST.summaryCity, REQUEST_CITY, true, -100],
@@ -772,7 +772,7 @@ const TokenFlight: React.FC<{
         fontWeight: 600,
         ...textStyle('fine'),
         boxShadow: theme.shadow.overlay,
-        // На подлёте токен сжимается и растворяется — на месте вспыхивает разобранное поле.
+        // На подлёте токен сжимается и растворяется - на месте вспыхивает разобранное поле.
         scale: String(interpolate(t, [0, 0.15, 0.7, 1], [1, 1.08, 1, 0.7], CLAMP)),
         opacity: interpolate(
           frame,

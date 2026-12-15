@@ -1,4 +1,4 @@
-# Аудит и финиш QAJET — 12 сентября 2026
+# Аудит и финиш QAJET - 12 сентября 2026
 
 ## Объём
 
@@ -63,32 +63,32 @@ iOS/Android native-проекты в объём не входят по реше�
 
 ## Проверка в этой среде
 
-- `corepack pnpm install --frozen-lockfile` — pass: lockfile актуален.
-- `corepack pnpm lint` — pass, без warnings.
-- `corepack pnpm typecheck` — pass.
-- `corepack pnpm test` — pass: 218 тестов, 24 skipped; из них DB/RLS — 23 skipped, PD RLS — 1 skipped.
-- `corepack pnpm --filter @qajet/web build` — pass: Next.js собрал 25 static pages; в сборку вошёл `/admin/outbox`, metadata base задан явно.
-- `corepack pnpm --filter @qajet/web e2e` — pass: 8 passed, 3 skipped; public landing, startupbattle и fail-closed RFQ smoke проходят без Supabase.
-- `corepack pnpm --filter @qajet/db test:rls` — выполнен без ошибок, 23 теста skipped из-за отсутствия `DATABASE_URL`.
-- `corepack pnpm --filter @qajet/db db:generate` — pass: schema и migration snapshot синхронны, новых изменений не найдено.
-- `corepack pnpm --filter @qajet/db exec drizzle-kit check` — pass.
-- `git diff --check` — pass.
-- `corepack pnpm rag:sync` / `corepack pnpm rag:check` — pass: 55 документов, индекс актуален.
+- `corepack pnpm install --frozen-lockfile` - pass: lockfile актуален.
+- `corepack pnpm lint` - pass, без warnings.
+- `corepack pnpm typecheck` - pass.
+- `corepack pnpm test` - pass: 218 тестов, 24 skipped; из них DB/RLS - 23 skipped, PD RLS - 1 skipped.
+- `corepack pnpm --filter @qajet/web build` - pass: Next.js собрал 25 static pages; в сборку вошёл `/admin/outbox`, metadata base задан явно.
+- `corepack pnpm --filter @qajet/web e2e` - pass: 8 passed, 3 skipped; public landing, startupbattle и fail-closed RFQ smoke проходят без Supabase.
+- `corepack pnpm --filter @qajet/db test:rls` - выполнен без ошибок, 23 теста skipped из-за отсутствия `DATABASE_URL`.
+- `corepack pnpm --filter @qajet/db db:generate` - pass: schema и migration snapshot синхронны, новых изменений не найдено.
+- `corepack pnpm --filter @qajet/db exec drizzle-kit check` - pass.
+- `git diff --check` - pass.
+- `corepack pnpm rag:sync` / `corepack pnpm rag:check` - pass: 55 документов, индекс актуален.
 
 ## Подтверждение после GitHub/Vercel
 
-- GitHub Actions run `34691424287` — success на SHA `1f009dd`: lint/typecheck,
+- GitHub Actions run `34691424287` - success на SHA `1f009dd`: lint/typecheck,
   unit tests, build, public smoke, RAG и PostgreSQL/RLS isolation (23 теста).
-  Live Supabase E2E — skipped с warning, потому что в репозитории не заданы
+  Live Supabase E2E - skipped с warning, потому что в репозитории не заданы
   `NEXT_PUBLIC_SUPABASE_URL` и `NEXT_PUBLIC_SUPABASE_ANON_KEY` secrets.
 - Проверенный application code опубликован в `main` на SHA
   `1f009dd537c251ce2e58a0fad7c9c81a91e7363b`; последующий commit этого отчёта
   меняет только документацию.
-- Vercel production deployment `dpl_A1N1nWZh5RRbueTXqKHHTPSi4ZJn` — `READY`,
+- Vercel production deployment `dpl_A1N1nWZh5RRbueTXqKHHTPSi4ZJn` - `READY`,
   алиасы [qajet-seven.vercel.app](https://qajet-seven.vercel.app/) и
   [qajet-elazazels-projects.vercel.app](https://qajet-elazazels-projects.vercel.app/).
-  Smoke: `/` — 200, `/startupbattle` — 200, некорректный
-  `/rfq/respond/not-a-token` — 404.
+  Smoke: `/` - 200, `/startupbattle` - 200, некорректный
+  `/rfq/respond/not-a-token` - 404.
 - Значения секретов в репозиторий и отчёт не попали.
 
 ## Внешние gates
@@ -96,7 +96,7 @@ iOS/Android native-проекты в объём не входят по реше�
 Следующие проверки нельзя честно заменить локальным кодом:
 
 - применение миграций `0022`–`0027` к production Supabase и наличие
-  production seed/live Auth — доступного `DATABASE_URL` или service-role
+  production seed/live Auth - доступного `DATABASE_URL` или service-role
   ключа в этой сессии не было;
 - live Supabase lifecycle с демо-аккаунтами и двуфазной доставкой;
 - production Supabase schema/data, custom domain и реальные Resend/Storage/
@@ -104,6 +104,6 @@ iOS/Android native-проекты в объём не входят по реше�
 - production Resend-worker и реальная доставка писем: очередь уведомлений и
   её RLS проверены, внешний провайдер остаётся конфигурационным gate;
 - размещение ПД в дата-центре Казахстана;
-- сборка iOS/Android — намеренно исключена из задачи.
+- сборка iOS/Android - намеренно исключена из задачи.
 
 Эти пункты не объявляются выполненными на основании typecheck, unit tests или локального standalone smoke.

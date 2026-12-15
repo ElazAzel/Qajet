@@ -12,8 +12,8 @@ const inputClass =
 
 /**
  * Список позиций заявки + merge (Dependency Engine, agents.md §8A, шаг 8
- * волны 1). Split живёт в самой карточке (_item-card.tsx) — действует на
- * одну позицию сразу; merge объединяет несколько — выбор чекбоксами
+ * волны 1). Split живёт в самой карточке (_item-card.tsx) - действует на
+ * одну позицию сразу; merge объединяет несколько - выбор чекбоксами
  * пересекает карточки, поэтому состояние здесь, на уровне списка, а не в
  * каждой карточке по отдельности.
  */
@@ -66,7 +66,7 @@ export function ItemsList({ items, editable }: { items: ItemCardData[]; editable
               type="text"
               value={mergeName}
               onChange={(e) => setMergeName(e.target.value)}
-              placeholder="По умолчанию — название первой выбранной"
+              placeholder="По умолчанию - название первой выбранной"
               className={inputClass}
             />
           </label>

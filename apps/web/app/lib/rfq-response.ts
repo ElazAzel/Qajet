@@ -1,7 +1,7 @@
 import { createSignedLink, verifySignedLink } from './signed-link';
 
 export const RFQ_RESPONSE_SCOPE = 'rfq_respond';
-/** Ссылка живёт 5 дней — достаточно для окна ответа, но не бессрочно. */
+/** Ссылка живёт 5 дней - достаточно для окна ответа, но не бессрочно. */
 export const RFQ_RESPONSE_LINK_TTL_SECONDS = 60 * 60 * 24 * 5;
 
 export interface RfqResponsePayload {

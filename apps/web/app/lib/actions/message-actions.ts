@@ -20,14 +20,14 @@ function safeMessageReturnPath(value: unknown): string {
 }
 
 /**
- * Отправка сообщения в тред — agents.md §5. Роль здесь не проверяется
+ * Отправка сообщения в тред - agents.md §5. Роль здесь не проверяется
  * намеренно: писать в тред может любой, кому он виден, а видимость уже
  * решает RLS (`messages_insert_via_thread`: тред обязан быть видим И автор
  * обязан совпадать с текущим пользователем). Дублировать это условие в
  * коде значило бы держать две копии правила, которые разойдутся.
  *
  * Внутренние заметки (`kind='internal'`) покупателю не видны вовсе, так
- * что и написать в них он не сможет — отказ придёт от Postgres, а не от
+ * что и написать в них он не сможет - отказ придёт от Postgres, а не от
  * проверки в приложении.
  */
 export async function sendMessage(threadId: string, body: string): Promise<ActionResult> {
@@ -47,7 +47,7 @@ export async function sendMessage(threadId: string, body: string): Promise<Actio
   return { ok: true };
 }
 
-/** Отметка последнего просмотренного сообщения — не флаг на каждом сообщении. */
+/** Отметка последнего просмотренного сообщения - не флаг на каждом сообщении. */
 export async function markThreadRead(threadId: string): Promise<ActionResult> {
   const user = await requireCurrentUser();
   const supabase = await createSupabaseServerClient();
@@ -94,7 +94,7 @@ export async function editMessage(
 }
 
 /**
- * Тот же вызов, но формой — `<form action={...}>` вместо ручного
+ * Тот же вызов, но формой - `<form action={...}>` вместо ручного
  * `router.refresh()` после клика. Проверено вживую: сообщение доходило до
  * базы и раньше, но refresh не перерисовывал серверный компонент, и
  * отправленное появлялось только после полной перезагрузки. Форма отдаёт
@@ -108,7 +108,7 @@ export async function sendMessageFormAction(
   const threadId = String(formData.get('threadId') ?? '');
   const result = await sendMessage(threadId, String(formData.get('body') ?? ''));
   if (!result.ok) return result;
-  // Именно redirect, а не только revalidatePath: проверено вживую — после
+  // Именно redirect, а не только revalidatePath: проверено вживую - после
   // действия Next не перезапрашивал маршрут, сообщение доходило до базы, но
   // появлялось в треде только после полной перезагрузки страницы. Redirect
   // на тот же адрес форсирует настоящую навигацию и перерисовку.

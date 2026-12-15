@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 /**
  * Строка доски заказов. Открытый сейчас заказ отмечен aria-current и полосой
  * слева: консьерж видит, где он, не сверяя названия в двух колонках.
- * Путь читается на клиенте — серверный layout не знает текущего сегмента.
+ * Путь читается на клиенте - серверный layout не знает текущего сегмента.
  */
 export function BoardLink({ href, children }: { href: string; children: ReactNode }) {
   const pathname = usePathname();

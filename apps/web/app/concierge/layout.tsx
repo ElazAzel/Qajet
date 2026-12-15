@@ -17,7 +17,7 @@ import {
 import { BoardLink } from './_board-link';
 import { IntakeButton } from './_intake-button';
 
-// «Шаблоны» убраны из навигации — /concierge/templates не реализован, вёл на 404.
+// «Шаблоны» убраны из навигации - /concierge/templates не реализован, вёл на 404.
 const NAV_ITEMS = [
   { key: 'orders', href: '/concierge', label: 'Заказы', icon: <LayoutList size={18} /> },
   {
@@ -38,7 +38,7 @@ interface BoardRow {
 }
 
 async function loadBoard(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>) {
-  // deadline_date берётся из уже существующего вложения requests — без лишнего запроса.
+  // deadline_date берётся из уже существующего вложения requests - без лишнего запроса.
   const { data } = await supabase
     .from('orders')
     .select('id, request_id, state, requests(title, deadline_date, companies(name))')
@@ -55,13 +55,13 @@ async function loadBoard(supabase: Awaited<ReturnType<typeof createSupabaseServe
       id: row.id,
       requestId: row.request_id as string,
       state: row.state as OrderState,
-      title: request?.title ?? '—',
-      buyerCompany: company?.name ?? '—',
+      title: request?.title ?? '-',
+      buyerCompany: company?.name ?? '-',
       deadlineDate: (request?.deadline_date as string | null) ?? null,
     };
   });
 
-  // Тупик возможен только там, где консьерж собирает план, поэтому кандидаты —
+  // Тупик возможен только там, где консьерж собирает план, поэтому кандидаты -
   // одна стадия. Пустой список кандидатов не стоит ни одного запроса.
   const blocked = await loadBlockedOrders(
     supabase,
@@ -89,7 +89,7 @@ interface PendingRequestRow {
   buyerCompany: string;
 }
 
-/** Заявки, поданные покупателем, но ещё не взятые в работу — до intakeRequest()
+/** Заявки, поданные покупателем, но ещё не взятые в работу - до intakeRequest()
  *  у них физически нет строки в orders, поэтому доска заказов их не видит. */
 async function loadPendingRequests(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
@@ -109,7 +109,7 @@ async function loadPendingRequests(
     .filter((row) => !orderedRequestIds.has(row.id))
     .map((row) => {
       const company = Array.isArray(row.companies) ? row.companies[0] : row.companies;
-      return { id: row.id, title: row.title, city: row.city, buyerCompany: company?.name ?? '—' };
+      return { id: row.id, title: row.title, city: row.city, buyerCompany: company?.name ?? '-' };
     });
 }
 
@@ -144,7 +144,7 @@ export default async function ConciergeLayout({ children }: { children: ReactNod
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-ink">{row.title}</p>
                       <p className="truncate text-fine text-muted">
-                        {row.buyerCompany} · {row.city ?? '—'}
+                        {row.buyerCompany} · {row.city ?? '-'}
                       </p>
                     </div>
                     <IntakeButton requestId={row.id} />
@@ -160,7 +160,7 @@ export default async function ConciergeLayout({ children }: { children: ReactNod
           </div>
           {board.length === 0 ? (
             <p className="p-4 text-fine text-muted">
-              Пока нет заказов в работе — они появятся здесь сразу после «Взять в работу».
+              Пока нет заказов в работе - они появятся здесь сразу после «Взять в работу».
             </p>
           ) : (
             <KeyboardListNav>

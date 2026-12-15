@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { estimate } from './estimate.js';
 
 describe('estimate', () => {
-  it('без истории оценка — чистая стартовая ставка, запас стартовый 25%', () => {
+  it('без истории оценка - чистая стартовая ставка, запас стартовый 25%', () => {
     const result = estimate({ qty: 100, observations: [], baseRateKzt: 500 });
     expect(result.p50Kzt).toBe(50_000);
     expect(result.marginPct).toBe(0.25);
@@ -11,7 +11,7 @@ describe('estimate', () => {
     expect(result.basis.shareFromHistory).toBe(0);
   });
 
-  it('с одной уникальной qty регрессия не строится — эффект тиража не сработает на одной точке', () => {
+  it('с одной уникальной qty регрессия не строится - эффект тиража не сработает на одной точке', () => {
     const result = estimate({
       qty: 50,
       observations: [
@@ -40,7 +40,7 @@ describe('estimate', () => {
     expect(result.p50Kzt).toBe(6000);
   });
 
-  it('λ растёт к 1 с ростом числа наблюдений — модель тиража всё сильнее вытесняет базовую ставку', () => {
+  it('λ растёт к 1 с ростом числа наблюдений - модель тиража всё сильнее вытесняет базовую ставку', () => {
     const points = Array.from({ length: 40 }, (_, i) => ({
       qty: 10 + i,
       unitPriceKzt: 1000 - i * 5,
@@ -49,7 +49,7 @@ describe('estimate', () => {
     expect(result.basis.shareFromHistory).toBeGreaterThan(0.8);
   });
 
-  it('запас — P80-квантиль прошлых относительных ошибок, а не константа', () => {
+  it('запас - P80-квантиль прошлых относительных ошибок, а не константа', () => {
     const errors = [-0.1, 0.05, 0.1, 0.15, 0.2, 0.3, 0.35, 0.4, 0.5, 0.6];
     const result = estimate({
       qty: 10,
@@ -57,7 +57,7 @@ describe('estimate', () => {
       baseRateKzt: 1000,
       pastRelativeErrors: errors,
     });
-    // P80 такого набора — не магическое число 25%, а посчитанный квантиль.
+    // P80 такого набора - не магическое число 25%, а посчитанный квантиль.
     expect(result.marginPct).not.toBe(0.25);
     expect(result.marginPct).toBeGreaterThan(0.4);
   });

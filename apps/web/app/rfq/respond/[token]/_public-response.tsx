@@ -170,7 +170,7 @@ function PublicQuoteForm({
             </label>
             {warned && unconfirmed.has(item.id) && (
               <p role="alert" className="mt-1.5 text-fine text-signal">
-                Без этой отметки позиция не попадёт в сравнение — QAJET не сможет собрать по ней
+                Без этой отметки позиция не попадёт в сравнение | QAJET не сможет собрать по ней
                 план и запросит у вас исправление.
               </p>
             )}

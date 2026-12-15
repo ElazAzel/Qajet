@@ -12,20 +12,20 @@ import {
 import { ItemsList } from './_items-list';
 
 /**
- * Экран позиций заявки для консьержа — agents.md §8A/§7.4, шаги 2-3 волны 1.
+ * Экран позиций заявки для консьержа - agents.md §8A/§7.4, шаги 2-3 волны 1.
  * Раньше такого экрана не было вообще: путь консьержа от «взял в работу»
- * до «RFQ отправлен» — цепочка одиночных кнопок без единого промежуточного
- * просмотра/правки request_items. Показывает баннер Completeness Engine —
+ * до «RFQ отправлен» - цепочка одиночных кнопок без единого промежуточного
+ * просмотра/правки request_items. Показывает баннер Completeness Engine -
  * тот же checkRequestCompleteness, что и серверный гейт в advanceOrderStage.
- * Правка категории/названия (Classification Engine) — в _item-card.tsx,
+ * Правка категории/названия (Classification Engine) - в _item-card.tsx,
  * пишет обучающий сигнал на сервере (item-actions.ts). Split/merge позиций
- * (Dependency Engine, шаги 6-8 волны) — там же плюс _items-list.tsx для
+ * (Dependency Engine, шаги 6-8 волны) - там же плюс _items-list.tsx для
  * merge (объединяет несколько карточек сразу, выбор чекбоксами пересекает
- * их — состояние нужно на уровне списка).
+ * их - состояние нужно на уровне списка).
  *
  * Доступен только до отправки RFQ: quote_lines/plan_lines ссылаются на
  * request_items с onDelete:'restrict', так что split/merge безопасны лишь
- * в этом окне — единая модель редактирования для всего экрана.
+ * в этом окне - единая модель редактирования для всего экрана.
  */
 
 const secondaryLinkClass =
@@ -94,7 +94,7 @@ export default async function ConciergeOrderItemsPage({
       {!editable && (
         <Reveal className="mb-6">
           <Card padding="sm" className="border-rule bg-page text-fine text-muted">
-            Позиции доступны для просмотра/правки только до отправки RFQ — эта заявка уже прошла эту
+            Позиции доступны для просмотра/правки только до отправки RFQ - эта заявка уже прошла эту
             стадию.
           </Card>
         </Reveal>
@@ -103,7 +103,7 @@ export default async function ConciergeOrderItemsPage({
       <Reveal delay={0.06} className="mb-6">
         {completeness.blockers.length === 0 ? (
           <Card padding="sm" className="bg-status-success-bg text-fine text-status-success-fg">
-            Заявка готова к RFQ — блокеров нет.
+            Заявка готова к RFQ - блокеров нет.
           </Card>
         ) : (
           <Card padding="sm" className="bg-status-danger-bg text-fine">

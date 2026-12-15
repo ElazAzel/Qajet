@@ -1,20 +1,20 @@
 /**
- * Машина состояний заказа — agents.md §6: «Переходы состояний — единственная
+ * Машина состояний заказа - agents.md §6: «Переходы состояний - единственная
  * функция transition(order, to, actor), прямые update state из UI
  * отсутствуют физически.»
  *
  * Граф рёбер и то, какой актёр их совершает, взят дословно из
  * packages/db/src/seed/generator.ts (единственная существующая
- * авторитетная модель жизненного цикла — по ней уже сгенерирована и
+ * авторитетная модель жизненного цикла - по ней уже сгенерирована и
  * проверена демо-история 24 заказов): консьерж выполняет все операционные
  * шаги (оценка → RFQ → КП → предложение плана → оплата поставщиков →
- * производство → отгрузка), поставщик подтверждает доставку, покупатель —
+ * производство → отгрузка), поставщик подтверждает доставку, покупатель -
  * только решающие точки (утверждение плана, приёмка, закрытие, спор,
  * отмена).
  *
  * Рёбра возобновления из awaiting_internal_approval/on_hold/disputed в
  * generator.ts не встречаются (там демо-история просто останавливается на
- * целевой стадии) — они добавлены здесь по смыслу состояний, без выдумки
+ * целевой стадии) - они добавлены здесь по смыслу состояний, без выдумки
  * новых процессов.
  */
 
@@ -37,7 +37,7 @@ export type OrderState =
   | 'cancelled'
   | 'disputed';
 
-/** Кто совершает переход. 'admin' допущен везде, где допущен 'concierge' — staff. */
+/** Кто совершает переход. 'admin' допущен везде, где допущен 'concierge' - staff. */
 export type OrderActor = 'buyer' | 'concierge' | 'supplier' | 'admin';
 
 interface Edge {
@@ -48,7 +48,7 @@ interface Edge {
 const STAFF: readonly OrderActor[] = ['concierge', 'admin'];
 const BUYER_OR_STAFF: readonly OrderActor[] = ['buyer', 'concierge', 'admin'];
 
-/** Единственный источник истины для графа — используется и здесь, и в SQL-триггере (см. RLS-миграцию). */
+/** Единственный источник истины для графа - используется и здесь, и в SQL-триггере (см. RLS-миграцию). */
 export const ORDER_TRANSITION_GRAPH: Record<OrderState, readonly Edge[]> = {
   draft: [{ to: 'estimated', actors: STAFF }],
   estimated: [{ to: 'prepaid', actors: STAFF }],
@@ -85,7 +85,7 @@ export const ORDER_TRANSITION_GRAPH: Record<OrderState, readonly Edge[]> = {
     { to: 'accepted', actors: ['buyer'] },
     { to: 'disputed', actors: BUYER_OR_STAFF },
   ],
-  // Спор завершается приёмкой или отменой — но не паузой. Ребро
+  // Спор завершается приёмкой или отменой - но не паузой. Ребро
   // disputed → on_hold существовало и было дефектом: из on_hold выход
   // только в suppliers_paid, то есть уже доставленный и оспоренный заказ
   // возвращался к стадии «поставщики оплачены», назад по жизненному циклу.
@@ -99,7 +99,7 @@ export const ORDER_TRANSITION_GRAPH: Record<OrderState, readonly Edge[]> = {
   cancelled: [],
 };
 
-/** Стадии учёта времени — agents.md §9, дословно её список. */
+/** Стадии учёта времени - agents.md §9, дословно её список. */
 export type TimeEntryStage =
   | 'intake'
   | 'sourcing'
@@ -113,7 +113,7 @@ export type TimeEntryStage =
  * Состояние заказа → стадия учёта времени (§9). Живёт рядом с графом
  * состояний, а не в apps/web: по этой карте пишут и автотаймер
  * (apps/web/app/lib/autotimer.ts), и генератор сида
- * (packages/db/src/seed/generator.ts) — две копии разошлись бы молча,
+ * (packages/db/src/seed/generator.ts) - две копии разошлись бы молча,
  * а расхождение здесь означало бы, что демо-история и живая работа
  * считают «часы на заказ» по-разному.
  */
@@ -140,7 +140,7 @@ export const TIME_ENTRY_STAGE_BY_STATE: Record<OrderState, TimeEntryStage> = {
 export type TransitionResult = { ok: true } | { ok: false; reason: string };
 
 /**
- * Единственная точка проверки допустимости перехода — вызывающий код
+ * Единственная точка проверки допустимости перехода - вызывающий код
  * (server action) обязан проверить это ДО записи в БД, а не полагаться
  * только на UI, которое просто не рисует недопустимую кнопку.
  */
@@ -158,7 +158,7 @@ export function transition(from: OrderState, to: OrderState, actor: OrderActor):
   return { ok: true };
 }
 
-/** Список допустимых следующих состояний для данного актёра — рисует кнопки в UI. */
+/** Список допустимых следующих состояний для данного актёра - рисует кнопки в UI. */
 export function nextStatesFor(from: OrderState, actor: OrderActor): OrderState[] {
   return (ORDER_TRANSITION_GRAPH[from] ?? [])
     .filter((e) => e.actors.includes(actor))

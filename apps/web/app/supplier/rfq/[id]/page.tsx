@@ -7,9 +7,9 @@ import { pickLatestQuoteByRfq } from '../../../lib/latest-quote';
 import { QuoteForm } from './_quote-form';
 
 /**
- * Форма ответа на RFQ, шаг 2 — agents.md §10: цена/срок/setup fee по каждой
+ * Форма ответа на RFQ, шаг 2 - agents.md §10: цена/срок/setup fee по каждой
  * позиции заявки. RFQ хранится на уровне заявки целиком (rfqs.request_id),
- * не по позициям — поэтому здесь показываются все request_items заявки,
+ * не по позициям - поэтому здесь показываются все request_items заявки,
  * supplier сам решает, по каким дать цену.
  */
 
@@ -87,7 +87,7 @@ export default async function SupplierRfqPage({ params }: { params: Promise<{ id
 
       <h1 className="text-2xl font-extrabold">{request.title}</h1>
       <p className="mt-1.5 text-fine text-muted">
-        {buyerCompany?.name ?? '—'}
+        {buyerCompany?.name ?? '-'}
         {request.deadline_date &&
           ` · нужна доставка к ${formatDate(request.deadline_date, NUMERIC_DATE)}`}
       </p>
@@ -102,13 +102,13 @@ export default async function SupplierRfqPage({ params }: { params: Promise<{ id
               <p className="font-semibold">Ждёт вашего подтверждения</p>
               <p className="mt-1 text-muted">
                 По {unconfirmedCount} {unconfirmedCount === 1 ? 'позиции' : 'позициям'} не отмечено
-                «могу исполнить» — они не участвуют в сравнении.
+                «могу исполнить» - они не участвуют в сравнении.
               </p>
               {/* Честно о том, чего поставщик сделать НЕ может: повторная отправка
                   открывается только запросом исправления от QAJET
                   (submit_supplier_quote принимает КП при revision_requested). */}
               <p className="mt-2 text-muted">
-                Отправить новую версию можно после того, как QAJET запросит исправление — тогда эта
+                Отправить новую версию можно после того, как QAJET запросит исправление - тогда эта
                 страница снова откроется для заполнения.
               </p>
             </div>

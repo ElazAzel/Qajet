@@ -149,7 +149,7 @@ infer guaranteed retry, exactly-once delivery or a service quota from this code.
 
 ---
 
-## Verification — in this order
+## Verification - in this order
 
 First verify the full runtime configuration and selected deployment. The
 commands below are instructions, not an execution record. Set a dedicated
@@ -221,7 +221,7 @@ automatic production alerting, change pg_cron or configure any provider.
 
 Mail is **not** verified by any of the above. Verifying it means sending one
 synthetic RFQ to a controlled test recipient and confirming the message actually
-arrives — enqueue, drained by the scheduler, provider accepted, delivery state
+arrives - enqueue, drained by the scheduler, provider accepted, delivery state
 recorded, retry safe, no duplicate. An outbox row reaching `sent` is not evidence
 of delivery.
 
@@ -260,7 +260,7 @@ of delivery.
   восстановление). Уже существующие пароли не перепроверяются;
 - это не замена платной функции целиком: платформенная защита работает и на
   путях, которых приложение не контролирует;
-- при включении платного тарифа включите встроенную защиту и оставьте эту —
+- при включении платного тарифа включите встроенную защиту и оставьте эту -
   они не конфликтуют.
 
 ## Презентация (питч-дек) больше не в репозитории
@@ -275,13 +275,13 @@ Next копирует `public/` в `standalone` при каждой сборке
 git show d0a529a^:apps/web/public/startupbattle/QAJET-pitch.pdf > QAJET-pitch.pdf
 ```
 
-Чтобы кнопки скачивания вернулись, задайте **`NEXT_PUBLIC_PITCH_PDF_URL`** —
+Чтобы кнопки скачивания вернулись, задайте **`NEXT_PUBLIC_PITCH_PDF_URL`** -
 публичный адрес файла. Это не секрет, префикс `NEXT_PUBLIC_` означает, что
 значение попадает в браузер.
 
 Куда положить файл (любой вариант):
 
-- **Supabase Storage**, публичный бакет — бесплатный тариф даёт 1 ГБ. Загрузка
+- **Supabase Storage**, публичный бакет - бесплатный тариф даёт 1 ГБ. Загрузка
   делается через интерфейс Supabase, адрес вида
   `https://<project>.supabase.co/storage/v1/object/public/<bucket>/QAJET-pitch.pdf`.
 - Любой файловый хостинг или CDN с прямой ссылкой на PDF.
@@ -294,7 +294,7 @@ git show d0a529a^:apps/web/public/startupbattle/QAJET-pitch.pdf > QAJET-pitch.pd
 Загрузить файл вместо вас я не могу: для production Supabase нужен сервисный
 ключ, а с секретами я не работаю.
 
-## Планировщик фоновых задач — теперь в базе
+## Планировщик фоновых задач - теперь в базе
 
 [Миграция 0057](../../packages/db/migrations/0057_scheduled_jobs_in_database.sql)
 регистрирует `qajet-drain-queues` с `*/15 * * * *` и функцией

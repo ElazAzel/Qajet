@@ -15,9 +15,9 @@ import { AttachmentForm } from './_attachment-form';
 import { MessageComposer } from './_composer';
 
 /**
- * Сообщения — переписка покупателя с QAJET по заказам (`threads`/`messages`,
+ * Сообщения - переписка покупателя с QAJET по заказам (`threads`/`messages`,
  * agents.md §5, `kind='buyer'`). §10 «Покупатель»: личность исполнителя не
- * раскрывается — покупатель переписывается с QAJET, а не с компанией-
+ * раскрывается - покупатель переписывается с QAJET, а не с компанией-
  * исполнителем, поэтому вторая сторона везде подписана «QAJET».
  *
  * Открытый тред выбирается через `?thread=`, а не клиентским состоянием:
@@ -50,7 +50,7 @@ export default async function BuyerMessagesPage({
           <Visual asset="8/messages" sizes="140px" className="mx-auto w-[140px] max-w-full" />
           <p className="text-sm font-semibold">Переписок пока нет</p>
           <p className="mx-auto mt-2 max-w-sm text-fine text-muted">
-            Тред заводится вместе с заказом — как только вы отправите заявку и QAJET возьмёт её в
+            Тред заводится вместе с заказом - как только вы отправите заявку и QAJET возьмёт её в
             работу, обсуждение появится здесь.
           </p>
         </div>
@@ -62,7 +62,7 @@ export default async function BuyerMessagesPage({
     <Reveal>
       <h1 className="mb-5 text-3xl font-extrabold">Сообщения</h1>
       {/* lg, не md: список тредов (320px) появляется вместе с сайдбаром
-          оболочки (тоже md:flex, 240px) — на планшете (768px) оба разом
+          оболочки (тоже md:flex, 240px) - на планшете (768px) оба разом
           оставляли треду ~200px, нечитаемо. */}
       <div className="grid h-[calc(100vh-260px)] min-h-[520px] grid-cols-1 overflow-hidden rounded-card border border-rule bg-surface lg:grid-cols-[320px_1fr]">
         <div className="hidden flex-col border-rule border-r lg:flex">
@@ -120,7 +120,7 @@ export default async function BuyerMessagesPage({
           <div className="flex flex-1 flex-col gap-3.5 overflow-y-auto p-6">
             {active && <MarkThreadRead threadId={active.id} />}
             {messages.length === 0 ? (
-              <p className="m-auto text-fine text-muted">Сообщений пока нет — напишите первым.</p>
+              <p className="m-auto text-fine text-muted">Сообщений пока нет. Напишите первым.</p>
             ) : (
               messages.map((message) => (
                 <MessageBubble

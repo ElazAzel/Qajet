@@ -9,7 +9,7 @@ import { CONTACTS } from './contacts';
  * Здесь НЕТ выдуманных значений: юридического названия, БИН и адреса в проекте
  * нет, а подставить правдоподобные было бы хуже, чем честно их не показать.
  * Пока поле пустое, страница говорит, что реквизиты будут опубликованы. Заполнить
- * его — задача владельца (docs/legal/README.md).
+ * его - задача владельца (docs/legal/README.md).
  */
 export const OPERATOR = {
   brand: 'QAJET',
@@ -27,7 +27,7 @@ export function LegalShell({ title, children }: { title: string; children: React
     <div className="min-h-screen bg-page">
       <header className="border-b border-rule bg-surface">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-6">
-          <Link href="/" aria-label="QAJET — главная" className="inline-flex min-h-11 items-center">
+          <Link href="/" aria-label="QAJET, главная" className="inline-flex min-h-11 items-center">
             <Wordmark width={112} />
           </Link>
           <Link href="/login" className="text-fine text-muted hover:text-ink">
@@ -53,7 +53,7 @@ export function LegalSection({ title, children }: { title: string; children: Rea
   );
 }
 
-/** Реквизиты — только настоящие; при их отсутствии прямо говорим об этом. */
+/** Реквизиты - только настоящие; при их отсутствии прямо говорим об этом. */
 export function OperatorDetails() {
   const known = [
     OPERATOR.legalName && `Юридическое лицо: ${OPERATOR.legalName}`,
@@ -64,7 +64,7 @@ export function OperatorDetails() {
   return (
     <>
       <p>
-        Оператор персональных данных — {OPERATOR.brand}
+        Оператор персональных данных - {OPERATOR.brand}
         {known.length > 0 ? '.' : ' (сервис «внешний отдел закупок»).'}
       </p>
       {known.length > 0 ? (

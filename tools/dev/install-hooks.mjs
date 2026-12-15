@@ -14,5 +14,5 @@ if (process.env.CI || process.env.VERCEL || !existsSync('.git')) process.exit(0)
 try {
   execSync('git config core.hooksPath .githooks', { stdio: 'ignore' });
 } catch {
-  // Хуки — удобство разработчика, а не условие установки: без них всё работает.
+  // Хуки - удобство разработчика, а не условие установки: без них всё работает.
 }

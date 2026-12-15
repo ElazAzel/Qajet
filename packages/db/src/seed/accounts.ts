@@ -1,9 +1,9 @@
 /**
- * Аккаунты и компании сида — agents.md §13.
+ * Аккаунты и компании сида - agents.md §13.
  *
  * 4 демо-логина с быстрым входом + 1 дополнительный сотрудник компании-
  * покупателя с другим лимитом согласования (спека требует "2 сотрудника
- * с разными лимитами", а не ровно 4 живых логина — 4 это именно кнопки
+ * с разными лимитами", а не ровно 4 живых логина - 4 это именно кнопки
  * быстрого входа на странице логина в dev).
  */
 import type { SeedSupplier } from './suppliers.js';
@@ -18,7 +18,7 @@ export const SEED_BUYER_COMPANY = {
   taxMode: 'general' as const,
   vatStatus: 'registered' as const,
   city: 'Алматы',
-  /** Для реалистичности карточки компании в UI — не отдельная колонка схемы. */
+  /** Для реалистичности карточки компании в UI - не отдельная колонка схемы. */
   employeeCountApprox: 180,
 };
 
@@ -33,7 +33,7 @@ export interface SeedAccount {
   /** null → сотрудник QAJET (concierge/admin), companyId не выставляется. */
   companySeedKey: 'buyer-company' | 'supplier-company' | null;
   approvalLimitKzt: number | null;
-  /** Показывается кнопкой быстрого входа на /login в dev — agents.md §13. */
+  /** Показывается кнопкой быстрого входа на /login в dev - agents.md §13. */
   isQuickLogin: boolean;
 }
 
@@ -91,7 +91,7 @@ export const SEED_ACCOUNTS: readonly SeedAccount[] = [
 ];
 
 /**
- * `supplier@demo.qajet.kz` — живой логин, привязанный к первому поставщику
+ * `supplier@demo.qajet.kz` - живой логин, привязанный к первому поставщику
  * сида (PrintCraft KZ), чтобы демо-сценарий поставщика показывал реальные
  * RFQ/КП, а не пустой дашборд.
  */

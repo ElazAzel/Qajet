@@ -22,7 +22,7 @@ describe('calculateSupplierReliability', () => {
     expect(r.kShrunk).toBe(1.0);
   });
 
-  it('с историей k — медиана факт/заявлено, сдвинутая к 1.0', () => {
+  it('с историей k - медиана факт/заявлено, сдвинутая к 1.0', () => {
     // Поставщик системно опаздывает на 50%: факт всегда в 1.5 раза больше заявленного.
     const history = [
       { declaredDays: 10, actualDays: 15 },
@@ -31,11 +31,11 @@ describe('calculateSupplierReliability', () => {
     ];
     const r = calculateSupplierReliability(history);
     expect(r.k).toBe(1.5);
-    // k' = (3*1.5 + 3*1.0) / 6 = 1.25 — сдвинуто к 1.0, но не до конца.
+    // k' = (3*1.5 + 3*1.0) / 6 = 1.25 - сдвинуто к 1.0, но не до конца.
     expect(r.kShrunk).toBeCloseTo(1.25, 5);
   });
 
-  it('с ростом N сдвиг к 1.0 ослабевает — k приближается к сырой медиане', () => {
+  it('с ростом N сдвиг к 1.0 ослабевает - k приближается к сырой медиане', () => {
     const history = Array.from({ length: 50 }, () => ({ declaredDays: 10, actualDays: 15 }));
     const r = calculateSupplierReliability(history);
     expect(r.kShrunk).toBeGreaterThan(1.4);
@@ -63,7 +63,7 @@ describe('predictAfterQuote', () => {
     expect(result.predictedDays).toBeCloseTo(13.5, 5);
   });
 
-  it('новый поставщик без истории — прогноз это просто заявленный срок + буфер', () => {
+  it('новый поставщик без истории - прогноз это просто заявленный срок + буфер', () => {
     const result = predictAfterQuote({
       declaredLeadDays: 7,
       supplierHistory: [],
@@ -74,7 +74,7 @@ describe('predictAfterQuote', () => {
 });
 
 describe('applyReliability', () => {
-  it('та же формула, что и внутри predictAfterQuote — читает уже посчитанную надёжность', () => {
+  it('та же формула, что и внутри predictAfterQuote - читает уже посчитанную надёжность', () => {
     expect(applyReliability(10, { kShrunk: 1.25 }, 1)).toBeCloseTo(13.5, 5);
     expect(applyReliability(7, { kShrunk: 1.0 }, 1)).toBe(8);
   });

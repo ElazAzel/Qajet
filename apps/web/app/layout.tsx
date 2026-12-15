@@ -7,7 +7,7 @@ import './globals.css';
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: 'QAJET — внешний отдел закупок',
+    default: 'QAJET | внешний отдел закупок',
     template: '%s · QAJET',
   },
   description:

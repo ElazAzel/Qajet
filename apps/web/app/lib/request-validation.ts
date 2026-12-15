@@ -18,7 +18,7 @@ export type RequestField =
 
 export type RequestFieldErrors = Partial<Record<RequestField, string>>;
 
-/** Порядок полей на странице сверху вниз — по нему выбирается «первое с ошибкой». */
+/** Порядок полей на странице сверху вниз - по нему выбирается «первое с ошибкой». */
 export const REQUEST_FIELD_ORDER: readonly RequestField[] = [
   'title',
   'city',
@@ -32,10 +32,10 @@ export const REQUEST_FIELD_ORDER: readonly RequestField[] = [
 const MESSAGE: Record<RequestField, string> = {
   title: 'Введите название заявки',
   city: 'Укажите город доставки',
-  description: 'Описание слишком длинное — не больше 5000 символов',
-  budgetKzt: 'Бюджет — целое число тенге, не меньше нуля',
+  description: 'Описание слишком длинное - не больше 5000 символов',
+  budgetKzt: 'Бюджет - целое число тенге, не меньше нуля',
   deadlineDate: 'Укажите дату полностью',
-  deliveryAddress: 'Адрес слишком длинный — не больше 500 символов',
+  deliveryAddress: 'Адрес слишком длинный - не больше 500 символов',
   items: 'Добавьте хотя бы одну позицию',
 };
 
@@ -62,7 +62,7 @@ export function requestFieldErrors(issues: readonly IssueLike[]): RequestFieldEr
   return errors;
 }
 
-/** Срок «не в прошлом» — сервер сверяет с текущей датой в Алматы (UTC+5, без переходов). */
+/** Срок «не в прошлом» - сервер сверяет с текущей датой в Алматы (UTC+5, без переходов). */
 export function isDeadlineInPast(deadlineDate: string, now = new Date()): boolean {
   const almaty = new Date(now.getTime() + 5 * 60 * 60 * 1000).toISOString().slice(0, 10);
   return deadlineDate < almaty;

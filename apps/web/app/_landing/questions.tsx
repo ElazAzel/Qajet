@@ -10,7 +10,7 @@ const minimum = (id: Parameters<typeof getProgram>[0]) => getProgram(id).qtyMin;
 const QUESTIONS: { question: string; answer: ReactNode }[] = [
   {
     question: 'Какой минимальный тираж?',
-    answer: `Welcome-наборы — от ${minimum('welcome')} получателей, подарки команде — от ${minimum('team-gifts')}, мерч для мероприятия — от ${minimum('event')}. Меньший тираж обсудим отдельно.`,
+    answer: `Welcome-наборы от ${minimum('welcome')} получателей, подарки команде от ${minimum('team-gifts')}, мерч для мероприятия от ${minimum('event')}. Меньший тираж обсудим отдельно.`,
   },
   {
     question: 'Сколько это стоит?',

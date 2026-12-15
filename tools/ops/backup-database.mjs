@@ -1,5 +1,5 @@
 /**
- * Логическая резервная копия базы — бесплатная замена автоматическим копиям
+ * Логическая резервная копия базы - бесплатная замена автоматическим копиям
  * Supabase (они есть только на платных тарифах).
  *
  *   node tools/ops/backup-database.mjs                  # DATABASE_URL
@@ -8,10 +8,10 @@
  *   node tools/ops/backup-database.mjs --keep=14        # чистка копий старше N дней
  *
  * Что снимается. Две части, как выяснила репетиция (docs/runbooks/backup-restore.md):
- *   1. `public` + `drizzle` — бизнес-данные и журнал миграций;
- *   2. `auth` + `storage` — пользователи и метаданные файлов, от роли
+ *   1. `public` + `drizzle` - бизнес-данные и журнал миграций;
+ *   2. `auth` + `storage` - пользователи и метаданные файлов, от роли
  *      supabase_admin: от обычной `postgres` дамп упирается в права на схемы.
- * Файлы Storage в дамп НЕ входят — это метаданные, а не содержимое.
+ * Файлы Storage в дамп НЕ входят - это метаданные, а не содержимое.
  *
  * `--verify` поднимает пустой контейнер того же образа, восстанавливает туда
  * копию и проверяет, что она читается. Невосстановленная копия не проверена:
@@ -37,7 +37,7 @@ const keepDays = Number(flag('keep') ?? 0);
 if (!url) {
   console.error(
     'backup-database: не задана база. Укажите --url=… или DATABASE_URL.\n' +
-      'Локально это `supabase start`, для облака — строка подключения из настроек проекта.',
+      'Локально это `supabase start`, для облака - строка подключения из настроек проекта.',
   );
   process.exit(1);
 }
@@ -53,7 +53,7 @@ const isLocal = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(host);
 
 /**
  * pg_dump запускается ВНУТРИ контейнера базы, поэтому локальный адрес надо
- * переписать: 54322 — это порт, проброшенный на хост, а внутри контейнера
+ * переписать: 54322 - это порт, проброшенный на хост, а внутри контейнера
  * postgres слушает обычный 5432. Для внешних адресов переписывать нечего,
  * контейнер ходит наружу сам.
  */
@@ -115,12 +115,12 @@ function dump(label, args, file) {
   writeFileSync(path, out.stdout);
   const bytes = statSync(path).size;
   const sha = createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16);
-  console.log(`  ${label}: ${file} — ${(bytes / 1048576).toFixed(1)} МБ, sha256:${sha}`);
+  console.log(`  ${label}: ${file} - ${(bytes / 1048576).toFixed(1)} МБ, sha256:${sha}`);
   return { path, bytes };
 }
 
 console.log(
-  `backup-database: ${host}${isLocal ? ' (локальная)' : ' (НЕ локальная — копия с реальными данными)'}`,
+  `backup-database: ${host}${isLocal ? ' (локальная)' : ' (НЕ локальная - копия с реальными данными)'}`,
 );
 if (!isLocal) {
   console.log(
@@ -141,7 +141,7 @@ const identity = dump(
 );
 
 if (!business || !identity) {
-  console.error('backup-database: копия неполная — не считайте её резервной.');
+  console.error('backup-database: копия неполная - не считайте её резервной.');
   process.exit(1);
 }
 
@@ -166,7 +166,7 @@ if (uid.status === 0 && uid.stdout.trim()) {
   writeFileSync(resolve(dir, `${base}_auth_uid.sql`), uid.stdout);
   const modern = uid.stdout.includes('request.jwt.claims');
   console.log(
-    `  auth.uid(): сохранено, ${modern ? 'нужной версии' : 'СТАРОЙ версии — проверьте GoTrue'}`,
+    `  auth.uid(): сохранено, ${modern ? 'нужной версии' : 'СТАРОЙ версии - проверьте GoTrue'}`,
   );
 }
 
@@ -292,7 +292,7 @@ try {
   );
 
   const want = readCounts(source, 'psql источника');
-  console.log(`  заказы/пользователи/компании — источник ${want}, копия ${got}`);
+  console.log(`  заказы/пользователи/компании - источник ${want}, копия ${got}`);
   if (got === want) {
     console.log(
       '  ПРОВЕРЕНО: оба pg_restore завершились без ошибок; три счётчика строк совпадают.',
@@ -307,7 +307,7 @@ try {
     '  Это проверка читаемости, а не полного восстановления: RLS, права и файлы Storage проверяются по docs/runbooks/backup-restore.md.',
   );
 } catch (error) {
-  console.error(`backup-database: проверка не удалась — ${error.message}`);
+  console.error(`backup-database: проверка не удалась - ${error.message}`);
   process.exitCode = 1;
 } finally {
   spawnSync('docker', ['rm', '-f', probe], { stdio: 'ignore' });

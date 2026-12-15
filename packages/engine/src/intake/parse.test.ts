@@ -21,16 +21,16 @@ describe('normalizeText', () => {
     expect(normalizeText('  кружки   с логотипом  ')).toBe('кружки с логотипом');
   });
 
-  it('не трогает раскладку автоматически — латинский текст остаётся латинским', () => {
+  it('не трогает раскладку автоматически - латинский текст остаётся латинским', () => {
     // Автоопределение по доле латинских букв неразличимо от настоящего
-    // английского текста (артикулы, бренды) — поэтому нормализация раскладку
+    // английского текста (артикулы, бренды) - поэтому нормализация раскладку
     // не трогает вовсе, см. convertJcukenLayout ниже.
     expect(normalizeText('Model X200 Pro')).toBe('model x200 pro');
   });
 });
 
 describe('convertJcukenLayout', () => {
-  it('переводит текст, набранный латиницей по ошибке (JCUKEN), в кириллицу — по явному вызову', () => {
+  it('переводит текст, набранный латиницей по ошибке (JCUKEN), в кириллицу - по явному вызову', () => {
     // "заказ" в раскладке ЙЦУКЕН физически набирается как "pfrfp" на латинице.
     expect(convertJcukenLayout('pfrfp')).toBe('заказ');
   });
@@ -60,7 +60,7 @@ describe('extractQuantity', () => {
     expect(result.needsClarification).toBe(true);
   });
 
-  it('без числа в тексте — needs_clarification с причиной', () => {
+  it('без числа в тексте - needs_clarification с причиной', () => {
     const result = extractQuantity('нужны кружки с логотипом');
     expect(result.value).toBeNull();
     expect(result.needsClarification).toBe(true);
@@ -85,7 +85,7 @@ describe('extractBudget', () => {
     expect(result.value).toBe(500_000);
   });
 
-  it('без упоминания бюджета — needs_clarification', () => {
+  it('без упоминания бюджета - needs_clarification', () => {
     const result = extractBudget('нужны кружки к пятнице');
     expect(result.needsClarification).toBe(true);
   });
@@ -119,24 +119,24 @@ describe('extractDeadline', () => {
     expect(result.value).toBe('2026-10-15');
   });
 
-  it('без срока — needs_clarification', () => {
+  it('без срока - needs_clarification', () => {
     const result = extractDeadline('нужны кружки с логотипом', reference);
     expect(result.needsClarification).toBe(true);
   });
 });
 
 describe('stringSimilarity', () => {
-  it('идентичные строки — схожесть 1', () => {
+  it('идентичные строки - схожесть 1', () => {
     expect(stringSimilarity('кружка', 'кружка')).toBe(1);
   });
 
-  it('опечатка в одну букву — выше случайного совпадения, но не идеальная схожесть', () => {
+  it('опечатка в одну букву - выше случайного совпадения, но не идеальная схожесть', () => {
     const sim = stringSimilarity('кружка', 'крушка');
     expect(sim).toBeGreaterThan(0.5);
     expect(sim).toBeLessThan(1);
   });
 
-  it('совершенно разные строки — низкая схожесть', () => {
+  it('совершенно разные строки - низкая схожесть', () => {
     expect(stringSimilarity('кружка', 'экскаватор')).toBeLessThan(0.3);
   });
 });
@@ -154,13 +154,13 @@ describe('matchNomenclature', () => {
     expect(result.needsClarification).toBe(false);
   });
 
-  it('ниже порога 0.72 — needs_clarification, а не молчаливое угадывание', () => {
+  it('ниже порога 0.72 - needs_clarification, а не молчаливое угадывание', () => {
     const result = matchNomenclature('садовая тачка', catalog);
     expect(result.needsClarification).toBe(true);
     expect(result.reason).toBeTruthy();
   });
 
-  it('пустой каталог — needs_clarification без падения', () => {
+  it('пустой каталог - needs_clarification без падения', () => {
     const result = matchNomenclature('кружка', []);
     expect(result.needsClarification).toBe(true);
     expect(result.value).toBeNull();
@@ -177,15 +177,15 @@ describe('resolveAlias', () => {
     expect(resolveAlias('футболки поло', aliases, 'category')).toBe('printing');
   });
 
-  it('ниже порога hits — не подставляет', () => {
+  it('ниже порога hits - не подставляет', () => {
     expect(resolveAlias('редкая фраза', aliases, 'category')).toBeNull();
   });
 
-  it('нет совпадения по тексту — null', () => {
+  it('нет совпадения по тексту - null', () => {
     expect(resolveAlias('что-то ещё', aliases, 'category')).toBeNull();
   });
 
-  it('совпадение есть, но другой kind — null', () => {
+  it('совпадение есть, но другой kind - null', () => {
     expect(resolveAlias('футболки поло', aliases, 'material')).toBeNull();
   });
 });

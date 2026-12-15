@@ -15,12 +15,12 @@ import type { ActionResult } from './order-actions';
 import { loadOrder } from './order-actions';
 
 /**
- * Комиссия по позиции плана — agents.md §7, задача «комиссия платформы».
+ * Комиссия по позиции плана - agents.md §7, задача «комиссия платформы».
  * По умолчанию каждая plan_lines строка получает плоскую ставку из settings
- * (proposePlan(), packages/db/migrations 0012-0014). Здесь — точечная
+ * (proposePlan(), packages/db/migrations 0012-0014). Здесь - точечная
  * правка консьержем в диапазоне 10-15% (объём, сложность исполнения),
  * подсказка на основе прошлых правок (learning_events, тот же приём, что
- * extraction_fix/extraction_aliases в Classification Engine) — подсказка,
+ * extraction_fix/extraction_aliases в Classification Engine) - подсказка,
  * не авто-применение, решение остаётся за человеком.
  */
 
@@ -70,7 +70,7 @@ export async function updatePlanLineCommission(
     return { ok: false, error: 'Только консьерж может менять комиссию по позиции' };
   }
   if (!isValidCommissionPct(pct)) {
-    return { ok: false, error: 'Комиссия по позиции — от 10% до 15%' };
+    return { ok: false, error: 'Комиссия по позиции от 10% до 15%' };
   }
 
   const supabase = await createSupabaseServerClient();
@@ -78,7 +78,7 @@ export async function updatePlanLineCommission(
   const line = await loadPlanLineForUpdate(supabase, planLineId);
   if (!line) return { ok: false, error: 'Позиция плана не найдена' };
 
-  // plan_lines не хранит request_id напрямую, только через plan_id —
+  // plan_lines не хранит request_id напрямую, только через plan_id -
   // loadOrder() ищет по request_id заявки, поэтому сначала берём его у plans.
   const { data: planRow } = await supabase
     .from('plans')
@@ -145,8 +145,8 @@ export async function loadPlanLinesForConcierge(
     const item = Array.isArray(row.request_items) ? row.request_items[0] : row.request_items;
     return {
       id: row.id,
-      name: item?.name ?? '—',
-      category: item?.category ?? '—',
+      name: item?.name ?? '-',
+      category: item?.category ?? '-',
       qty: row.qty,
       unit: item?.unit ?? '',
       supplierLineTotalKzt: row.line_total_kzt,
@@ -158,9 +158,9 @@ export async function loadPlanLinesForConcierge(
 }
 
 /**
- * Подсказка процента по категории — усреднение прошлых правок консьержа
+ * Подсказка процента по категории - усреднение прошлых правок консьержа
  * (learning_events.type='commission_override'), порог образцов и клампинг
- * — в packages/engine/src/commission. Подсказка, не авто-применение.
+ * - в packages/engine/src/commission. Подсказка, не авто-применение.
  */
 export async function loadCommissionSuggestions(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,

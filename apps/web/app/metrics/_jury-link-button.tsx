@@ -7,7 +7,7 @@ import { generateJuryLink } from '../lib/actions/metrics-actions';
 
 /**
  * Ссылка для жюри без входа (agents.md §9). URL собирается на клиенте
- * (`window.location.origin`) — тот же приём, что и `_share-order-button.tsx`:
+ * (`window.location.origin`) - тот же приём, что и `_share-order-button.tsx`:
  * сервер не знает, с какого домена его открыли (превью Vercel, локальный
  * dev), а ссылка обязана вести туда же.
  */

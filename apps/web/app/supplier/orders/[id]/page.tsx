@@ -51,7 +51,7 @@ export default async function SupplierOrderPage({ params }: { params: Promise<{ 
           {ORDER_STATE_LABEL[state]}
         </Stamp>
         <h1 className="mt-2 text-2xl font-extrabold text-ink">{request?.title ?? 'Заказ'}</h1>
-        <p className="mt-1 text-sm text-muted">Покупатель: {company?.name ?? '—'}</p>
+        <p className="mt-1 text-sm text-muted">Покупатель: {company?.name ?? '-'}</p>
       </Reveal>
 
       <Reveal className="mt-6" from="up">

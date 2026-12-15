@@ -47,7 +47,7 @@ describe('actionFailure', () => {
     expect(result.error).toBe('Доступно только владельцу компании');
   });
 
-  it('авторский RAISE с ERRCODE 23514 — бизнес-отказ, а текст самого Postgres о CHECK — нет', () => {
+  it('авторский RAISE с ERRCODE 23514 - бизнес-отказ, а текст самого Postgres о CHECK - нет', () => {
     expect(actionFailure('x', pgError('23514', 'Нужна причина')).code).toBe('rejected');
     const raw = actionFailure(
       'x',
@@ -104,7 +104,7 @@ describe('actionFailure', () => {
     expect(result.error).not.toContain('fetch failed');
   });
 
-  it('пустая ошибка при отсутствующей строке — это результат, а не сбой', () => {
+  it('пустая ошибка при отсутствующей строке - это результат, а не сбой', () => {
     expect(actionFailure('request.load', null, 'Запрос не найден')).toEqual({
       ok: false,
       code: 'failed',
@@ -130,7 +130,7 @@ describe('actionFailure', () => {
 });
 
 describe('classifyError', () => {
-  it('PGRST116 — запись не найдена', () => {
+  it('PGRST116 - запись не найдена', () => {
     expect(
       classifyError(pgError('PGRST116', 'JSON object requested, multiple (or no) rows returned'))
         .code,

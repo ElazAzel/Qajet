@@ -11,10 +11,10 @@ import {
 } from '../lib/motion';
 
 /**
- * СЦЕНАРИЙ ПУТИ ПОКУПАТЕЛЯ. Все ключевые кадры — здесь.
+ * СЦЕНАРИЙ ПУТИ ПОКУПАТЕЛЯ. Все ключевые кадры - здесь.
  *
  * Кадры локальные: 0 = начало сцены Journey (см. TIMING в MainSequence).
- * Раскладка страниц (A_LAYOUT, B_LAYOUT, C_LAYOUT) — в координатах основной
+ * Раскладка страниц (A_LAYOUT, B_LAYOUT, C_LAYOUT) - в координатах основной
  * области продукта (правее сайдбара, ниже хедера). Из неё же считаются
  * точки кликов и фокус камеры, поэтому правка раскладки двигает курсор
  * и камеру вместе с кнопками.
@@ -92,7 +92,7 @@ export const J = {
 } as const;
 
 // Подписи шагов ролика: появление, уход и место. Внизу слева по умолчанию;
-// наверху — там, где кнопка клика оказывается у нижнего края кадра.
+// наверху - там, где кнопка клика оказывается у нижнего края кадра.
 export const CAPTION_TIMES = {
   describe: { start: 40, end: 120, top: false },
   autofill: { start: 130, end: 232, top: false },
@@ -248,7 +248,7 @@ export const B_LAYOUT = {
 export const statusCardHeight = (headlineLines: number, rows: number, action: boolean): number =>
   20 + headlineLines * 20 + 12 + rows * 27 + (rows - 1) * 8 + (action ? 56 : 0) + 20;
 
-// Прокрутка страницы B: к карточке плана, а в финале — к документам.
+// Прокрутка страницы B: к карточке плана, а в финале - к документам.
 export const B_SCROLL_PLAN = 549;
 export const B_SCROLL_DOCS = 800;
 export const scrollB = (frame: number): number => {
@@ -352,7 +352,7 @@ export const CAMERA_KEYS: readonly CameraKey[] = [
   { frame: J.aTitleTypeEnd, ...aTitle, zoom: 1.8 },
   { frame: J.aClickSubmit - 4, ...aSubmit, zoom: 1.6, ease: 'whip' },
   { frame: J.routeB, ...aSubmit, zoom: 1.62 },
-  // B: статус закупки крупно — таймлапс стадий.
+  // B: статус закупки крупно - таймлапс стадий.
   { frame: J.routeB + 14, ...bStatus, zoom: 1.7, ease: 'whip' },
   { frame: J.bScrollStart, ...bStatus, zoom: 1.9 },
   // Отъезд к плану и вариантам.
@@ -360,14 +360,14 @@ export const CAMERA_KEYS: readonly CameraKey[] = [
   { frame: J.barsZoomOut + 10, ...bPlan, zoom: 1.46 },
   { frame: J.bClickConfirm - 4, ...bCta, zoom: 1.75, ease: 'inOut' },
   { frame: J.routeC, ...bCta, zoom: 1.78 },
-  // C: подтверждение — сумма и кнопка.
+  // C: подтверждение - сумма и кнопка.
   { frame: J.routeC + 8, ...cTop, zoom: 1.35, ease: 'inOut' },
   { frame: J.cScroll1Start, ...cTop, zoom: 1.38 },
   { frame: J.cScroll1End + 2, ...cCost, zoom: 2.05, ease: 'whip' },
   { frame: J.cScroll2Start, ...cCost, zoom: 2.1 },
   { frame: J.cScroll2End, ...cCta, zoom: 1.7, ease: 'inOut' },
   { frame: J.routeD, ...cCta, zoom: 1.72 },
-  // D: исполнение — снова статус, потом документы.
+  // D: исполнение - снова статус, потом документы.
   { frame: J.routeD + 12, ...dStatus, zoom: 1.8, ease: 'whip' },
   { frame: J.dScrollStart, ...dStatus, zoom: 1.85 },
   { frame: J.dScrollEnd, ...dDocs, zoom: 1.5, ease: 'inOut' },

@@ -1,7 +1,7 @@
-# Self-hosted Supabase Auth/REST — оверлей поверх docker-compose.yml
+# Self-hosted Supabase Auth/REST - оверлей поверх docker-compose.yml
 # (agents.md фаза 8, docs/decisions/0008-self-hosted-supabase-minimal-services.md,
 # docs/runbook-migration.md §3, вариант 2). НЕ запущен и не проверен живым
-# `docker compose up` в сессии, где это написано — Docker-демон недоступен
+# `docker compose up` в сессии, где это написано - Docker-демон недоступен
 # в песочнице разработки (см. ADR-0008). Написано и подготовлено к первому
 # реальному прогону, честно помечено как такое, не как «готово».
 #
@@ -9,24 +9,24 @@
 #   docker compose -f docker-compose.yml -f docker-compose.supabase.yml up -d
 #
 # Обязательно перед первым запуском (см. .env.docker.example):
-#   1. POSTGRES_USER=postgres и POSTGRES_DB=postgres в .env — supabase/postgres
+#   1. POSTGRES_USER=postgres и POSTGRES_DB=postgres в .env - supabase/postgres
 #      и его bootstrap-скрипты (docker/supabase-init/) жёстко рассчитаны на
 #      суперпользователя и базу данных с этими именами, не на кастомные.
-#   2. JWT_SECRET — минимум 32 случайных символа (`openssl rand -base64 32`).
-#   3. ANON_KEY/SERVICE_ROLE_KEY — сгенерировать через
+#   2. JWT_SECRET - минимум 32 случайных символа (`openssl rand -base64 32`).
+#   3. ANON_KEY/SERVICE_ROLE_KEY - сгенерировать через
 #      `JWT_SECRET=<тот же секрет> node docker/supabase-init/generate-keys.mjs`,
 #      скопировать вывод в .env.
 #
-# Порядок запуска и почему: postgres (образ supabase/postgres — уже несёт
+# Порядок запуска и почему: postgres (образ supabase/postgres - уже несёт
 # схему auth/её SQL-функции auth.uid()/auth.role() из СВОЕЙ собственной
 # инициализации, не из docker/supabase-init/) → auth дожидается своего
-# healthcheck (GoTrue проводит СОБСТВЕННУЮ миграцию схемы auth — создаёт
+# healthcheck (GoTrue проводит СОБСТВЕННУЮ миграцию схемы auth - создаёт
 # auth.users и другие таблицы конкретно под свою версию) → только после
 # этого имеет смысл гонять `pnpm --filter @qajet/db db:migrate` (наши RLS-
 # политики ссылаются на auth.uid()/auth.role(), это готово раньше, но
-# дожидаться healthy auth перед миграцией — простое и надёжное правило,
+# дожидаться healthy auth перед миграцией - простое и надёжное правило,
 # не полагающееся на то, что именно уже готово в схеме auth конкретно на
-# момент миграции) → rest/gateway — последними, PostgREST должен увидеть
+# момент миграции) → rest/gateway - последними, PostgREST должен увидеть
 # уже готовую схему `public`.
 
 services:
@@ -90,7 +90,7 @@ services:
       GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: 'false'
       GOTRUE_MAILER_AUTOCONFIRM: ${ENABLE_EMAIL_AUTOCONFIRM:-false}
 
-      # SMTP пуст по умолчанию — деградирует без писем (подтверждение
+      # SMTP пуст по умолчанию - деградирует без писем (подтверждение
       # регистрации/сброс пароля не уйдут), та же конвенция «опционально,
       # деградирует», что у RESEND_API_KEY в основном docker-compose.yml.
       GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_ADMIN_EMAIL:-}
@@ -132,8 +132,8 @@ services:
     ports:
       - '${SUPABASE_GATEWAY_PORT:-8000}:8000'
     environment:
-      ANON_KEY: ${ANON_KEY:?задайте ANON_KEY в .env — см. docker/supabase-init/generate-keys.mjs}
-      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:?задайте SERVICE_ROLE_KEY в .env — см. docker/supabase-init/generate-keys.mjs}
+      ANON_KEY: ${ANON_KEY:?задайте ANON_KEY в .env - см. docker/supabase-init/generate-keys.mjs}
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:?задайте SERVICE_ROLE_KEY в .env - см. docker/supabase-init/generate-keys.mjs}
     volumes:
       - ./docker/supabase-gateway/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
     healthcheck:

@@ -152,7 +152,7 @@ const UPLOAD_INTENT_TTL_SECONDS = 60 * 60;
 /**
  * Подписанное сервером «намерение загрузки»: после того как браузер положил
  * файл в Storage, сервер доверяет только этим полям, а не тому, что пришлёт
- * клиент на втором шаге. Без таблицы и миграции — HMAC тем же примитивом,
+ * клиент на втором шаге. Без таблицы и миграции - HMAC тем же примитивом,
  * что ссылки для жюри и RFQ.
  */
 interface UploadIntent {
@@ -175,7 +175,7 @@ export interface AttachmentUploadInput {
 }
 
 /**
- * Шаг 1 из 2. Файл сюда не передаётся — только его имя, тип и размер. Всё,
+ * Шаг 1 из 2. Файл сюда не передаётся - только его имя, тип и размер. Всё,
  * что можно проверить до загрузки, проверяется здесь, чтобы не гонять 10 МБ
  * ради отказа.
  */
@@ -248,7 +248,7 @@ export async function finishAttachmentUpload(
   const user = await requireCurrentUser();
   const intent = verifySignedLink<UploadIntent>(intentToken, UPLOAD_SCOPE);
   if (!intent || intent.userId !== user.id || !intent.objectKey.startsWith(`${user.id}/`)) {
-    return { ok: false, code: 'forbidden', error: 'Загрузка устарела — выберите файл ещё раз' };
+    return { ok: false, code: 'forbidden', error: 'Загрузка устарела. Выберите файл ещё раз' };
   }
 
   const supabase = await createSupabaseServerClient();
@@ -263,7 +263,7 @@ export async function finishAttachmentUpload(
   const storage = await storageForUpload();
   const stored = await storage.stat(intent.objectKey).catch(() => null);
   if (!stored) {
-    return { ok: false, error: 'Файл не дошёл до хранилища — попробуйте ещё раз' };
+    return { ok: false, error: 'Файл не дошёл до хранилища. Попробуйте ещё раз' };
   }
   if (
     stored.size <= 0 ||

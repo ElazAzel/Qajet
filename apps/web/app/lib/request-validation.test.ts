@@ -47,7 +47,7 @@ describe('firstFieldWithError', () => {
 });
 
 describe('isDeadlineInPast', () => {
-  it('считает сегодняшнюю дату по Алматы допустимой, вчерашнюю — нет', () => {
+  it('считает сегодняшнюю дату по Алматы допустимой, вчерашнюю - нет', () => {
     // 2026-09-19 22:00 UTC = 2026-09-20 03:00 в Алматы
     const now = new Date('2026-09-19T22:00:00Z');
     expect(isDeadlineInPast('2026-09-20', now)).toBe(false);

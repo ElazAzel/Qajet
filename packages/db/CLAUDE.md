@@ -1,4 +1,4 @@
-# packages/db — database rules
+# packages/db - database rules
 
 @../../agents.md
 
@@ -37,13 +37,13 @@ Non-negotiable tenant boundaries:
 Any new or changed `SECURITY DEFINER` function must record all of:
 
 1. Why `SECURITY DEFINER` is required and why `SECURITY INVOKER` will not do.
-2. Who may `EXECUTE` — and an explicit `REVOKE` for everyone else.
+2. Who may `EXECUTE` - and an explicit `REVOKE` for everyone else.
 3. The authorization check performed **inside the body**, before any write.
 4. `SET search_path = ''` (empty, not `public`), with every reference schema-qualified.
 5. A PostgreSQL-backed test proving an unauthorized caller is rejected.
 
 Current state: all callable `SECURITY DEFINER` functions are `search_path`-pinned.
-Four are intentionally executable by `anon` — the token-gated public RFQ endpoints
+Four are intentionally executable by `anon` - the token-gated public RFQ endpoints
 (`get_rfq_quick_response`, `quick_respond_rfq_public`, `decline_rfq_public`,
 `submit_rfq_public`). Each validates token, deadline and active supplier in-body.
 
@@ -59,7 +59,7 @@ test fails if it is forgotten.
 ## Transactions and concurrency
 
 - Assume double-clicks, retries, multiple tabs, and interrupted networks. Use
-  database invariants — unique keys, guards, `FOR UPDATE` — not UI debouncing.
+  database invariants - unique keys, guards, `FOR UPDATE` - not UI debouncing.
 - Take row locks in a consistent order. Lock the row you are about to change
   before you read the value you will branch on.
 - Idempotency belongs to a key stored in the database, not to application memory.
@@ -74,7 +74,7 @@ pnpm --filter @qajet/db test:rls   # requires DATABASE_URL
 ```
 
 `DATABASE_URL` must name an explicitly local or test database. Root `pnpm test`
-silently skips this suite when the variable is unset — a green `pnpm test` without
+silently skips this suite when the variable is unset - a green `pnpm test` without
 a database proves nothing about RLS.
 
 **Never run migrations or tests against production.**

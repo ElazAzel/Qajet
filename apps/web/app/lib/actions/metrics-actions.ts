@@ -10,7 +10,7 @@ export interface GenerateJuryLinkResult {
   error?: string;
 }
 
-/** Только админ может выпустить ссылку для жюри — та же роль, что уже видит /metrics под своей сессией. */
+/** Только админ может выпустить ссылку для жюри - та же роль, что уже видит /metrics под своей сессией. */
 export async function generateJuryLink(): Promise<GenerateJuryLinkResult> {
   const user = await requireCurrentUser();
   if (user.role !== 'admin') {

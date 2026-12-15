@@ -14,12 +14,12 @@ import { id, timestamps } from './_columns.js';
 import { currentRoleSubquery } from './identity.js';
 
 /**
- * Dev-first очередь исходящих уведомлений — agents.md §2 и §10.
+ * Dev-first очередь исходящих уведомлений - agents.md §2 и §10.
  *
  * В development сообщение фиксируется здесь вместо обязательного Resend.
  * Позже worker может забрать pending-строки и отправить их через адаптер,
  * не меняя бизнес-действия. Клиенты не могут читать или отравлять очередь:
- * Обычные сообщения доступны staff; одноразовые приглашения owner — только
+ * Обычные сообщения доступны staff; одноразовые приглашения owner - только
  * admin и service_role, поскольку тело и payload содержат Auth-ссылку.
  */
 export const outbox = pgTable(

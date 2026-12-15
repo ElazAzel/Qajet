@@ -37,7 +37,7 @@ export function PlanAlternativeSelector({
               </p>
               <p className="mt-1 text-lg font-extrabold text-ink">{formatKzt(plan.totalKzt)}</p>
               <p className="mt-1 text-micro text-muted">
-                Доставка {formatKzt(plan.deliveryKzt)} · запас {plan.slackDays ?? '—'} дн.
+                Доставка {formatKzt(plan.deliveryKzt)} · запас {plan.slackDays ?? '-'} дн.
               </p>
               {plan.supplierRebateKzt > 0 && (
                 <p className="mt-1 text-micro text-muted">

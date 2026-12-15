@@ -4,7 +4,7 @@ import { loadThreadHistory } from './data/thread-history';
 import { threadTitle } from './thread-title';
 
 /**
- * Переписка покупателя с QAJET по заказам — `threads`/`messages`
+ * Переписка покупателя с QAJET по заказам - `threads`/`messages`
  * (agents.md §5), только `kind='buyer'`. §10 «Покупатель»: личность
  * исполнителя не раскрывается, покупатель переписывается с QAJET, а не с
  * компанией-исполнителем, поэтому автор сообщения показывается как «вы»
@@ -12,7 +12,7 @@ import { threadTitle } from './thread-title';
  *
  * Треды `internal` и `supplier` сюда не попадают вообще: их отсекает RLS
  * (`threads_select_buyer` пускает покупателя только к `kind='buyer'`), а не
- * фильтр в этом запросе — здесь `.eq('kind', 'buyer')` стоит ради ясности
+ * фильтр в этом запросе - здесь `.eq('kind', 'buyer')` стоит ради ясности
  * запроса, но защита не на нём.
  *
  * До этой правки экран показывал пять зашитых в файл переписок с
@@ -45,7 +45,7 @@ export interface ThreadAttachment {
 
 /**
  * PostgREST отдаёт вложенные связи то объектом, то массивом в зависимости
- * от кардинальности, и типизация клиента это отражает — распаковываем оба
+ * от кардинальности, и типизация клиента это отражает - распаковываем оба
  * случая, а не приводим силой.
  */
 type Nested<T> = T | T[] | null | undefined;
@@ -63,7 +63,7 @@ function unwrap<T>(value: Nested<T>): T | undefined {
 
 function titleOf(row: ThreadRow): string {
   // Беседа начинается по заявке и продолжается по заказу. Пока заказа нет,
-  // связь через orders пуста — и раньше строка называлась просто «Заказ»,
+  // связь через orders пуста - и раньше строка называлась просто «Заказ»,
   // из-за чего весь список выглядел одинаково (аудит F5).
   return threadTitle({
     orderRequestTitle: unwrap(unwrap(row.orders)?.requests)?.title,

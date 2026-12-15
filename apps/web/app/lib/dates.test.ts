@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { almatyToday, formatDate, formatDateTime, NUMERIC_DATE, NUMERIC_DATE_TIME } from './dates';
 
 /**
- * Сервер Vercel живёт в UTC, а Алматы — UTC+5: срок 25 сентября в 20:00 UTC — это
+ * Сервер Vercel живёт в UTC, а Алматы - UTC+5: срок 25 сентября в 20:00 UTC - это
  * уже 26 сентября у пользователя. Запускать с `TZ=UTC`, чтобы воспроизвести сервер.
  */
 describe('formatDate', () => {
@@ -23,9 +23,9 @@ describe('formatDate', () => {
   });
 
   it('shows a dash when there is no usable date', () => {
-    expect(formatDate(null)).toBe('—');
-    expect(formatDate(undefined)).toBe('—');
-    expect(formatDate('not a date')).toBe('—');
+    expect(formatDate(null)).toBe('-');
+    expect(formatDate(undefined)).toBe('-');
+    expect(formatDate('not a date')).toBe('-');
   });
 });
 
@@ -36,8 +36,8 @@ describe('formatDateTime', () => {
   });
 
   it('shows a dash when there is no usable date', () => {
-    expect(formatDateTime(null)).toBe('—');
-    expect(formatDateTime('not a date')).toBe('—');
+    expect(formatDateTime(null)).toBe('-');
+    expect(formatDateTime('not a date')).toBe('-');
   });
 });
 

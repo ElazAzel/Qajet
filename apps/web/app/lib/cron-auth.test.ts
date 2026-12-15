@@ -7,7 +7,7 @@ const request = (authorization?: string) =>
   });
 
 describe('isCronAuthorized', () => {
-  it('закрыто, когда секрет не задан — в любом окружении', () => {
+  it('закрыто, когда секрет не задан - в любом окружении', () => {
     expect(isCronAuthorized(request('Bearer anything'), undefined)).toBe(false);
     expect(isCronAuthorized(request(), '')).toBe(false);
     expect(isCronAuthorized(request('Bearer '), '   ')).toBe(false);

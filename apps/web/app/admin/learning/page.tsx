@@ -15,8 +15,8 @@ import { pluralizeRu } from '../../lib/pluralize';
 import { ExplorationChart, LeadtimeChart, MapeMarginChart } from './_charts';
 
 /**
- * «Как система учится» — agents.md §8G, §10: обязан быть реальным экраном
- * на реальных данных сида, не картинкой. Источник — model_snapshots
+ * «Как система учится» - agents.md §8G, §10: обязан быть реальным экраном
+ * на реальных данных сида, не картинкой. Источник - model_snapshots
  * (пишутся при recalibrate()) и rfqs.is_exploration.
  */
 export default async function AdminLearningPage() {
@@ -49,7 +49,7 @@ export default async function AdminLearningPage() {
       <Reveal>
         <h1 className="text-2xl font-extrabold text-ink">Как система учится</h1>
         <p className="mt-1.5 text-sm text-muted">
-          {estimator.length} прогонов recalibrate() за {estimator.length} мес. — из model_snapshots,
+          {estimator.length} прогонов recalibrate() за {estimator.length} мес. - из model_snapshots,
           не нарисовано.
         </p>
       </Reveal>
@@ -76,7 +76,7 @@ export default async function AdminLearningPage() {
           value={latestEstimator ? `${latestEstimator.avgMarginPct.toFixed(1)}%` : 'нет данных'}
           note={
             firstEstimator
-              ? `было ${firstEstimator.avgMarginPct.toFixed(1)}% — запас снижается по мере накопления истории`
+              ? `было ${firstEstimator.avgMarginPct.toFixed(1)}% - запас снижается по мере накопления истории`
               : ''
           }
         />
@@ -104,7 +104,7 @@ export default async function AdminLearningPage() {
           <p className="mt-2 text-fine text-muted">
             Веса пересчитываются при каждом закрытом заказе и сохраняются, но в рассылку RFQ
             попадают только после порога: один заказ даёт наблюдение на каждый разосланный запрос,
-            почти все они — проигрыши, и ранняя модель смещается вниз. Оценка цены и прогноз срока
+            почти все они - проигрыши, и ранняя модель смещается вниз. Оценка цены и прогноз срока
             уточняются с первых заказов.
           </p>
         </Card>
@@ -114,7 +114,7 @@ export default async function AdminLearningPage() {
         <Card>
           <h3 className="text-base font-bold text-ink">MAPE калькулятора и средний запас</h3>
           <p className="mt-1 text-fine text-muted">
-            MAPE — средняя ошибка оценки по категориям, где уже есть история наблюдений. Запас —
+            MAPE - средняя ошибка оценки по категориям, где уже есть история наблюдений. Запас -
             P80-квантиль ошибки, который движок закладывает сверх точечной оценки; он снижается по
             мере роста числа наблюдений на товар.
           </p>
@@ -133,7 +133,7 @@ export default async function AdminLearningPage() {
           <Card>
             <h3 className="text-base font-bold text-ink">Поставщики с историей срока поставки</h3>
             <p className="mt-1 text-fine text-muted">
-              leadtime.predictAfterQuote() сдвигает прогноз к 1.0 при малой выборке — чем больше
+              leadtime.predictAfterQuote() сдвигает прогноз к 1.0 при малой выборке - чем больше
               поставщиков с накопленной историей, тем точнее slack_days в сравнении вариантов.
             </p>
             {leadtime.length > 0 ? (
@@ -153,7 +153,7 @@ export default async function AdminLearningPage() {
             </h3>
             <p className="mt-1 text-fine text-muted">
               Thompson sampling иногда осознанно приглашает поставщика без истории вместо
-              проверенного лидера — так матчер собирает данные о новых компаниях, а не застревает на
+              проверенного лидера - так матчер собирает данные о новых компаниях, а не застревает на
               первых лидерах навсегда.
             </p>
             {exploration.length > 0 ? (
@@ -194,7 +194,7 @@ export default async function AdminLearningPage() {
               ))}
             </ul>
           ) : (
-            <EmptyNote text="Пока нет ни одного алиаса — появится после первого исправления категории консьержем." />
+            <EmptyNote text="Пока нет ни одного алиаса - появится после первого исправления категории консьержем." />
           )}
         </Card>
       </Reveal>
@@ -203,7 +203,7 @@ export default async function AdminLearningPage() {
         <Card>
           <h3 className="text-base font-bold text-ink">Комиссия по категориям</h3>
           <p className="mt-1 text-fine text-muted">
-            {commissionPolicyNote()} Здесь — усреднение прошлых правок по категории
+            {commissionPolicyNote()} Здесь - усреднение прошлых правок по категории
             (learning_events): подсказка появляется после 3 похожих решений и применяется только
             вручную.
           </p>
@@ -225,7 +225,7 @@ export default async function AdminLearningPage() {
               ))}
             </ul>
           ) : (
-            <EmptyNote text="Пока нет подсказки ни по одной категории — появится после 3 правок комиссии консьержем в одной категории." />
+            <EmptyNote text="Пока нет подсказки ни по одной категории - появится после 3 правок комиссии консьержем в одной категории." />
           )}
         </Card>
       </Reveal>

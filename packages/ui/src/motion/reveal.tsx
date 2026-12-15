@@ -5,9 +5,9 @@ import { createContext, type ReactNode, useContext } from 'react';
 import { duration, easing, seconds, staggerStep } from './tokens';
 
 /**
- * Reveal и Stagger — появление блоков и строк.
+ * Reveal и Stagger - появление блоков и строк.
  *
- * Анимируются только opacity и transform (§12). Смещение маленькое: 6px —
+ * Анимируются только opacity и transform (§12). Смещение маленькое: 6px -
  * это «лист лёг на стол», а не «карточка прилетела». Большие сдвиги и
  * масштабирование при появлении читаются как шаблон.
  *
@@ -17,7 +17,7 @@ import { duration, easing, seconds, staggerStep } from './tokens';
 
 const StaggerIndexContext = createContext<number | null>(null);
 
-/** Смещения появления — 6px, «лист лёг на стол». Общие с ScrollReveal. */
+/** Смещения появления - 6px, «лист лёг на стол». Общие с ScrollReveal. */
 export const revealShift = {
   up: { y: 6, x: 0 },
   down: { y: -6, x: 0 },
@@ -64,13 +64,13 @@ export interface StaggerProps {
   /** Номер, с которого начинается отсчёт. Нужен при склейке нескольких групп. */
   startIndex?: number;
   className?: string;
-  /** Тег контейнера: список строк ведомости — это ul или tbody, а не div. */
+  /** Тег контейнера: список строк ведомости - это ul или tbody, а не div. */
   as?: 'div' | 'ul' | 'ol' | 'tbody';
 }
 
 /**
  * Раздаёт детям порядковые номера, чтобы задержки считались один раз
- * и в одном месте. Родитель не анимируется сам — иначе трансформация
+ * и в одном месте. Родитель не анимируется сам - иначе трансформация
  * контейнера ломает position: sticky у заголовков таблиц.
  */
 export function Stagger({ children, startIndex = 0, className, as = 'div' }: StaggerProps) {
@@ -80,7 +80,7 @@ export function Stagger({ children, startIndex = 0, className, as = 'div' }: Sta
       {children.map((child, i) => (
         <StaggerIndexContext.Provider
           // Порядок детей в оркестрованной сцене фиксирован разметкой,
-          // поэтому индекс здесь — стабильный ключ.
+          // поэтому индекс здесь - стабильный ключ.
           // biome-ignore lint/suspicious/noArrayIndexKey: позиция и есть идентичность
           key={i}
           value={startIndex + i}
@@ -92,7 +92,7 @@ export function Stagger({ children, startIndex = 0, className, as = 'div' }: Sta
   );
 }
 
-/** Длительность полной сцены — нужна, чтобы e2e не гадал с таймаутами. */
+/** Длительность полной сцены - нужна, чтобы e2e не гадал с таймаутами. */
 export function sceneDurationMs(itemCount: number): number {
   return duration.base + Math.max(0, itemCount - 1) * staggerStep * 1000;
 }

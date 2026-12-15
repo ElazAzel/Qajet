@@ -20,7 +20,7 @@ import { orders, plans, requests } from './procurement.js';
 const staffOnly = sql`${currentRoleSubquery} in ('concierge', 'admin')`;
 
 /**
- * Треды переписки — agents.md §5, §3.5: «Консьерж видит заказ целиком со
+ * Треды переписки - agents.md §5, §3.5: «Консьерж видит заказ целиком со
  * всеми тредами. Внутренние заметки видны только сотрудникам QAJET.»
  * `kind = 'internal'` физически недоступен покупателю/поставщику через RLS,
  * а не скрывается только в интерфейсе.
@@ -128,7 +128,7 @@ export const messages = pgTable(
     check('messages_body_valid', sql`length(trim(${t.body})) between 1 and 10000`),
     index('messages_thread_id_idx').on(t.threadId),
     index('messages_author_user_id_idx').on(t.authorUserId),
-    // Видимость сообщения полностью наследуется от видимости треда —
+    // Видимость сообщения полностью наследуется от видимости треда -
     // отдельной политики «своё сообщение» не нужно, доступ к треду уже
     // означает доступ ко всей его истории (agents.md §3: история не режется).
     pgPolicy('messages_select_via_thread', {
@@ -160,7 +160,7 @@ export const messages = pgTable(
   ],
 ).enableRLS();
 
-/** Последняя прочитанная точка треда — один timestamp на пользователя, без
+/** Последняя прочитанная точка треда - один timestamp на пользователя, без
  * массового флага read на каждом сообщении. RLS наследует видимость самого
  * треда и не позволяет отмечать чужую переписку прочитанной. */
 export const threadReads = pgTable(
@@ -307,7 +307,7 @@ export const attachments = pgTable(
       to: authenticatedRole,
       // Покупатель видит только файлы своей компании и документы QAJET.
       // Файлы поставщиков раскрыли бы личность исполнителя (ADR-0009), а
-      // `supplier_invoice` — ещё и его цену, даже если его приложил консьерж.
+      // `supplier_invoice` - ещё и его цену, даже если его приложил консьерж.
       using: sql`${t.kind} <> 'supplier_invoice' and exists (
         select 1 from ${companies} c where c.id = ${currentCompanyIdSubquery} and c.type = 'buyer'
       ) and (

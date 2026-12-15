@@ -9,7 +9,7 @@ import {
 } from './recalibrate.js';
 
 describe('recalibrateEstimators', () => {
-  it('запас снижается по мере накопления истории — не магическая константа', () => {
+  it('запас снижается по мере накопления истории - не магическая константа', () => {
     const early = recalibrateEstimators([
       { category: 'merch', observations: [], relativeErrors: [0.1, 0.2] },
     ])[0];
@@ -27,7 +27,7 @@ describe('recalibrateEstimators', () => {
     expect(mature?.nSamples).toBe(100);
   });
 
-  it('без истории — стартовый запас 25%, регрессия не строится', () => {
+  it('без истории - стартовый запас 25%, регрессия не строится', () => {
     const result = recalibrateEstimators([
       { category: 'new-category', observations: [], relativeErrors: [] },
     ])[0];
@@ -51,7 +51,7 @@ describe('recalibrateEstimators', () => {
     expect(result?.regression?.b).toBeLessThan(0); // цена падает с тиражом
   });
 
-  it('MAPE — среднее абсолютных относительных ошибок', () => {
+  it('MAPE - среднее абсолютных относительных ошибок', () => {
     const result = recalibrateEstimators([
       { category: 'merch', observations: [], relativeErrors: [0.1, -0.3, 0.2] },
     ])[0];
@@ -115,7 +115,7 @@ describe('recalibrateSupplierStats', () => {
     expect(result.avgBuyerScore).toBeCloseTo(4.5, 5);
   });
 
-  it('без заказов — нулевые ставки, без деления на ноль', () => {
+  it('без заказов - нулевые ставки, без деления на ноль', () => {
     const result = recalibrateSupplierStats([]);
     expect(result).toEqual({
       ordersTotal: 0,
@@ -126,7 +126,7 @@ describe('recalibrateSupplierStats', () => {
   });
 });
 
-describe('recalibrate — полный прогон', () => {
+describe('recalibrate - полный прогон', () => {
   it('собирает снимок по всем моделям сразу, с датой прогона', () => {
     const result = recalibrate({
       estimatorHistories: [{ category: 'merch', observations: [], relativeErrors: [0.1] }],

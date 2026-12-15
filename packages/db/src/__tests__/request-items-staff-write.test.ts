@@ -4,20 +4,20 @@ import { describe, expect, it } from 'vitest';
 /**
  * Изоляция write-политик, добавленных вместе с Classification Engine
  * (agents.md §8A, волна 1 шаг 3): консьерж может править request_items и
- * писать learning_events/extraction_aliases, покупатель — нет. Тот же
+ * писать learning_events/extraction_aliases, покупатель - нет. Тот же
  * приём impersonation через request.jwt.claims, что и
- * supplier-isolation.test.ts — единственный способ реально проверить RLS,
+ * supplier-isolation.test.ts - единственный способ реально проверить RLS,
  * а не то, что приложение САМО решило не делать запрещённый запрос.
  *
- * `set_config(..., true)` — LOCAL, живёт только до конца ТЕКУЩЕЙ
+ * `set_config(..., true)` - LOCAL, живёт только до конца ТЕКУЩЕЙ
  * транзакции. Без явного sql.begin() каждый отдельный тег-вызов
- * postgres.js — своя отдельная неявная транзакция: auth.uid() снова null
+ * postgres.js - своя отдельная неявная транзакция: auth.uid() снова null
  * уже на следующем запросе, RLS молча откатывается к «анонимной» сессии.
  * Тот же приём, что уже есть в packages/pd/src/postgres-backend.ts
- * (комментарий там же) — set_config и все запросы под ним обязаны жить
+ * (комментарий там же) - set_config и все запросы под ним обязаны жить
  * в одном tx.
  *
- * Требует DATABASE_URL — см. supplier-isolation.test.ts.
+ * Требует DATABASE_URL - см. supplier-isolation.test.ts.
  */
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -51,7 +51,7 @@ async function insertAuthUser(admin: postgres.Sql, email: string): Promise<{ id:
 describeIfConfigured(
   'write-политики request_items/learning_events/extraction_aliases (RLS)',
   () => {
-    it('консьерж может править категорию позиции, покупатель — нет', async () => {
+    it('консьерж может править категорию позиции, покупатель - нет', async () => {
       const admin = postgres(DATABASE_URL as string, { prepare: false });
 
       try {

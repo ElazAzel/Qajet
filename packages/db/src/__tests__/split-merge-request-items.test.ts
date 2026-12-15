@@ -3,21 +3,21 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * Dependency Engine (agents.md §8A, волна 1 шаг 6): split_request_item/
- * merge_request_items — SECURITY INVOKER RPC поверх request_items. Явная
- * проверка роли — первая строка каждой функции (см. комментарий в
- * миграции 0011_aromatic_deathstrike.sql) — без неё buyer, вызвав RPC
+ * merge_request_items - SECURITY INVOKER RPC поверх request_items. Явная
+ * проверка роли - первая строка каждой функции (см. комментарий в
+ * миграции 0011_aromatic_deathstrike.sql) - без неё buyer, вызвав RPC
  * напрямую мимо приложения, получил бы наполовину сработавший split:
  * insert новых строк в СВОЮ заявку у него и так разрешён
- * (request_items_insert_buyer_own), а delete исходной — нет, что
+ * (request_items_insert_buyer_own), а delete исходной - нет, что
  * оставляло бы дубликаты вместо чистого отказа. Тест проверяет именно
  * это: buyer не получает ни новых строк, ни удаления исходной.
  *
- * `set_config(..., true)` — LOCAL, требует sql.begin() в одной
- * транзакции с последующими запросами — тот же приём и та же на практике
+ * `set_config(..., true)` - LOCAL, требует sql.begin() в одной
+ * транзакции с последующими запросами - тот же приём и та же на практике
  * найденная ошибка (P1 в supplier-isolation.test.ts), что и в остальных
  * RLS-тестах этого пакета.
  *
- * Требует DATABASE_URL — см. supplier-isolation.test.ts.
+ * Требует DATABASE_URL - см. supplier-isolation.test.ts.
  */
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -49,7 +49,7 @@ async function insertAuthUser(admin: postgres.Sql, email: string): Promise<{ id:
 }
 
 describeIfConfigured('split_request_item/merge_request_items (RLS)', () => {
-  it('консьерж может разделить и объединить позицию, покупатель — нет', async () => {
+  it('консьерж может разделить и объединить позицию, покупатель - нет', async () => {
     const admin = postgres(DATABASE_URL as string, { prepare: false });
 
     try {
@@ -94,7 +94,7 @@ describeIfConfigured('split_request_item/merge_request_items (RLS)', () => {
       });
 
       // Не JSON.stringify: postgres.js сам сериализует параметр под
-      // ::jsonb (types.js — serialize: x => JSON.stringify(x)) — заранее
+      // ::jsonb (types.js - serialize: x => JSON.stringify(x)) - заранее
       // застрингованное значение задваивает кодирование и превращает
       // jsonb-массив в jsonb-строку, split_request_item тогда падает на
       // собственной проверке jsonb_typeof(p_parts) <> 'array'. Поймано
@@ -107,7 +107,7 @@ describeIfConfigured('split_request_item/merge_request_items (RLS)', () => {
 
       let splitIds: string[] = [];
       try {
-        // Покупатель не может вызвать RPC на своей же позиции — ни новых
+        // Покупатель не может вызвать RPC на своей же позиции - ни новых
         // строк, ни удаления исходной (см. комментарий в шапке файла).
         const buyerSplit = await asBuyer
           .begin(async (tx) => {
@@ -149,9 +149,9 @@ describeIfConfigured('split_request_item/merge_request_items (RLS)', () => {
           `,
         ).toHaveLength(1);
 
-        // Консьерж — split проходит: исходная позиция удаляется, вместо
+        // Консьерж - split проходит: исходная позиция удаляется, вместо
         // неё 2 новые с needs_clarification=true (Completeness Engine,
-        // шаг 1 волны — новые строки требуют подтверждения).
+        // шаг 1 волны - новые строки требуют подтверждения).
         const conciergeSplit = await asConcierge.begin(async (tx) => {
           await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: authConcierge.id, role: 'authenticated' })}, true)`;
           return tx<{ id: string; name: string; qty: number; needs_clarification: boolean }[]>`
@@ -167,7 +167,7 @@ describeIfConfigured('split_request_item/merge_request_items (RLS)', () => {
         `;
         expect(originalAfterSplit).toHaveLength(0);
 
-        // Покупатель не может объединить чужим (для него) действием —
+        // Покупатель не может объединить чужим (для него) действием -
         // merge тоже требует staff-роль первой же строкой функции.
         const buyerMerge = await asBuyer
           .begin(async (tx) => {
@@ -182,7 +182,7 @@ describeIfConfigured('split_request_item/merge_request_items (RLS)', () => {
         `;
         expect(itemsBeforeMerge).toHaveLength(2);
 
-        // Консьерж объединяет обратно — 1 новая строка с суммой qty,
+        // Консьерж объединяет обратно - 1 новая строка с суммой qty,
         // обе части удалены.
         const conciergeMerge = await asConcierge.begin(async (tx) => {
           await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: authConcierge.id, role: 'authenticated' })}, true)`;

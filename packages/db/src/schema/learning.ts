@@ -20,18 +20,18 @@ import { companies, currentCompanyIdSubquery, currentRoleSubquery, users } from 
 import { orderStageEvents, orders } from './procurement.js';
 
 /**
- * Учёт времени и контур обучения — agents.md §8G, §9. Всё здесь либо
+ * Учёт времени и контур обучения - agents.md §8G, §9. Всё здесь либо
  * внутренняя аналитика QAJET (staff-only), либо пишется исключительно
- * движком (service_role) и никогда напрямую клиентом — обучение должно
+ * движком (service_role) и никогда напрямую клиентом - обучение должно
  * идти по фактам заказов, а не по тому, что клиент сам о себе впишет.
  *
  * Явное исключение: `extraction_aliases` читают ВСЕ authenticated, не
- * только staff (agents.md §8A, волна 1 шаг 5, «замыкание контура» —
+ * только staff (agents.md §8A, волна 1 шаг 5, «замыкание контура» -
  * quick-add у покупателя должен уметь читать этот словарь, чтобы
  * подсказывать категорию по накопленным правкам консьержа). Таблица
  * хранит только нормализационный словарь (alias → каноническая
  * категория/материал/единица/capability), не коммерчески чувствительные
- * данные — не тот же класс риска, что остальные таблицы этого файла.
+ * данные - не тот же класс риска, что остальные таблицы этого файла.
  * Единственное такое исключение здесь, добавлено осознанно, не молчком.
  */
 
@@ -98,7 +98,7 @@ export const timeEntries = pgTable(
   ],
 ).enableRLS();
 
-/** Сюда пишется всё, из чего система учится — agents.md §5. Только движок. */
+/** Сюда пишется всё, из чего система учится - agents.md §5. Только движок. */
 export const learningEvents = pgTable(
   'learning_events',
   {
@@ -128,7 +128,7 @@ export const learningEvents = pgTable(
       using: staffOnly,
     }),
     // Консьерж пишет сюда сам при исправлении классификации позиции
-    // (agents.md §8A) — не через service_role, тем же приёмом, что и
+    // (agents.md §8A) - не через service_role, тем же приёмом, что и
     // остальные staff-действия в схеме.
     pgPolicy('learning_events_insert_staff', {
       as: 'permissive',
@@ -146,7 +146,7 @@ export const learningEvents = pgTable(
   ],
 ).enableRLS();
 
-/** Топливо для калькулятора — agents.md §8B. */
+/** Топливо для калькулятора - agents.md §8B. */
 export const priceObservations = pgTable(
   'price_observations',
   {
@@ -200,7 +200,7 @@ export const extractionAliases = pgTable(
   (t) => [
     index('extraction_aliases_confirmed_by_idx').on(t.confirmedBy),
     // Имя не переименовано (drizzle-kit generate иначе спрашивает
-    // интерактивно rename-or-new, недоступно в этой среде) — поведение
+    // интерактивно rename-or-new, недоступно в этой среде) - поведение
     // уже не staff-only, см. комментарий в шапке файла.
     pgPolicy('extraction_aliases_select_staff', {
       as: 'permissive',
@@ -209,7 +209,7 @@ export const extractionAliases = pgTable(
       using: sql`true`,
     }),
     // Апсерт (insert новой строки / update счётчика hits) при каждом
-    // исправлении консьержа — agents.md §8A: «hits ≥ 3 начинает
+    // исправлении консьержа - agents.md §8A: «hits ≥ 3 начинает
     // применяться автоматически».
     pgPolicy('extraction_aliases_insert_staff', {
       as: 'permissive',
@@ -234,7 +234,7 @@ export const extractionAliases = pgTable(
   ],
 ).enableRLS();
 
-/** Версии моделей — agents.md §8G: «версии моделей хранятся, чтобы показать обучение во времени». */
+/** Версии моделей - agents.md §8G: «версии моделей хранятся, чтобы показать обучение во времени». */
 export const modelSnapshots = pgTable(
   'model_snapshots',
   {
@@ -246,20 +246,20 @@ export const modelSnapshots = pgTable(
     nSamples: integer('n_samples').notNull(),
   },
   () => [
-    // /admin/learning — экран для жюри и админа, staff-only (agents.md §10).
+    // /admin/learning - экран для жюри и админа, staff-only (agents.md §10).
     pgPolicy('model_snapshots_select_staff', {
       as: 'permissive',
       for: 'select',
       to: authenticatedRole,
       using: staffOnly,
     }),
-    // Замыкание контура обучения (agents.md §8G, §14 шаг 10) — order-actions.ts
+    // Замыкание контура обучения (agents.md §8G, §14 шаг 10) - order-actions.ts
     // пишет новый снапшот 'matcher'/'leadtime' в момент перехода стадии
-    // заказа, который ВСЕГДА совершает staff (delivered — только STAFF по
+    // заказа, который ВСЕГДА совершает staff (delivered - только STAFF по
     // packages/engine/order/transition.ts; closed/accepted могут быть и
-    // покупателем — тогда запись просто не выполняется, см. комментарий в
+    // покупателем - тогда запись просто не выполняется, см. комментарий в
     // order-actions.ts). Разрешать вставку с произвольными весами любому
-    // authenticated было бы риском отравления общей модели — поэтому
+    // authenticated было бы риском отравления общей модели - поэтому
     // staffOnly, а не по владению заказом, как у order_stage_events/documents.
     pgPolicy('model_snapshots_insert_staff', {
       as: 'permissive',
@@ -325,7 +325,7 @@ export const ratings = pgTable(
   ],
 ).enableRLS();
 
-/** Комиссия, минимум, база комиссии, пороги — agents.md §5. Настраивает только админ. */
+/** Комиссия, минимум, база комиссии, пороги - agents.md §5. Настраивает только админ. */
 export const settings = pgTable(
   'settings',
   {
@@ -341,10 +341,10 @@ export const settings = pgTable(
       using: staffOnly,
     }),
     // Реквизиты QAJET (agents.md §11.3 «экран подтверждения с реквизитами»)
-    // — единственная строка settings, которую видит и покупатель, не только
+    // - единственная строка settings, которую видит и покупатель, не только
     // staff: она нужна на экране утверждения плана и в счёте/акте
     // (Document Engine, order-actions.ts). Ограничено конкретным ключом
-    // построчно, а не открытием всей таблицы — остальные ключи
+    // построчно, а не открытием всей таблицы - остальные ключи
     // (commission_rate_pct и т.д.) остаются staffOnly через политику выше.
     pgPolicy('settings_select_public_requisites', {
       as: 'permissive',
@@ -352,8 +352,8 @@ export const settings = pgTable(
       to: authenticatedRole,
       using: sql`${t.key} = 'qajet_requisites'`,
     }),
-    // Правка параметров вживую — agents.md §9: «стоимость часа закупщика и
-    // ставка комиссии — параметры в settings, чтобы на сцене можно было при
+    // Правка параметров вживую - agents.md §9: «стоимость часа закупщика и
+    // ставка комиссии - параметры в settings, чтобы на сцене можно было при
     // вопросе жюри поменять цифру и показать пересчёт вживую». До этого
     // таблица была только на чтение из приложения, и «поменять цифру»
     // означало лезть в базу руками. Только админ: комиссия и ставка часа

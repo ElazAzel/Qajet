@@ -2,7 +2,7 @@
 
 Тонкая нативная обёртка над тем же веб-приложением (`apps/web`), не
 отдельный фронтенд. Главное окно грузит боевой адрес Vercel напрямую
-(`app.windows[0].url` в `src-tauri/tauri.conf.json`) — код экрана
+(`app.windows[0].url` в `src-tauri/tauri.conf.json`) - код экрана
 консьержа один и тот же в браузере и в этом приложении.
 
 Поверх веб-приложения Tauri добавляет то, что физически недоступно
@@ -16,7 +16,7 @@
   `packages/ui/src/shell`);
 - deep link `qajet://order/...` (протокол зарегистрирован в
   `tauri.conf.json` → `plugins.deep-link`);
-- одиночный экземпляр приложения (`tauri-plugin-single-instance`) —
+- одиночный экземпляр приложения (`tauri-plugin-single-instance`) -
   повторный запуск фокусирует уже открытое окно вместо второго;
 - память размера/позиции окна между запусками (`tauri-plugin-window-state`).
 
@@ -31,10 +31,10 @@ pnpm --filter @qajet/desktop build   # релизная сборка под те
 24.04): `cargo check`, `tauri build --no-bundle`, и полный `tauri build`
 с реальными `.deb`/`.rpm`/`.AppImage` (Ubuntu 24.04 +
 libwebkit2gtk-4.1-dev, libjavascriptcoregtk-4.1-dev, libsoup-3.0-dev,
-libgtk-3-dev, libayatana-appindicator3-dev, xdg-utils — последний нужен
+libgtk-3-dev, libayatana-appindicator3-dev, xdg-utils - последний нужен
 именно бандлеру AppImage, `tauri build --no-bundle` без него собирает
 бинарь, но полная упаковка падает на `xdg-mime binary not found`).
-`.dmg`/`.msi` не проверялись — нужны, соответственно, macOS и Windows,
+`.dmg`/`.msi` не проверялись - нужны, соответственно, macOS и Windows,
 которых нет в песочнице разработки.
 
 ## Иконки
@@ -50,10 +50,10 @@ pnpm --filter @qajet/desktop icon
 
 ## Честно про ограничения
 
-- URL в `tauri.conf.json` — `https://qajet-seven.vercel.app` (текущий
-  постоянный алиас Vercel-проекта). Свой домен появится — правится один
+- URL в `tauri.conf.json` - `https://qajet-seven.vercel.app` (текущий
+  постоянный алиас Vercel-проекта). Свой домен появится - правится один
   раз здесь и всё.
 - Автообновление (`tauri-plugin-updater`) не подключено: требует
   подписанный релиз-канал (приватный ключ, эндпоинт манифеста обновлений),
   который для прототипа без релизной инфраструктуры настраивать
-  преждевременно — сначала нужен хотя бы один опубликованный релиз.
+  преждевременно - сначала нужен хотя бы один опубликованный релиз.

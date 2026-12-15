@@ -15,7 +15,7 @@ export default async function SetPasswordPage({
     <AccessLayout>
       <main className="flex min-h-screen items-center justify-center bg-page px-6">
         <section className="w-full max-w-sm rounded-card border border-rule bg-surface p-6">
-          <Link href="/" aria-label="QAJET — главная" className="inline-flex min-h-11 items-center">
+          <Link href="/" aria-label="QAJET, главная" className="inline-flex min-h-11 items-center">
             <Wordmark width={112} />
           </Link>
           <h1 className="mt-1 text-2xl font-extrabold text-ink">Установите пароль</h1>

@@ -9,14 +9,14 @@ import { describe, expect, it } from 'vitest';
  * До них правило жило только в приложении (`PLAN_EDITABLE_STATES`,
  * apps/web/app/lib/order-state.ts), а политики `plans_update_staff` и
  * `plan_lines_update_staff` позволяли staff-сессии переписать суммы уже
- * утверждённого плана напрямую через PostgREST — то есть поменять цену
+ * утверждённого плана напрямую через PostgREST - то есть поменять цену
  * задним числом после согласия покупателя.
  *
  * Тест идёт под ролью staff (консьерж) намеренно: именно у неё есть
  * политика UPDATE, и именно её должен останавливать триггер. Проверять
  * запрет для покупателя было бы проверкой RLS, а не этого барьера.
  *
- * Требует DATABASE_URL — см. supplier-isolation.test.ts.
+ * Требует DATABASE_URL - см. supplier-isolation.test.ts.
  */
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -116,7 +116,7 @@ describeIfConfigured('Утверждённый план неизменяем (§
           returning id
         `,
       );
-      // Строка плана заводится под service_role/postgres — эта роль
+      // Строка плана заводится под service_role/postgres - эта роль
       // намеренно проходит мимо триггера (иначе сид, который вставляет
       // approved-план и его строки двумя запросами, был бы невозможен).
       await admin`
@@ -149,7 +149,7 @@ describeIfConfigured('Утверждённый план неизменяем (§
           }),
         ).rejects.toThrow(/Строки утверждённого плана изменять нельзя/);
 
-        // Добавить строку — тоже изменение состава плана. Первая версия
+        // Добавить строку - тоже изменение состава плана. Первая версия
         // триггера висела только на UPDATE/DELETE, и этот путь был открыт.
         await expect(
           asConcierge.begin(async (tx) => {
@@ -183,7 +183,7 @@ describeIfConfigured('Утверждённый план неизменяем (§
         );
         expect(Number(unchanged.total_kzt)).toBe(128000);
 
-        // Пометить план устаревшим — разрешено: именно так выглядит
+        // Пометить план устаревшим - разрешено: именно так выглядит
         // «создать новую версию вместо правки».
         await asConcierge.begin(async (tx) => {
           await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: authConcierge.id, role: 'authenticated' })}, true)`;
@@ -200,7 +200,7 @@ describeIfConfigured('Утверждённый план неизменяем (§
       }
 
       // Уборка. Первая версия триггера отменяла DELETE любой строки плана
-      // (возвращала NEW, а на DELETE это NULL) — эта уборка проходит только
+      // (возвращала NEW, а на DELETE это NULL) - эта уборка проходит только
       // потому, что service_role/postgres триггер пропускает, а на DELETE
       // возвращается OLD.
       await admin`delete from plan_lines where plan_id = ${approvedPlan.id}`;

@@ -3,12 +3,12 @@ import { checkedQuery, readInBatches, readQueryRows } from './data/query-rows';
 import { pickLatestQuoteByRfq } from './latest-quote';
 
 /**
- * Дашборд поставщика — agents.md §10. RLS уже сужает выборки до своей
+ * Дашборд поставщика - agents.md §10. RLS уже сужает выборки до своей
  * компании (rfqs_select_own_supplier, orders_select_supplier_in_plan,
- * supplier_payouts_select_own_supplier) — здесь нет отдельных .eq по
+ * supplier_payouts_select_own_supplier) - здесь нет отдельных .eq по
  * company_id для этих трёх таблиц, кроме supplier_stats (его select-policy
  * открыта всем аутентифицированным, agents.md §10: рейтинг поставщика виден
- * покупателю при сравнении — поэтому фильтр по своей компании нужен явно).
+ * покупателю при сравнении - поэтому фильтр по своей компании нужен явно).
  */
 
 export interface SupplierRfqRow {
@@ -38,7 +38,7 @@ export interface SupplierOrderRow {
 
 /**
  * Отправленное КП, которое ещё не стало заказом этого поставщика (аудит F3).
- * `unconfirmedCount > 0` — в нём остались позиции без отметки «могу исполнить»:
+ * `unconfirmedCount > 0` - в нём остались позиции без отметки «могу исполнить»:
  * они не идут в сравнение, и поставщик должен видеть это у себя, а не узнавать
  * о последствии из письма (аудит F1).
  */
@@ -111,7 +111,7 @@ export async function loadSupplierHome(
       ),
     ]);
 
-  // Заказ, в план которого вошёл поставщик, уже виден в «Заказах» — дублировать
+  // Заказ, в план которого вошёл поставщик, уже виден в «Заказах» - дублировать
   // его среди отправленных КП незачем. RLS отдаёт только такие заказы, поэтому
   // чужой исход (КП не выбрано) отсюда не узнать, и экран этого не утверждает.
   const requestsWithMyOrder = new Set(
@@ -133,7 +133,7 @@ export async function loadSupplierHome(
     const request = Array.isArray(row.requests) ? row.requests[0] : row.requests;
     sentQuotes.push({
       rfqId: row.id,
-      requestTitle: request?.title ?? '—',
+      requestTitle: request?.title ?? '-',
       submittedAt: latest.submitted_at,
       unconfirmedCount: 0,
     });
@@ -177,14 +177,14 @@ export async function loadSupplierHome(
     const firstItem = items[0];
     const itemsSummary =
       items.length === 0
-        ? '—'
+        ? '-'
         : items.length === 1 && firstItem
           ? `${firstItem.qty} ${firstItem.unit} · ${firstItem.name}`
           : `${items.length} позиций`;
     return {
       id: row.id,
-      requestTitle: request?.title ?? '—',
-      buyerCompany: company?.name ?? '—',
+      requestTitle: request?.title ?? '-',
+      buyerCompany: company?.name ?? '-',
       itemsSummary,
       respondBy: row.respond_by,
       isExploration: row.is_exploration,
@@ -205,8 +205,8 @@ export async function loadSupplierHome(
     const plan = Array.isArray(row.plans) ? row.plans[0] : row.plans;
     return {
       id: row.id,
-      title: request?.title ?? '—',
-      buyerCompany: company?.name ?? '—',
+      title: request?.title ?? '-',
+      buyerCompany: company?.name ?? '-',
       state: row.state,
       etaDate: plan?.eta_date ?? null,
     };
