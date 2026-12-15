@@ -1,4 +1,4 @@
-import { COMMISSION_DEFAULT_PCT } from '@qajet/engine/commission';
+import { launchPolicy, price } from '@qajet/engine/economics';
 import { Wordmark } from '@qajet/ui/brand';
 import { cn } from '@qajet/ui/lib/cn';
 import { Reveal, ScrollReveal, Stagger } from '@qajet/ui/motion';
@@ -42,16 +42,9 @@ export const metadata: Metadata = {
 const contact = 'https://www.instagram.com/qajet.io/';
 const whatsapp = 'https://wa.me/77000204791';
 const linkedin = 'https://www.linkedin.com/in/elazart?utm_source=vizitkastartup';
-/**
- * Презентация больше не лежит в репозитории. 24 МБ составляли 98,6% всего
- * public/, Next копировал их в standalone при КАЖДОЙ сборке, и на Windows это
- * приводило к `EBUSY`: антивирус держал свежую копию, и сборка падала.
- *
- * Адрес задаётся NEXT_PUBLIC_PITCH_PDF_URL. Пока переменная не задана, кнопки
- * скачивания нет - вместо неё честная строка. Битая ссылка хуже отсутствующей:
- * по ней человек уходит на 404 и считает, что сломан весь сайт.
- */
-const pitch = process.env.NEXT_PUBLIC_PITCH_PDF_URL ?? null;
+const pitch = process.env.NEXT_PUBLIC_PITCH_PDF_URL?.trim() || '/startupbattle/QAJET-pitch.pdf';
+// Слайд 6 моделирует стандартный заказ. Условия действующих заказов не меняются.
+const example = price(launchPolicy, { lines: [{ cost: 500000 }], minutes: 300 });
 
 export default function StartupBattlePage() {
   return (
@@ -83,12 +76,10 @@ export default function StartupBattlePage() {
               <a href="#product" className={`${styles.button} ${styles.limeButton}`}>
                 Посмотреть продукт <ArrowDown size={17} aria-hidden="true" />
               </a>
-              {pitch && (
-                <a href={pitch} target="_blank" rel="noreferrer" className={styles.deckLink}>
-                  Питч-дек <ArrowUpRight size={16} aria-hidden="true" />
-                  <span className={styles.srOnly}> (PDF, новая вкладка)</span>
-                </a>
-              )}
+              <a href={pitch} target="_blank" rel="noreferrer" className={styles.deckLink}>
+                Питч-дек <ArrowUpRight size={16} aria-hidden="true" />
+                <span className={styles.srOnly}> (PDF, новая вкладка)</span>
+              </a>
             </Reveal>
             <Reveal>
               <p className={styles.heroFoot}>
@@ -435,11 +426,11 @@ export default function StartupBattlePage() {
               сравнение предложений и сопровождение закупки.
             </p>
             <div className={styles.commission}>
-              {COMMISSION_DEFAULT_PCT}
+              {launchPolicy.defaultBps / 100}
               <span>%</span>
             </div>
             <p className={styles.modelNote}>
-              Стартовая гипотеза пилота. Доставка рассчитывается отдельно.
+              Гипотеза для стандартного заказа. Доставка рассчитывается отдельно.
             </p>
           </ScrollReveal>
           <div className={styles.modelDetails}>
@@ -448,23 +439,25 @@ export default function StartupBattlePage() {
               <div>
                 <span>Стоимость поставщиков</span>
                 <strong>
-                  <MoneyCountUp value={750000} />
+                  <MoneyCountUp value={example.purchase} />
                 </strong>
               </div>
               <div>
-                <span>Сервисная наценка</span>
-                <strong>{COMMISSION_DEFAULT_PCT}%</strong>
+                <span>Выручка без доставки</span>
+                <strong>
+                  <MoneyCountUp value={example.revenue} />
+                </strong>
               </div>
               <div className={styles.exampleTotal}>
-                <span>Доход сервиса до затрат</span>
+                <span>Вклад заказа</span>
                 <strong>
-                  <MoneyCountUp value={Math.round((750000 * COMMISSION_DEFAULT_PCT) / 100)} />
+                  <MoneyCountUp value={example.contribution ?? 0} />
                 </strong>
               </div>
               <small>
-                Цена клиенту до доставки:{' '}
-                {(750000 * (1 + COMMISSION_DEFAULT_PCT / 100)).toLocaleString('ru-RU')} ₸. Доход
-                сервиса не равен прибыли.
+                Учтены пять часов работы ({example.labor?.toLocaleString('ru-RU')} ₸) и резерв
+                потерь ({example.reserve.toLocaleString('ru-RU')} ₸). Постоянные расходы и налоги
+                ещё предстоит вычесть.
               </small>
             </ScrollReveal>
             <ScrollReveal delay={0.08} className={cn(styles.market)}>
@@ -550,13 +543,9 @@ export default function StartupBattlePage() {
                   <span className={styles.srOnly}> (новая вкладка)</span>
                 </a>
               </div>
-              {pitch ? (
-                <a className={styles.download} href={pitch} download="QAJET-pitch.pdf">
-                  <ArrowDownToLine size={17} aria-hidden="true" /> Скачать презентацию · PDF
-                </a>
-              ) : (
-                <p className={styles.download}>Напишите нам, и мы пришлём презентацию.</p>
-              )}
+              <a className={styles.download} href={pitch} download="QAJET-pitch.pdf">
+                <ArrowDownToLine size={17} aria-hidden="true" /> Скачать презентацию · PDF
+              </a>
             </ScrollReveal>
           </div>
         </section>
