@@ -1,5 +1,6 @@
 'use client';
 
+import { Wordmark } from '@qajet/ui/brand';
 import Link from 'next/link';
 import { useActionState, useEffect, useState } from 'react';
 import {
@@ -32,7 +33,12 @@ export function LoginForm({ resumeProgramBrief = false }: { resumeProgramBrief?:
   return (
     <div className="flex min-h-screen items-center justify-center bg-page px-6">
       <section className="w-full max-w-sm rounded-card border border-rule bg-surface p-6">
-        <h1 className="text-lg font-extrabold text-ink">Вход в QAJET</h1>
+        <h1 className="text-lg font-extrabold text-ink">
+          <span className="sr-only">Вход в QAJET</span>
+          <Link href="/" aria-label="QAJET — главная" className="inline-flex min-h-11 items-center">
+            <Wordmark width={139} />
+          </Link>
+        </h1>
         <p className="mt-1 text-fine text-muted">Один закупочный партнёр. Один вход.</p>
         {brief && (
           <p className="mt-3 text-fine text-purple">

@@ -39,12 +39,12 @@ libgtk-3-dev, libayatana-appindicator3-dev, xdg-utils — последний н�
 
 ## Иконки
 
-`tools/branding/icon-512.png` — тот же бренд-знак, что рендерит
-`apps/web/app/icons/[size]/route.tsx` для PWA-манифеста, экспортированный
-в файл один раз (нативным инструментам сборки, в отличие от PWA-манифеста,
-нужен файл на диске, а не HTTP-маршрут). Регенерация после смены знака:
+Контуры логотипа и буквы Q хранятся в `packages/ui/src/brand.tsx`. Из корня проекта
+экспортируйте SVG для автономных страниц, PNG для Tauri и слой Android,
+затем соберите иконки. Для Android фон задан отдельно в `tools/branding/icons.json`.
 
 ```
+pnpm exec tsx --tsconfig packages/ui/tsconfig.json apps/web/scripts/export-brand.mts
 pnpm --filter @qajet/desktop icon
 ```
 

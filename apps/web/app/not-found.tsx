@@ -1,3 +1,4 @@
+import { Wordmark } from '@qajet/ui/brand';
 import Link from 'next/link';
 import { Visual } from './_components/visual';
 import styles from './not-found.module.css';
@@ -12,6 +13,9 @@ import styles from './not-found.module.css';
 export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-page px-6 text-center">
+      <Link href="/" aria-label="QAJET — главная" className="inline-flex min-h-11 items-center">
+        <Wordmark width={112} />
+      </Link>
       <div className="relative w-52 max-w-full">
         <Visual asset="7/box" sizes="208px" />
         <Visual asset="7/lid" sizes="208px" className={`absolute inset-0 ${styles.lid}`} />

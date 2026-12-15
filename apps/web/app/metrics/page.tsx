@@ -1,3 +1,4 @@
+import { Wordmark } from '@qajet/ui/brand';
 import { Reveal, Stagger } from '@qajet/ui/motion';
 import { Card, formatKzt, StatTile } from '@qajet/ui/primitives';
 import Link from 'next/link';
@@ -58,7 +59,12 @@ export default async function MetricsPage({
                   ← В админку
                 </Link>
               )}
-              <p className="text-micro tracking-wide text-muted uppercase">QAJET · /metrics</p>
+              <p className="text-micro tracking-wide text-muted uppercase">
+                <span className="inline-block align-middle">
+                  <Wordmark width={88} />
+                </span>{' '}
+                · /metrics
+              </p>
               <h1 className="mt-1 text-3xl font-extrabold text-ink">Юнит-экономика</h1>
               <p className="mt-2 max-w-2xl text-sm text-muted">
                 Комиссия {metrics.commissionRatePct}% — параметр в settings. Числа зависят от

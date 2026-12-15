@@ -1,3 +1,4 @@
+import { Wordmark } from '@qajet/ui/brand';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -25,8 +26,12 @@ export default async function PublicRfqResponsePage({
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
       <p className="mb-4 text-fine text-muted">
-        <Link href="/" className="hover:text-ink">
-          QAJET
+        <Link
+          href="/"
+          aria-label="QAJET — главная"
+          className="inline-flex items-center align-middle"
+        >
+          <Wordmark width={87} />
         </Link>
         <span className="mx-1.5">›</span>
         <span className="font-medium text-ink">Ответ на запрос</span>

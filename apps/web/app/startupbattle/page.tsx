@@ -1,4 +1,5 @@
 import { COMMISSION_DEFAULT_PCT } from '@qajet/engine/commission';
+import { Wordmark } from '@qajet/ui/brand';
 import { cn } from '@qajet/ui/lib/cn';
 import { Reveal, ScrollReveal, Stagger } from '@qajet/ui/motion';
 import {
@@ -581,8 +582,8 @@ export default function StartupBattlePage() {
       </nav>
 
       <footer className={styles.footer}>
-        <Link href="/" className={styles.logo}>
-          QAJET<span>®</span>
+        <Link href="/" aria-label="QAJET — главная" className={styles.logo}>
+          <Wordmark width={110} />
         </Link>
         <p>
           Қажет — значит «нужно».

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
-    "icon": "tauri icon ../../tools/branding/icon-512.png",
+    "icon": "tauri icon ../../tools/branding/icons.json",
     "clean": "rm -rf src-tauri/target .turbo"
   },
   "devDependencies": {

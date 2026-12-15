@@ -1,3 +1,4 @@
+import { Wordmark } from '@qajet/ui/brand';
 import { BarGrow } from '@qajet/ui/motion';
 import { ArrowRight, ArrowUpRight, CirclePlay } from 'lucide-react';
 import Link from 'next/link';
@@ -406,7 +407,9 @@ export default function LandingPage() {
 
       <footer>
         <div className="mx-auto flex max-w-[1380px] flex-wrap items-center gap-x-6 px-7 py-5 text-sm text-muted sm:px-15 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center [&>a:hover]:text-ink">
-          <span className="inline-flex min-h-11 items-center">© QAJET</span>
+          <span className="inline-flex min-h-11 items-center gap-2">
+            © <Wordmark width={91} />
+          </span>
           <Link href="/privacy">Политика конфиденциальности</Link>
           <Link href="/terms/suppliers">Условия для поставщиков</Link>
           <a href={CONTACTS.whatsapp} target="_blank" rel="noreferrer">

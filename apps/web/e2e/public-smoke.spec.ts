@@ -283,3 +283,53 @@ test('набор реагирует на прокрутку и сохраняе�
     )
     .toBe('1');
 });
+
+for (const path of [
+  '/',
+  '/collections',
+  '/terms/suppliers',
+  '/privacy',
+  '/login',
+  '/auth/recover',
+  '/auth/set-password',
+  '/startupbattle',
+]) {
+  test(`фирменный знак QAJET на ${path} ведёт на главную`, async ({ page }) => {
+    await page.goto(path);
+    const brand = page.getByRole('link', { name: 'QAJET — главная', exact: true }).first();
+    await expect(brand).toBeVisible();
+    await expect(brand.locator('svg')).toHaveAttribute('viewBox', '-2 -4 541 118');
+    await expect(brand).toHaveAttribute('href', '/');
+  });
+}
+
+test('фирменный знак в иконках QAJET', async ({ page, request }) => {
+  for (const path of ['/icon', '/apple-icon', '/icons/192', '/icons/512', '/icons/512-maskable']) {
+    const response = await request.get(path);
+    expect(response.ok()).toBeTruthy();
+    const png = await response.body();
+    const size = png.readUInt32BE(16);
+    expect(png.readUInt32BE(20)).toBe(size);
+    const pixels = await page.evaluate(async (data) => {
+      const image = await createImageBitmap(
+        new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: 'image/png' }),
+      );
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('canvas');
+      context.drawImage(image, 0, 0);
+      const rgb = (x: number, y: number) =>
+        Array.from(context.getImageData(x * image.width, y * image.height, 1, 1).data);
+      return [rgb(0.02, 0.02), rgb(0.27, 0.45)];
+    }, png.toString('base64'));
+    expect(size).toBe(
+      Number(path.split('/').at(-1)?.split('-')[0]) || (path === '/icon' ? 32 : 180),
+    );
+    expect(pixels).toEqual([
+      [83, 56, 213, 255],
+      [255, 255, 255, 255],
+    ]);
+  }
+});

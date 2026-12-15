@@ -4,6 +4,7 @@ import { Bell, MoreHorizontal, Search } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Wordmark } from '../brand';
 import { cn } from '../lib/cn';
 import { CommandPalette, type CommandPaletteItem } from './command-palette';
 
@@ -76,7 +77,7 @@ export function ShellLayout({
   children,
   user,
   tone = 'light',
-  brand = 'QAJET',
+  brand,
   promo,
   search,
   headerTitle,
@@ -188,7 +189,9 @@ export function ShellLayout({
           dark ? 'border-white/10 bg-ink text-white' : 'border-rule bg-surface text-ink',
         )}
       >
-        <div className="px-2 text-lg font-extrabold">{brand}</div>
+        <div className="px-2 text-lg font-extrabold">
+          {brand === undefined ? <Wordmark width={120} inverse={dark} /> : brand}
+        </div>
         <nav aria-label="Разделы" className="mt-8 flex flex-col gap-1">
           {navItems.map((item) => {
             const active = item.active ?? isNavItemActive(pathname, item.href);
@@ -232,7 +235,9 @@ export function ShellLayout({
           <div className="flex min-w-0 items-center gap-4">
             {/* На телефоне сайдбара нет, и шапка была пустой слева: название
                 сервиса возвращает ориентир, где человек находится. */}
-            <span className="text-lg font-extrabold text-ink md:hidden">{brand}</span>
+            <span className="text-lg font-extrabold text-ink md:hidden">
+              {brand === undefined ? <Wordmark width={90} /> : brand}
+            </span>
             {headerTitle}
             {search && (
               <button

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { AbsoluteFill, Freeze, interpolate, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Freeze, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { LANDING, SITE_HOST } from '../content';
 import { Words } from '../fx/Words';
 import { CLAMP, EASE_IN_OUT, springAt } from '../lib/motion';
@@ -45,14 +45,11 @@ const OutroContent: React.FC<{ freezeFrom: number }> = ({ freezeFrom }) => {
         style={{
           position: 'absolute',
           top: 150,
-          fontSize: 64,
-          fontWeight: 800,
-          letterSpacing: '-0.02em',
           opacity: logo,
           scale: String(interpolate(logo, [0, 1], [0.8, 1], CLAMP)),
         }}
       >
-        QAJET
+        <Img src={staticFile('qajet-white.svg')} alt="QAJET" width={292} height={64} />
       </div>
 
       <div
