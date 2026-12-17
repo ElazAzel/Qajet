@@ -44,7 +44,7 @@ export function Header() {
         </Link>
         <nav aria-label="Навигация по странице" className={styles.navLinks}>
           <a href="#how-it-works">Как работает</a>
-          <a href="#product">Продукт</a>
+          <a href="#product">Наборы</a>
           <a href="#progress">Наш прогресс</a>
         </nav>
         <a href="#contact" className={styles.navCta}>
@@ -172,51 +172,37 @@ export function Comparison() {
   );
 }
 
-const screens = [
+const kits = [
   {
-    id: 'buyer',
-    title: 'Покупатель',
-    caption: 'Все закупки в одном месте',
-    description: 'Заказы, обновления и решения, которые ждут вашего согласования.',
+    id: 'welcome',
+    title: 'Сотрудникам',
+    caption: 'Первый день в команде',
+    items: ['Футболка', 'Бутылка для воды', 'Блокнот', 'Подарочная коробка'],
+    description:
+      'Подберём размеры футболок и соберём для каждого новичка коробку с символикой компании.',
   },
   {
-    id: 'concierge',
-    title: 'Консьерж',
-    caption: 'Вся очередь заказов перед глазами',
-    description: 'Единая доска для сопровождения закупок на каждом этапе.',
+    id: 'event',
+    title: 'На событие',
+    caption: 'Набор участника',
+    items: ['Футболка', 'Бейсболка', 'Рюкзак на шнурках'],
+    description: 'Разложим наборы по размерам, чтобы их было удобно выдавать на регистрации.',
   },
   {
-    id: 'supplier',
-    title: 'Поставщик',
-    caption: 'Запросы и производство',
-    description: 'Рабочий кабинет поставщика: новые запросы, заказы и выплаты.',
-  },
-  {
-    id: 'admin',
-    title: 'Администратор',
-    caption: 'Контроль поставщиков и платформы',
-    description: 'Проверка компаний, очередь верификации и операционная сводка.',
-  },
-  {
-    id: 'learning',
-    title: 'Обучение системы',
-    caption: 'История заказов улучшает расчёты',
-    description: 'Точность оценок, запас по стоимости и история сроков поставщиков.',
-  },
-  {
-    id: 'metrics',
-    title: 'Метрики',
-    caption: 'Экономика, которую можно проверить',
-    description: 'Конверсия, оборот и комиссия. Все цифры на этом экране относятся к демо-базе.',
+    id: 'team-gifts',
+    title: 'В подарок',
+    caption: 'Подарок партнёрам',
+    items: ['Кружка', 'Свеча', 'Коробка с лентой'],
+    description:
+      'Подберём цвета под фирменный стиль. По желанию добавим открытку с личным поздравлением.',
   },
 ];
-
-export function ProductTour() {
+export function KitSelector({ whatsapp }: { whatsapp: string }) {
   const [active, setActive] = useState(0);
   return (
     <div className={styles.tour}>
-      <div className={styles.tabs} role="tablist" aria-label="Экраны продукта">
-        {screens.map((item, index) => (
+      <div className={styles.tabs} role="tablist" aria-label="Варианты наборов">
+        {kits.map((item, index) => (
           <button
             type="button"
             role="tab"
@@ -228,23 +214,22 @@ export function ProductTour() {
             onClick={() => setActive(index)}
             onKeyDown={(event) => {
               let next = index;
-              if (event.key === 'ArrowRight') next = (index + 1) % screens.length;
-              else if (event.key === 'ArrowLeft')
-                next = (index + screens.length - 1) % screens.length;
+              if (event.key === 'ArrowRight') next = (index + 1) % kits.length;
+              else if (event.key === 'ArrowLeft') next = (index + kits.length - 1) % kits.length;
               else if (event.key === 'Home') next = 0;
-              else if (event.key === 'End') next = screens.length - 1;
+              else if (event.key === 'End') next = kits.length - 1;
               else return;
               event.preventDefault();
               setActive(next);
-              const nextScreen = screens[next];
-              if (nextScreen) document.getElementById(`tab-${nextScreen.id}`)?.focus();
+              const nextKit = kits[next];
+              if (nextKit) document.getElementById(`tab-${nextKit.id}`)?.focus();
             }}
           >
             {item.title}
           </button>
         ))}
       </div>
-      {screens.map((item, index) => (
+      {kits.map((item, index) => (
         <div
           key={item.id}
           role="tabpanel"
@@ -252,30 +237,46 @@ export function ProductTour() {
           aria-labelledby={`tab-${item.id}`}
           hidden={active !== index}
         >
-          <div className={styles.screenCaption}>
-            <div>
-              <h3>{item.caption}</h3>
-              <p>{item.description}</p>
-            </div>
-            <a
-              href={`/startupbattle/${item.id}.webp`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Открыть экран «${item.title}» в новой вкладке`}
-            >
-              <span>Открыть экран</span>
-              <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
-          </div>
           {active === index && (
-            <Image
-              src={`/startupbattle/${item.id}.webp`}
-              alt={`QAJET | ${item.title}. ${item.description} Демонстрационные данные.`}
-              width={1440}
-              height={900}
-              sizes="(max-width: 1200px) 100vw, 1160px"
-              className={styles.screen}
-            />
+            <div className={styles.kitPanel}>
+              <Image
+                src={`/visual/2/${item.id}-1280.webp`}
+                width={640}
+                height={640}
+                sizes="(max-width:760px) 80vw, 440px"
+                alt={item.items.join(', ')}
+              />
+              <div>
+                <h3>{item.caption}</h3>
+                <p>{item.description}</p>
+                <ul>
+                  {item.items.map((part) => (
+                    <li key={part}>
+                      <Check size={16} aria-hidden="true" />
+                      {part}
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  className={styles.button}
+                  href={
+                    whatsapp +
+                    '?text=' +
+                    encodeURIComponent(
+                      'Здравствуйте! Интересует набор «' +
+                        item.title +
+                        '» (' +
+                        item.items.join(', ') +
+                        '). Поможете рассчитать стоимость?',
+                    )
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Запросить расчёт <ArrowUpRight size={18} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
           )}
         </div>
       ))}

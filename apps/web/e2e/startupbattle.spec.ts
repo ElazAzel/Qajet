@@ -4,9 +4,8 @@ import { expect, test } from '@playwright/test';
 test('pitch page is public and the presentation is available', async ({ page }) => {
   const response = await page.goto('/startupbattle');
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Закупки не должны отвлекать от бизнеса.',
-  );
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Мерч для команды под ключ.');
+  await expect(page.locator('#progress')).toContainText('2 повторных клиента');
   await expect(page).toHaveTitle(/QAJET/);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
@@ -34,26 +33,31 @@ test('pitch page is public and the presentation is available', async ({ page }) 
   );
 });
 
-test('cost breakdown and product tour work with the keyboard', async ({ page }) => {
+test('cost breakdown and kit selector work with the keyboard', async ({ page }) => {
   await page.goto('/startupbattle');
   await page.locator('summary').focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('table')).toBeVisible();
   await expect(page.getByRole('cell', { name: '153 000 ₸' })).toBeVisible();
-  await page.getByRole('tab', { name: 'Покупатель', exact: true }).focus();
+  await page.getByRole('tab', { name: 'Сотрудникам', exact: true }).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('tab', { name: 'Консьерж', exact: true })).toBeFocused();
+  await expect(page.getByRole('tab', { name: 'На событие', exact: true })).toBeFocused();
   await expect(page.getByRole('tabpanel')).toHaveCount(1);
-  await expect(page.getByRole('tabpanel')).toContainText('Вся очередь заказов перед глазами');
+  await expect(page.getByRole('tabpanel')).toContainText('Бейсболка');
   await page.keyboard.press('End');
-  await expect(page.getByRole('tabpanel')).toContainText('демо-базе');
+  await expect(page.getByRole('tabpanel')).toContainText('Свеча');
   await page.keyboard.press('Home');
-  await expect(page.getByRole('tab', { name: 'Покупатель', exact: true })).toHaveAttribute(
+  await expect(page.getByRole('tab', { name: 'Сотрудникам', exact: true })).toHaveAttribute(
     'aria-selected',
     'true',
   );
   for (const tab of await page.getByRole('tab').all()) {
     await tab.click();
+    const quote = page.getByRole('tabpanel').getByRole('link', { name: /Запросить расчёт/ });
+    await expect(quote).toHaveAttribute('href', /^https:\/\/wa\.me\/77000204791\?text=/);
+    expect(decodeURIComponent((await quote.getAttribute('href')) ?? '')).toContain(
+      await tab.innerText(),
+    );
     const image = page.getByRole('tabpanel').getByRole('img');
     await expect(image).toBeVisible();
     await expect
@@ -91,9 +95,9 @@ for (const width of [320, 375, 768, 1440]) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
-    await page.getByRole('link', { name: 'Посмотреть продукт' }).click();
+    await page.getByRole('link', { name: 'Выбрать набор' }).click();
     await expect(page).toHaveURL(/#product$/);
-    await expect(page.getByRole('tab', { name: 'Покупатель', exact: true })).toBeInViewport();
+    await expect(page.getByRole('tab', { name: 'Сотрудникам', exact: true })).toBeInViewport();
     await page.getByRole('link', { name: /Обсудить пилот/ }).click();
     await expect(page).toHaveURL(/#contact$/);
     await expect(page.getByRole('link', { name: /Написать @qajet.io/ })).toBeVisible();
