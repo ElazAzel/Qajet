@@ -5,7 +5,7 @@ test('pitch page is public and the presentation is available', async ({ page }) 
   const response = await page.goto('/startupbattle');
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Каждая закупка делает следующую умнее.',
+    'Внешний отдел закупок для HR и маркетинга',
   );
   await expect(page.locator('#progress')).toContainText('2 повторных клиента');
   await expect(page).toHaveTitle(/QAJET/);
@@ -39,20 +39,20 @@ test('cost breakdown and deadline demo work with the keyboard', async ({ page })
   await page.goto('/startupbattle');
   await page.locator('summary').focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('table')).toBeVisible();
-  await expect(page.getByRole('cell', { name: '153 000 ₸' })).toBeVisible();
+  await expect(page.locator('#product table')).toBeVisible();
+  await expect(page.getByRole('cell', { name: '255 000 ₸' })).toBeVisible();
 
   const result = page.locator('#product [role=status]');
-  await expect(result).toContainText('1 250 650 ₸');
+  await expect(result).toContainText('1 352 650 ₸');
   await page.getByRole('button', { name: '7 дней' }).focus();
   await page.keyboard.press('Enter');
-  await expect(result).toContainText('1 316 500 ₸');
+  await expect(result).toContainText('1 421 500 ₸');
   await expect(result).toContainText('6 дней');
   await page.getByRole('button', { name: '3 дня' }).click();
   await expect(result).toContainText('Нет подходящего плана');
   await expect(result).not.toContainText('₸');
   await page.getByRole('button', { name: '14 дней' }).click();
-  await expect(result).toContainText('1 250 650 ₸');
+  await expect(result).toContainText('1 352 650 ₸');
 });
 
 for (const width of [320, 375, 768, 1440]) {
@@ -89,26 +89,21 @@ for (const width of [320, 375, 768, 1440]) {
   });
 }
 
-test('supplier history changes the forecast for the same offer', async ({ page }) => {
+test('one demo, four product views and two distinct pilot requests', async ({ page }) => {
   await page.goto('/startupbattle');
-  const forecast = page.locator('#forecast');
-  await page.getByRole('button', { name: 'Без истории' }).click();
-  await expect(forecast).toContainText('6 дней');
-  await expect(forecast).toContainText('Успевает');
-  await page.getByRole('button', { name: '3 заказа', exact: true }).click();
-  await expect(forecast).toContainText('8 дней');
-  await expect(forecast).toContainText('Риск опоздания');
-  await page.getByRole('button', { name: '9 заказов' }).click();
-  await expect(forecast).toContainText('9 дней');
-});
-
-test('monthly workload is a scenario controlled by the visitor', async ({ page }) => {
-  await page.goto('/startupbattle');
-  await page.getByLabel('Заказов в месяц').fill('7');
-  await page.getByLabel('Часов до QAJET').fill('6');
-  await page.getByLabel('Часов с QAJET').fill('2');
-  await expect(page.locator('#impact output')).toContainText('28 ч');
-  await page.getByLabel('Часов с QAJET').fill('7');
-  await expect(page.locator('#impact output')).toContainText('больше на 7 ч');
-  await expect(page.locator('#scale')).toContainText('полиграфия');
+  await expect(page.locator('main > section')).toHaveCount(10);
+  await expect(page.locator('main fieldset')).toHaveCount(1);
+  await expect(page.locator('#process img')).toHaveCount(4);
+  for (const img of await page.locator('#process img').all()) {
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate((el) => (el as HTMLImageElement).decode());
+  }
+  await expect(page.locator('#learning')).toContainText('30 закрытых заказов');
+  await expect(page.locator('main')).not.toContainText('15%');
+  await expect(page.locator('#product [role=status]')).toContainText('обещал');
+  const links = page.locator('#contact a[href^="https://wa.me/"]');
+  await expect(links).toHaveCount(2);
+  expect(await links.first().getAttribute('href')).not.toEqual(
+    await links.last().getAttribute('href'),
+  );
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import { combine } from '@qajet/engine/combine';
-import { COMMISSION_DEFAULT_PCT } from '@qajet/engine/commission';
+import { launchPolicy } from '@qajet/engine/economics';
 import { predictAfterQuote } from '@qajet/engine/leadtime';
 import { Wordmark } from '@qajet/ui/brand';
 import { cn } from '@qajet/ui/lib/cn';
@@ -43,8 +43,8 @@ export function Header() {
           <Wordmark width={114} />
         </Link>
         <nav aria-label="Навигация по странице" className={styles.navLinks}>
-          <a href="#impact">Эффект</a>
-          <a href="#learning">Самообучение</a>
+          <a href="#process">Как работает</a>
+          <a href="#learning">Алгоритм</a>
           <a href="#product">Демо</a>
           <a href="#progress">Пилот</a>
         </nav>
@@ -75,22 +75,27 @@ const parts = [
   { index: 0, label: 'Товар', color: 'ink' },
   { index: 1, label: 'Нанесение и работы', color: 'muted' },
   { index: 2, label: 'Доставка', color: 'muted' },
-  { index: 3, label: 'Комиссия QAJET', color: 'purple' },
+  { index: 3, label: 'Наценка QAJET', color: 'purple' },
 ] as const satisfies readonly { index: number; label: string; color: BarSegment['color'] }[];
-// Иллюстративные значения: комиссия всегда считается от товаров и работ,
-// без доставки - тот же принцип, что и в production-калькуляторе.
+// Only the pitch simulation uses launch-1. Existing order terms stay unchanged.
+const markupPct = launchPolicy.defaultBps / 100;
+const forecast = predictAfterQuote({
+  declaredLeadDays: 6,
+  supplierHistory: Array.from({ length: 3 }, () => ({ declaredDays: 6, actualDays: 12 })),
+  logisticsBufferDays: 1,
+});
 const variants = [
   {
-    title: 'План А · 10 дней',
-    days: 10,
+    title: `План А · ${forecast.predictedDays} дней`,
+    days: forecast.predictedDays,
     note: 'Полная стоимость ниже',
-    costs: [800000, 220000, 77650, Math.round(((800000 + 220000) * COMMISSION_DEFAULT_PCT) / 100)],
+    costs: [800000, 220000, 77650, Math.round(((800000 + 220000) * markupPct) / 100)],
   },
   {
     title: 'План Б · 6 дней',
     days: 6,
     note: 'Больше расходов на работы и доставку',
-    costs: [720000, 330000, 109000, Math.round(((720000 + 330000) * COMMISSION_DEFAULT_PCT) / 100)],
+    costs: [720000, 330000, 109000, Math.round(((720000 + 330000) * markupPct) / 100)],
   },
 ] as const;
 const variantTotals = variants.map((variant) =>
@@ -106,7 +111,7 @@ const scenarios = [14, 7, 3].map((days) => {
     today: '2026-12-01',
     deadlineDate: new Date(Date.UTC(2026, 11, 1 + days)).toISOString(),
     items: [{ id: 'kit', qty: quantity }],
-    commissionRatePct: COMMISSION_DEFAULT_PCT,
+    commissionRatePct: markupPct,
     citRatePct: 0,
     offers: variants.map(({ costs, days }, index) => ({
       id: String(index),
@@ -165,7 +170,8 @@ export function Comparison() {
               {selected === '0' ? 'План А' : 'План Б'} · {money(plan.totalKzt)}
             </strong>
             <p>
-              Срок по прогнозу — {plan.etaDays} дней.{' '}
+              Срок по прогнозу — {plan.etaDays} дней. Поставщик А обещал 6 дней на производство, но
+              по истории с доставкой нужно {forecast.predictedDays}.{' '}
               {selected === '0'
                 ? 'Оба варианта успевают. С учётом нанесения и доставки первый дешевле.'
                 : 'План А опоздает. У второго варианта остаётся один день в запасе.'}
@@ -222,8 +228,8 @@ export function Comparison() {
             <thead>
               <tr>
                 <th scope="col">Статья</th>
-                <th scope="col">Вариант 1</th>
-                <th scope="col">Вариант 2</th>
+                <th scope="col">План А</th>
+                <th scope="col">План Б</th>
               </tr>
             </thead>
             <tbody>
@@ -238,112 +244,8 @@ export function Comparison() {
           </table>
         </div>
       </details>
-      <p className={styles.comparisonDisclaimer}>Иллюстрация принципа сравнения. Цены условные.</p>
-    </div>
-  );
-}
-
-const historyOptions = [0, 3, 9] as const;
-const promised = 5;
-const delivery = 1;
-const eventDay = 7;
-const pastOrders = Array.from({ length: 9 }, () => ({ declaredDays: promised, actualDays: 9 }));
-
-export function LearningDemo() {
-  const [count, setCount] = useState<number>(3);
-  const { predictedDays } = predictAfterQuote({
-    declaredLeadDays: promised,
-    logisticsBufferDays: delivery,
-    supplierHistory: pastOrders.slice(0, count),
-  });
-  const late = predictedDays > eventDay;
-  return (
-    <div className={styles.forecastCard}>
-      <div className={styles.forecastLabel}>
-        Прогноз доставки <span>Демо</span>
-      </div>
-      <h2>До события 7 дней</h2>
-      <p>100 наборов мерча · Алматы</p>
-      <fieldset className={styles.history}>
-        <legend>История поставщика</legend>
-        {historyOptions.map((n) => (
-          <button key={n} type="button" aria-pressed={count === n} onClick={() => setCount(n)}>
-            {n === 0 ? 'Без истории' : n === 3 ? '3 заказа' : '9 заказов'}
-          </button>
-        ))}
-      </fieldset>
-      <div id="forecast" role="status" className={styles.forecast}>
-        <div className={styles.prediction}>
-          <strong>{predictedDays} дней</strong>
-          <span>{late ? 'Риск опоздания' : 'Успевает'}</span>
-        </div>
-        <div aria-hidden="true" className={styles.timeline}>
-          {Array.from({ length: 10 }, (_, index) => (
-            <i
-              key={index + 1}
-              data-state={index >= predictedDays ? 'empty' : index >= eventDay ? 'late' : 'ready'}
-            />
-          ))}
-        </div>
-        <p>
-          {count === 0
-            ? 'Пока нет истории. Берём 5 дней по обещанию поставщика и ещё день на доставку.'
-            : 'Раньше обещал 5 дней, тратил 9. ' +
-              (count === 3
-                ? 'По трём заказам учитываем половину задержки. Получаем 7 дней на работу и 1 на доставку.'
-                : 'По девяти заказам учитываем ¾ задержки. Получаем 8 дней на работу и 1 на доставку.')}
-        </p>
-        <strong>
-          {late ? 'Рекомендуем проверить другого поставщика' : 'Остаётся один день в запасе'}
-        </strong>
-      </div>
-      <small>Условные заказы · Расчёт алгоритма QAJET</small>
-    </div>
-  );
-}
-
-const workloadFields = ['Заказов в месяц', 'Часов до QAJET', 'Часов с QAJET'];
-export function ImpactCalculator() {
-  const [values, setValues] = useState(['5', '4', '1']);
-  const valid = values.every(
-    (v, i) =>
-      v !== '' &&
-      Number.isInteger(Number(v)) &&
-      Number(v) >= 0 &&
-      Number(v) <= (i === 0 ? 10000 : 744),
-  );
-  const delta = Number(values[0]) * (Number(values[1]) - Number(values[2]));
-  return (
-    <div className={styles.calculator}>
-      <div className={styles.inputs}>
-        {workloadFields.map((label, i) => (
-          <label key={label}>
-            {label}
-            <input
-              type="number"
-              min="0"
-              max={i === 0 ? 10000 : 744}
-              step="1"
-              value={values[i]}
-              onChange={(event) =>
-                setValues(values.map((value, index) => (index === i ? event.target.value : value)))
-              }
-            />
-          </label>
-        ))}
-      </div>
-      <output>
-        {valid ? (
-          <>
-            {delta < 0 ? 'Нагрузка больше на' : delta === 0 ? 'Без изменений' : 'Высвобождается'}{' '}
-            <strong>{Math.abs(delta).toLocaleString('ru-RU')} ч</strong> в месяц
-          </>
-        ) : (
-          'Введите целые числа от 0 до 10 000 заказов и до 744 часов.'
-        )}
-      </output>
-      <p>
-        Расчёт по вашим вводным. Начальные значения условные. Экономию времени проверим в пилоте.
+      <p className={styles.comparisonDisclaimer}>
+        В обоих вариантах наценка {markupPct}% на товар и работы. Доставка отдельно.
       </p>
     </div>
   );
