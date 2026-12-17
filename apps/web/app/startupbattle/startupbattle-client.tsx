@@ -1,12 +1,12 @@
 'use client';
 
+import { combine } from '@qajet/engine/combine';
 import { COMMISSION_DEFAULT_PCT } from '@qajet/engine/commission';
+import { predictAfterQuote } from '@qajet/engine/leadtime';
 import { Wordmark } from '@qajet/ui/brand';
-
 import { cn } from '@qajet/ui/lib/cn';
 import { BarGrow, type BarSegment, CountUp, ScrollProgress } from '@qajet/ui/motion';
 import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import styles from './startupbattle.module.css';
@@ -43,9 +43,10 @@ export function Header() {
           <Wordmark width={114} />
         </Link>
         <nav aria-label="Навигация по странице" className={styles.navLinks}>
-          <a href="#how-it-works">Как работает</a>
-          <a href="#product">Наборы</a>
-          <a href="#progress">Наш прогресс</a>
+          <a href="#impact">Эффект</a>
+          <a href="#learning">Самообучение</a>
+          <a href="#product">Демо</a>
+          <a href="#progress">Пилот</a>
         </nav>
         <a href="#contact" className={styles.navCta}>
           Обсудить пилот <ArrowUpRight size={16} aria-hidden="true" />
@@ -80,12 +81,14 @@ const parts = [
 // без доставки - тот же принцип, что и в production-калькуляторе.
 const variants = [
   {
-    title: 'Сбалансированный',
+    title: 'План А · 10 дней',
+    days: 10,
     note: 'Полная стоимость ниже',
     costs: [800000, 220000, 77650, Math.round(((800000 + 220000) * COMMISSION_DEFAULT_PCT) / 100)],
   },
   {
-    title: 'Дешевле только товар',
+    title: 'План Б · 6 дней',
+    days: 6,
     note: 'Больше расходов на работы и доставку',
     costs: [720000, 330000, 109000, Math.round(((720000 + 330000) * COMMISSION_DEFAULT_PCT) / 100)],
   },
@@ -96,7 +99,39 @@ const variantTotals = variants.map((variant) =>
 const maxVariantTotal = Math.max(...variantTotals);
 const comparisonDifference = Math.abs((variantTotals[0] ?? 0) - (variantTotals[1] ?? 0));
 
+// Синтетический заказ. Даты фиксированы, чтобы пример воспроизводился в любой день.
+const quantity = 100;
+const scenarios = [14, 7, 3].map((days) => {
+  const { plans } = combine({
+    today: '2026-12-01',
+    deadlineDate: new Date(Date.UTC(2026, 11, 1 + days)).toISOString(),
+    items: [{ id: 'kit', qty: quantity }],
+    commissionRatePct: COMMISSION_DEFAULT_PCT,
+    citRatePct: 0,
+    offers: variants.map(({ costs, days }, index) => ({
+      id: String(index),
+      supplierId: String(index),
+      requestItemId: 'kit',
+      unitPriceKzt: costs[0] / quantity,
+      setupFeeKzt: costs[1],
+      supplierDeliveryKzt: costs[2],
+      predictedLeadDays: days,
+      minQty: null,
+      orderMultiple: null,
+      bundleRule: null,
+      capabilityConfirmed: true,
+      hasOpenFieldFlags: false,
+      validUntil: null,
+      supplierTaxMode: 'general',
+    })),
+  });
+  return { days, plan: plans.find((plan) => plan.kind === 'recommended') };
+});
+
 export function Comparison() {
+  const [deadline, setDeadline] = useState(14);
+  const plan = scenarios.find((item) => item.days === deadline)?.plan;
+  const selected = plan?.lines[0]?.offerId;
   return (
     <div className={styles.comparison}>
       <div className={styles.comparisonTop}>
@@ -109,13 +144,49 @@ export function Comparison() {
         <span className={styles.demoBadge}>Демо</span>
       </div>
       <h2>Мерч для команды</h2>
-      <p className={styles.comparisonBrief}>100 наборов · Алматы · Одна задача</p>
+      <p className={styles.comparisonBrief}>100 наборов · Алматы · Условные предложения</p>
+
+      <fieldset className={styles.deadlines} aria-label="Сколько времени до события">
+        {scenarios.map(({ days }) => (
+          <button
+            type="button"
+            key={days}
+            aria-pressed={deadline === days}
+            onClick={() => setDeadline(days)}
+          >
+            {days} {days === 3 ? 'дня' : 'дней'}
+          </button>
+        ))}
+      </fieldset>
+      <div className={styles.result} role="status">
+        {plan ? (
+          <>
+            <strong>
+              {selected === '0' ? 'План А' : 'План Б'} · {money(plan.totalKzt)}
+            </strong>
+            <p>
+              Срок по прогнозу — {plan.etaDays} дней.{' '}
+              {selected === '0'
+                ? 'Оба варианта успевают. С учётом нанесения и доставки первый дешевле.'
+                : 'План А опоздает. У второго варианта остаётся один день в запасе.'}
+            </p>
+          </>
+        ) : (
+          <>
+            <strong>Нет подходящего плана</strong>
+            <p>
+              Самый быстрый вариант займёт 6 дней. Координатору нужно найти другого поставщика или
+              согласовать новую дату.
+            </p>
+          </>
+        )}
+      </div>
       <div className={styles.variants}>
         {variants.map((variant, index) => (
           <div key={variant.title} className={styles.variant}>
             <div className={styles.variantHeading}>
               <span>
-                {index === 0 && <Check size={14} aria-hidden="true" />}
+                {String(index) === selected && <Check size={14} aria-hidden="true" />}
                 {variant.title}
               </span>
               <strong>{money(variant.costs.reduce<number>((a, b) => a + b, 0))}</strong>
@@ -172,114 +243,108 @@ export function Comparison() {
   );
 }
 
-const kits = [
-  {
-    id: 'welcome',
-    title: 'Сотрудникам',
-    caption: 'Первый день в команде',
-    items: ['Футболка', 'Бутылка для воды', 'Блокнот', 'Подарочная коробка'],
-    description:
-      'Подберём размеры футболок и соберём для каждого новичка коробку с символикой компании.',
-  },
-  {
-    id: 'event',
-    title: 'На событие',
-    caption: 'Набор участника',
-    items: ['Футболка', 'Бейсболка', 'Рюкзак на шнурках'],
-    description: 'Разложим наборы по размерам, чтобы их было удобно выдавать на регистрации.',
-  },
-  {
-    id: 'team-gifts',
-    title: 'В подарок',
-    caption: 'Подарок партнёрам',
-    items: ['Кружка', 'Свеча', 'Коробка с лентой'],
-    description:
-      'Подберём цвета под фирменный стиль. По желанию добавим открытку с личным поздравлением.',
-  },
-];
-export function KitSelector({ whatsapp }: { whatsapp: string }) {
-  const [active, setActive] = useState(0);
+const historyOptions = [0, 3, 9] as const;
+const promised = 5;
+const delivery = 1;
+const eventDay = 7;
+const pastOrders = Array.from({ length: 9 }, () => ({ declaredDays: promised, actualDays: 9 }));
+
+export function LearningDemo() {
+  const [count, setCount] = useState<number>(3);
+  const { predictedDays } = predictAfterQuote({
+    declaredLeadDays: promised,
+    logisticsBufferDays: delivery,
+    supplierHistory: pastOrders.slice(0, count),
+  });
+  const late = predictedDays > eventDay;
   return (
-    <div className={styles.tour}>
-      <div className={styles.tabs} role="tablist" aria-label="Варианты наборов">
-        {kits.map((item, index) => (
-          <button
-            type="button"
-            role="tab"
-            key={item.id}
-            id={`tab-${item.id}`}
-            aria-selected={active === index}
-            aria-controls={`panel-${item.id}`}
-            tabIndex={active === index ? 0 : -1}
-            onClick={() => setActive(index)}
-            onKeyDown={(event) => {
-              let next = index;
-              if (event.key === 'ArrowRight') next = (index + 1) % kits.length;
-              else if (event.key === 'ArrowLeft') next = (index + kits.length - 1) % kits.length;
-              else if (event.key === 'Home') next = 0;
-              else if (event.key === 'End') next = kits.length - 1;
-              else return;
-              event.preventDefault();
-              setActive(next);
-              const nextKit = kits[next];
-              if (nextKit) document.getElementById(`tab-${nextKit.id}`)?.focus();
-            }}
-          >
-            {item.title}
+    <div className={styles.forecastCard}>
+      <div className={styles.forecastLabel}>
+        Прогноз доставки <span>Демо</span>
+      </div>
+      <h2>До события 7 дней</h2>
+      <p>100 наборов мерча · Алматы</p>
+      <fieldset className={styles.history}>
+        <legend>История поставщика</legend>
+        {historyOptions.map((n) => (
+          <button key={n} type="button" aria-pressed={count === n} onClick={() => setCount(n)}>
+            {n === 0 ? 'Без истории' : n === 3 ? '3 заказа' : '9 заказов'}
           </button>
         ))}
-      </div>
-      {kits.map((item, index) => (
-        <div
-          key={item.id}
-          role="tabpanel"
-          id={`panel-${item.id}`}
-          aria-labelledby={`tab-${item.id}`}
-          hidden={active !== index}
-        >
-          {active === index && (
-            <div className={styles.kitPanel}>
-              <Image
-                src={`/visual/2/${item.id}-1280.webp`}
-                width={640}
-                height={640}
-                sizes="(max-width:760px) 80vw, 440px"
-                alt={item.items.join(', ')}
-              />
-              <div>
-                <h3>{item.caption}</h3>
-                <p>{item.description}</p>
-                <ul>
-                  {item.items.map((part) => (
-                    <li key={part}>
-                      <Check size={16} aria-hidden="true" />
-                      {part}
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  className={styles.button}
-                  href={
-                    whatsapp +
-                    '?text=' +
-                    encodeURIComponent(
-                      'Здравствуйте! Интересует набор «' +
-                        item.title +
-                        '» (' +
-                        item.items.join(', ') +
-                        '). Поможете рассчитать стоимость?',
-                    )
-                  }
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Запросить расчёт <ArrowUpRight size={18} aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-          )}
+      </fieldset>
+      <div id="forecast" role="status" className={styles.forecast}>
+        <div className={styles.prediction}>
+          <strong>{predictedDays} дней</strong>
+          <span>{late ? 'Риск опоздания' : 'Успевает'}</span>
         </div>
-      ))}
+        <div aria-hidden="true" className={styles.timeline}>
+          {Array.from({ length: 10 }, (_, index) => (
+            <i
+              key={index + 1}
+              data-state={index >= predictedDays ? 'empty' : index >= eventDay ? 'late' : 'ready'}
+            />
+          ))}
+        </div>
+        <p>
+          {count === 0
+            ? 'Пока нет истории. Берём 5 дней по обещанию поставщика и ещё день на доставку.'
+            : 'Раньше обещал 5 дней, тратил 9. ' +
+              (count === 3
+                ? 'По трём заказам учитываем половину задержки. Получаем 7 дней на работу и 1 на доставку.'
+                : 'По девяти заказам учитываем ¾ задержки. Получаем 8 дней на работу и 1 на доставку.')}
+        </p>
+        <strong>
+          {late ? 'Рекомендуем проверить другого поставщика' : 'Остаётся один день в запасе'}
+        </strong>
+      </div>
+      <small>Условные заказы · Расчёт алгоритма QAJET</small>
+    </div>
+  );
+}
+
+const workloadFields = ['Заказов в месяц', 'Часов до QAJET', 'Часов с QAJET'];
+export function ImpactCalculator() {
+  const [values, setValues] = useState(['5', '4', '1']);
+  const valid = values.every(
+    (v, i) =>
+      v !== '' &&
+      Number.isInteger(Number(v)) &&
+      Number(v) >= 0 &&
+      Number(v) <= (i === 0 ? 10000 : 744),
+  );
+  const delta = Number(values[0]) * (Number(values[1]) - Number(values[2]));
+  return (
+    <div className={styles.calculator}>
+      <div className={styles.inputs}>
+        {workloadFields.map((label, i) => (
+          <label key={label}>
+            {label}
+            <input
+              type="number"
+              min="0"
+              max={i === 0 ? 10000 : 744}
+              step="1"
+              value={values[i]}
+              onChange={(event) =>
+                setValues(values.map((value, index) => (index === i ? event.target.value : value)))
+              }
+            />
+          </label>
+        ))}
+      </div>
+      <output>
+        {valid ? (
+          <>
+            {delta < 0 ? 'Нагрузка больше на' : delta === 0 ? 'Без изменений' : 'Высвобождается'}{' '}
+            <strong>{Math.abs(delta).toLocaleString('ru-RU')} ч</strong> в месяц
+          </>
+        ) : (
+          'Введите целые числа от 0 до 10 000 заказов и до 744 часов.'
+        )}
+      </output>
+      <p>
+        Расчёт по вашим вводным. Начальные значения условные. Экономию времени проверим в пилоте.
+      </p>
     </div>
   );
 }
