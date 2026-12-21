@@ -44,7 +44,6 @@ if (status?.status !== 0) {
   console.error(
     'local-supabase-env: `supabase status` не вернул параметры. Запустите `supabase start`.',
   );
-  console.error(status?.stderr?.trim() ?? '');
   process.exit(1);
 }
 
@@ -72,9 +71,21 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-const host = new URL(values.NEXT_PUBLIC_SUPABASE_URL).hostname;
-if (!['localhost', '127.0.0.1', '::1', '[::1]'].includes(host)) {
-  console.error(`local-supabase-env: Supabase указывает на ${host}, а не на локальную базу.`);
+// API и PostgreSQL используются разными командами. Проверяем оба адреса до записи окружения.
+const api = URL.parse(values.NEXT_PUBLIC_SUPABASE_URL);
+const db = URL.parse(values.DATABASE_URL);
+const local = new Set(['localhost', '127.0.0.1', '[::1]']);
+if (
+  !api ||
+  !['http:', 'https:'].includes(api.protocol) ||
+  !local.has(api.hostname) ||
+  !db ||
+  !['postgres:', 'postgresql:'].includes(db.protocol) ||
+  !local.has(db.hostname)
+) {
+  console.error(
+    'local-supabase-env: проверьте локальные адреса API и PostgreSQL в supabase status.',
+  );
   process.exit(1);
 }
 
@@ -106,5 +117,5 @@ if (toStdout) {
   for (const file of ['.env.local', 'apps/web/.env.local']) {
     writeFileSync(resolve(root, file), body, 'utf8');
   }
-  console.log(`local-supabase-env: записано .env.local и apps/web/.env.local (${host}).`);
+  console.log(`local-supabase-env: записано .env.local и apps/web/.env.local (${api.hostname}).`);
 }

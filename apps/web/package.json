@@ -9,6 +9,7 @@
     "start": "node scripts/prepare-standalone.mjs && node .next/standalone/apps/web/server.js",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
     "e2e": "playwright test",
+    "e2e:public": "playwright test e2e/public-smoke.spec.ts e2e/startupbattle.spec.ts e2e/program-brief.spec.ts",
     "test": "vitest run --passWithNoTests",
     "clean": "rm -rf .next .turbo playwright-report test-results"
   },

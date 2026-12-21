@@ -63,13 +63,22 @@ export interface ProgramBrief {
   budgetKzt: number | null;
   deadlineDate: string | null;
 }
-const MAX_BUDGET_KZT = 10_000_000_000;
+export const MAX_BUDGET_KZT = 10_000_000_000;
 const ALLOWED_FIELDS = new Set(['program', 'qty', 'city', 'budget', 'date']);
 export const PROGRAM_BRIEF_STORAGE_KEY = 'qajet.program-brief.v1';
 export function getProgram(id: ProgramId) {
   const program = PROGRAMS.find((entry) => entry.id === id);
   if (!program) throw new Error('Unavailable program');
   return program;
+}
+export function isBriefBudget(text: string): boolean {
+  const amount = Number(text);
+  return /^\d+$/.test(text) && amount >= 1 && amount <= MAX_BUDGET_KZT;
+}
+export function isBriefDate(text: string, today: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || text < today) return false;
+  const date = new Date(`${text}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === text;
 }
 /** Import only known planning fields. A brief never grants identity or approval authority. */
 export function parseProgramBrief(value: unknown, today = almatyToday()): ProgramBrief | null {
@@ -85,36 +94,24 @@ export function parseProgramBrief(value: unknown, today = almatyToday()): Progra
   const qty = Number(qtyText);
   if (!Number.isSafeInteger(qty) || qty < program.qtyMin || qty > program.qtyMax) return null;
   const budgetText = params.get('budget');
+  if (budgetText !== null && !isBriefBudget(budgetText)) return null;
   const budgetKzt = budgetText === null ? null : Number(budgetText);
-  if (
-    budgetText !== null &&
-    (budgetKzt === null ||
-      !/^\d+$/.test(budgetText) ||
-      !Number.isSafeInteger(budgetKzt) ||
-      budgetKzt < 1 ||
-      budgetKzt > MAX_BUDGET_KZT)
-  )
-    return null;
   const deadlineDate = params.get('date');
-  if (deadlineDate !== null) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(deadlineDate)) return null;
-    const date = new Date(`${deadlineDate}T00:00:00Z`);
-    if (
-      !Number.isFinite(date.getTime()) ||
-      date.toISOString().slice(0, 10) !== deadlineDate ||
-      deadlineDate < today
-    )
-      return null;
-  }
+  if (deadlineDate !== null && !isBriefDate(deadlineDate, today)) return null;
   return { program: program.id, qty, city: city as ProgramCity, budgetKzt, deadlineDate };
 }
 /** Подсказки лимита на человека. Это выбор клиента, а не цены QAJET. */
 export const PER_PERSON_BUDGETS = [5_000, 10_000, 15_000, 25_000] as const;
 /** Общий бюджет для поля ввода или пустая строка, если тираж ещё не введён верно. */
 export function totalBudgetKzt(perPersonKzt: number, qtyText: string): string {
-  if (!/^[1-9]\d*$/.test(qtyText)) return '';
+  if (!/^\d+$/.test(qtyText) || Number(qtyText) < 1) return '';
   const total = perPersonKzt * Number(qtyText);
   return total <= MAX_BUDGET_KZT ? String(total) : '';
+}
+/** При одинаковой сумме на каждого округление вверх превысило бы бюджет клиента. */
+export function recipientLimitText(budgetKzt: number, qty: number): string {
+  const limit = Math.floor(budgetKzt / qty);
+  return limit < 1 ? 'менее 1 ₸' : `${limit.toLocaleString('ru-RU')} ₸`;
 }
 export function programBriefQuery(brief: ProgramBrief): string {
   const params = new URLSearchParams({
@@ -144,7 +141,7 @@ export function buildProgramBriefText(brief: ProgramBrief): string {
       ? `Желаемая дата получения: ${brief.deadlineDate}.`
       : 'Дату получения нужно согласовать.',
     brief.budgetKzt !== null
-      ? `Общий бюджет клиента: ${money(brief.budgetKzt)} ₸, до ${money(brief.budgetKzt / brief.qty)} ₸ на получателя.`
+      ? `Общий бюджет клиента: ${money(brief.budgetKzt)} ₸. Лимит на получателя — ${recipientLimitText(brief.budgetKzt, brief.qty)}.`
       : 'Бюджет нужно согласовать.',
     'Предварительный состав:',
     ...getProgramItems(brief).map(

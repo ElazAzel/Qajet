@@ -181,12 +181,10 @@ jobs:
 
       - run: pnpm --filter @qajet/web build
 
-      # Лендинг и страница StartupBattle не обращаются к базе. Раньше сюда
-      # входил один файл, а остальные девять сценариев без секретов не
-      # запускались вовсе.
-      - name: Public smoke и StartupBattle
+      # Публичные сценарии не требуют входа и работающей базы.
+      - name: Публичные страницы, StartupBattle и бриф закупки
         working-directory: apps/web
-        run: pnpm exec playwright test e2e/public-smoke.spec.ts e2e/startupbattle.spec.ts
+        run: pnpm e2e:public
 
   rls-isolation:
     name: Тесты с реальным PostgreSQL (RLS, права, целостность)

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   buildProgramBriefText,
   getProgramItems,
+  isBriefBudget,
+  isBriefDate,
   PROGRAMS,
   parseProgramBrief,
   programBriefQuery,
@@ -18,6 +20,16 @@ function required<T>(value: T | null | undefined): T {
 }
 
 describe('публичный бриф закупки', () => {
+  it('проверяет срок и лимит отдельно для подсказок в форме', () => {
+    expect(isBriefBudget('0')).toBe(false);
+    expect(isBriefBudget('10000000000')).toBe(true);
+    expect(isBriefBudget('10000000001')).toBe(false);
+    expect(isBriefBudget('1.5')).toBe(false);
+    expect(isBriefDate(today, today)).toBe(true);
+    expect(isBriefDate('2026-11-08', today)).toBe(false);
+    expect(isBriefDate('2027-02-29', today)).toBe(false);
+  });
+
   it('сохраняет состав, бюджет и дату без повторного ввода', () => {
     const brief = required(parseProgramBrief(input, today));
     expect(brief).toEqual({
@@ -100,6 +112,21 @@ describe('публичный бриф закупки', () => {
 });
 
 describe('бюджет на получателя', () => {
+  it('не округляет лимит на получателя вверх за пределы общего бюджета', () => {
+    const brief = required(
+      parseProgramBrief('program=welcome&qty=50&city=almaty&budget=9999', today),
+    );
+    const message = buildProgramBriefText(brief);
+    expect(message).toContain('9 999 ₸');
+    expect(message).toContain('199 ₸');
+    expect(message).not.toContain('200 ₸');
+    expect(buildProgramBriefText({ ...brief, budgetKzt: 49 })).toContain('менее 1 ₸');
+  });
+
+  it('сохраняет выбранный бюджет при вводе тиража с ведущим нулём', () => {
+    expect(totalBudgetKzt(10_000, '050')).toBe('500000');
+  });
+
   it('переводит сумму на человека в общий бюджет', () => {
     expect(totalBudgetKzt(10_000, '50')).toBe('500000');
   });

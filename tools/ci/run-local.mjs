@@ -14,7 +14,7 @@
  *
  *   pnpm ci:local                  # всё, кроме пересева базы
  *   pnpm ci:local --fresh          # плюс db:migrate и db:reset, как в CI
- *   pnpm ci:local --only=lint,test # подмножество задач
+ *   pnpm ci:local --only=lint-and-typecheck,test # подмножество задач
  *   pnpm ci:local --skip=e2e       # исключить задачу
  *   pnpm ci:local --list           # показать имена задач и выйти
  *
@@ -28,12 +28,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const argv = process.argv.slice(2);
-const flag = (name) => argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
-const has = (name) => argv.includes(`--${name}`);
-
-const fresh = has('fresh');
-const only = flag('only')?.split(',').filter(Boolean);
-const skip = flag('skip')?.split(',').filter(Boolean) ?? [];
+const fresh = argv.includes('--fresh');
 
 /**
  * Порядок повторяет ci.yml. `needsDb` - нужны ли переменные локальной Supabase.
@@ -69,11 +64,7 @@ const JOBS = [
     title: 'Публичные сценарии (Playwright, без базы)',
     steps: [
       ['pnpm', ['--filter', '@qajet/web', 'build']],
-      [
-        'pnpm',
-        ['exec', 'playwright', 'test', 'e2e/public-smoke.spec.ts', 'e2e/startupbattle.spec.ts'],
-        { cwd: resolve(root, 'apps/web') },
-      ],
+      ['pnpm', ['e2e:public'], { cwd: resolve(root, 'apps/web') }],
     ],
   },
   {
@@ -104,11 +95,31 @@ const JOBS = [
   },
 ];
 
-if (has('list')) {
+const filters = new Map();
+for (const arg of argv) {
+  if (arg === '--fresh' || arg === '--list') continue;
+  const match = /^--(only|skip)=(.+)$/.exec(arg);
+  const names = match?.[2].split(',');
+  if (
+    !match ||
+    filters.has(match[1]) ||
+    names.some((name) => !JOBS.some((job) => job.name === name))
+  ) {
+    console.error(
+      'ci:local: проверьте параметры и названия задач. См. --list. Укажите каждый фильтр один раз.',
+    );
+    process.exit(1);
+  }
+  filters.set(match[1], names);
+}
+
+if (argv.includes('--list')) {
   for (const job of JOBS) console.log(`${job.name.padEnd(20)} ${job.title}`);
   process.exit(0);
 }
 
+const only = filters.get('only');
+const skip = filters.get('skip') ?? [];
 const selected = JOBS.filter(
   (job) => (!only || only.includes(job.name)) && !skip.includes(job.name),
 );
@@ -124,10 +135,7 @@ function localSupabaseEnv() {
     [resolve(root, 'tools/dev/local-supabase-env.mjs'), '--print'],
     { cwd: root, encoding: 'utf8' },
   );
-  if (result.status !== 0) {
-    process.stderr.write(result.stderr ?? '');
-    return null;
-  }
+  if (result.status !== 0) return null;
   try {
     return JSON.parse(result.stdout);
   } catch {
@@ -135,23 +143,22 @@ function localSupabaseEnv() {
   }
 }
 
-const needsDb = selected.some((job) => job.needsDb);
-let dbEnv = null;
-if (needsDb) {
-  dbEnv = localSupabaseEnv();
-  if (!dbEnv) {
-    console.error(
-      'ci:local: нет локальной Supabase. Запустите `supabase start`, либо исключите задачи с базой: --skip=e2e,rls-isolation',
-    );
-    process.exit(1);
-  }
-}
-
-const results = {};
 const started = Date.now();
+const dbEnv = selected.some((job) => job.needsDb) ? localSupabaseEnv() : null;
+const results = Object.fromEntries(JOBS.map((job) => [job.name, 'NOT RUN']));
+const blocked = [];
+let seeded = false;
 
 for (const job of selected) {
+  if (job.needsDb && !dbEnv) {
+    blocked.push(job.name);
+    continue;
+  }
   const env = { ...process.env, ...(job.needsDb ? dbEnv : {}), CI: '1' };
+  // Как в CI, обычные unit-тесты не получают доступ к базе из оболочки.
+  if (!job.needsDb) delete env.DATABASE_URL;
+  delete env.PLAYWRIGHT_BASE_URL;
+  delete env.E2E_ALLOW_REMOTE;
   console.log(`\n── ${job.title} (${job.name})`);
   let outcome = 'PASS';
   for (const [command, args, options = {}] of job.steps) {
@@ -174,12 +181,10 @@ for (const job of selected) {
       console.error(`ci:local: ${job.name} - упал шаг: ${command} ${args.join(' ')}`);
       break;
     }
+    if (args.includes('db:reset')) seeded = true;
   }
   results[job.name] = outcome;
 }
-
-// NOT RUN - именно то, что не запускали: пропуск не доказательство.
-for (const job of JOBS) results[job.name] ??= 'NOT RUN';
 
 const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' });
 const commit = head.status === 0 ? head.stdout.trim() : 'unknown';
@@ -194,7 +199,8 @@ writeFileSync(
       note: 'Локальный прогон. Не является доказательством CI, деплоя или production.',
       commit,
       workingTreeDirty: dirty,
-      seeded: fresh,
+      seeded,
+      blocked,
       ranAt: new Date().toISOString(),
       durationSeconds: Math.round((Date.now() - started) / 1000),
       gates: results,
@@ -215,4 +221,9 @@ console.log(
   'Это локальный прогон: в терминах agents.md - passed-local, а не PASS. Ворота CI, провайдера, деплоя и production остаются NOT RUN.',
 );
 
-if (Object.values(results).includes('FAIL')) process.exit(1);
+if (blocked.length) {
+  console.error(
+    `ci:local: ${blocked.join(', ')} — NOT RUN. Проверьте локальную Supabase (supabase start) и повторите pnpm ci:local --only=${blocked.join(',')}.`,
+  );
+}
+if (blocked.length || Object.values(results).includes('FAIL')) process.exit(1);

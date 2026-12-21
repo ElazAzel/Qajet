@@ -11,6 +11,9 @@ import {
   getProgram,
   getProgramCatalogItem,
   getProgramItems,
+  isBriefBudget,
+  isBriefDate,
+  MAX_BUDGET_KZT,
   PER_PERSON_BUDGETS,
   PROGRAM_BRIEF_STORAGE_KEY,
   PROGRAM_CITIES,
@@ -19,6 +22,7 @@ import {
   type ProgramId,
   parseProgramBrief,
   programBriefQuery,
+  recipientLimitText,
   totalBudgetKzt,
 } from '../lib/program-brief';
 
@@ -46,6 +50,8 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
   whatsapp.searchParams.set('text', message);
   const qtyValid =
     /^\d+$/.test(qty) && Number(qty) >= program.qtyMin && Number(qty) <= program.qtyMax;
+  const budgetValid = budget === '' || isBriefBudget(budget);
+  const dateValid = date === '' || isBriefDate(date, today);
 
   function chooseProgram(id: ProgramId) {
     setProgramId(id);
@@ -129,10 +135,11 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
               />
               <span
                 id="brief-qty-help"
+                role={qtyValid ? undefined : 'alert'}
                 className={`mt-2 block text-fine font-normal ${qtyValid ? 'text-muted' : 'text-signal'}`}
               >
-                Для этого состава: от {program.qtyMin} до {program.qtyMax}. Другой тираж обсудим
-                отдельно.
+                {qtyValid ? 'Для этого состава' : 'Введите целое число'} от {program.qtyMin} до{' '}
+                {program.qtyMax}. Другой тираж обсудим отдельно.
               </span>
             </label>
             <label className="text-fine font-semibold">
@@ -180,7 +187,9 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
                 type="number"
                 inputMode="numeric"
                 min={1}
-                max={10000000000}
+                max={MAX_BUDGET_KZT}
+                aria-invalid={!budgetValid}
+                aria-describedby="brief-budget-help"
                 step={1}
                 placeholder="Например, 500 000"
                 value={budget}
@@ -190,8 +199,14 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
                 }}
                 className={inputClass}
               />
-              <span className="mt-2 block text-fine font-normal text-muted">
-                Ваш лимит на всю закупку с доставкой. Можно не указывать.
+              <span
+                id="brief-budget-help"
+                role={budgetValid ? undefined : 'alert'}
+                className={`mt-2 block text-fine font-normal ${budgetValid ? 'text-muted' : 'text-signal'}`}
+              >
+                {budgetValid
+                  ? 'Ваш лимит на всю закупку с доставкой. Можно не указывать.'
+                  : `Введите целое число от 1 до ${MAX_BUDGET_KZT.toLocaleString('ru-RU')} ₸ или оставьте поле пустым.`}
               </span>
             </label>
             <label className="text-fine font-semibold">
@@ -199,21 +214,23 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
               <input
                 type="date"
                 min={today}
+                aria-invalid={!dateValid}
+                aria-describedby="brief-date-help"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 className={inputClass}
               />
-              <span className="mt-2 block text-fine font-normal text-muted">
-                Проверим возможность исполнения до согласования.
+              <span
+                id="brief-date-help"
+                role={dateValid ? undefined : 'alert'}
+                className={`mt-2 block text-fine font-normal ${dateValid ? 'text-muted' : 'text-signal'}`}
+              >
+                {dateValid
+                  ? 'Проверим возможность исполнения до согласования.'
+                  : 'Выберите сегодняшнюю или более позднюю дату либо оставьте поле пустым.'}
               </span>
             </label>
           </div>
-          {!brief && (
-            <p role="alert" className="mt-4 text-fine text-signal">
-              Проверьте количество, бюджет и дату. Нужны целые положительные значения и дата не
-              раньше сегодняшней.
-            </p>
-          )}
         </section>
         <section className="mt-10 border-rule border-t pt-8" aria-labelledby="brief-composition">
           <h2 id="brief-composition" className="text-xl font-bold">
@@ -303,10 +320,7 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
             <div>
               <dt className="text-white/70">Лимит на получателя</dt>
               <dd className="mt-1 text-lg font-bold">
-                {(brief.budgetKzt / brief.qty).toLocaleString('ru-RU', {
-                  maximumFractionDigits: 0,
-                })}{' '}
-                ₸
+                {recipientLimitText(brief.budgetKzt, brief.qty)}
               </dd>
             </div>
           )}
