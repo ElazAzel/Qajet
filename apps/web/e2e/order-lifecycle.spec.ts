@@ -52,7 +52,7 @@ for (const settlement of ['refund', 'surcharge'] as const) {
     const supplier = await supplierCtx.newPage();
 
     try {
-      const { orderUrl, orderId, requestId } = await createQuotesReceivedOrder(browser, {
+      const { orderUrl, orderId, requestId, title } = await createQuotesReceivedOrder(browser, {
         name: `lifecycle-${settlement}`,
         prepaymentAmountKzt: settlement === 'refund' ? 2_000_000_000 : 1_000_000,
         quotePriceKzt: settlement === 'refund' ? 4_500 : 1_000_000,
@@ -137,6 +137,13 @@ for (const settlement of ['refund', 'surcharge'] as const) {
       await gotoUntilButtonVisible(buyer, buyerOrderUrl, 'Подтвердить сверку и закрыть');
       await press(buyer, buyer.getByRole('button', { name: 'Подтвердить сверку и закрыть' }));
       await expect(buyer.getByText('Заказ закрыт', { exact: true })).toBeVisible();
+
+      await supplier.goto('/supplier');
+      await expect(supplier.getByRole('heading', { name: 'Заказы в производстве' })).toBeVisible();
+      await expect(
+        supplier.getByRole('region', { name: /Отправленные КП/ }).getByText(title, { exact: true }),
+      ).toHaveCount(0);
+      await expect(supplier.locator(`a[href="/supplier/orders/${orderId}"]`)).toHaveCount(0);
     } finally {
       await buyerCtx.close();
       await conciergeCtx.close();

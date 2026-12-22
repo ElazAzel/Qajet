@@ -9,6 +9,30 @@ const timestamp = '2026-01-01T00:00:00.000Z';
 const id = (n: number) => String(n).padStart(8, '0');
 
 describe('remaining buyer and supplier loaders', () => {
+  it('не возвращает завершённые заказы поставщика в предложения на рассмотрении', async () => {
+    const states = ['closed', 'cancelled', 'in_production'];
+    const result = await loadSupplierHome(
+      database({
+        orders: states.map((state) => ({ id: state, request_id: state, state })),
+        rfqs: [...states, 'pending'].map((key) => ({
+          id: key,
+          request_id: key,
+          status: 'quoted',
+          requests: { title: key },
+        })),
+        quotes: [...states, 'pending'].map((key) => ({
+          id: key,
+          rfq_id: key,
+          version: 1,
+          submitted_at: timestamp,
+        })),
+      }),
+      null,
+    );
+    expect(result.activeOrders.map((order) => order.id)).toEqual(['in_production']);
+    expect(result.sentQuotes.map((quote) => quote.rfqId)).toEqual(['pending']);
+  });
+
   it('paginates read markers for over 1000 threads using their real compound-key column', async () => {
     const threads = Array.from({ length: 1001 }, (_, n) => ({ id: id(n), kind: 'supplier' }));
     const messages = threads.map((row) => ({

@@ -116,7 +116,7 @@ export function ConciergeShell({
         </Group>
       </div>
 
-      <div className="-mx-6 -mt-6 lg:hidden">
+      <div className="-mx-4 -mt-5 md:-mx-6 md:-mt-6 lg:hidden">
         <div className={cn('bg-surface', isDetailRoute && 'hidden')}>{list}</div>
         <div className={cn('relative bg-page', !isDetailRoute && 'hidden')}>
           <Link

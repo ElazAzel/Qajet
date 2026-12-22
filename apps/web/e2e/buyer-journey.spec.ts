@@ -66,8 +66,10 @@ test.describe('форма новой заявки', () => {
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     // Заявка без заказа - тоже закупка со стадией и понятным следующим шагом.
     await expect(page.getByText('Получено', { exact: true })).toBeVisible();
-    await expect(page.getByText('Сейчас ход за')).toBeVisible();
-    await expect(page.getByText('QAJET', { exact: true }).first()).toBeVisible();
+    const turn = page.locator('dl > div').filter({ hasText: 'Сейчас ход за' });
+    await expect(turn.locator('dt')).toBeVisible();
+    await expect(turn.locator('dd')).toHaveText('QAJET');
+    await expect(turn.locator('dd')).toBeVisible();
 
     // На главной она есть ровно один раз.
     await page.goto('/buyer');

@@ -111,12 +111,26 @@ export async function loadSupplierHome(
       ),
     ]);
 
-  // Заказ, в план которого вошёл поставщик, уже виден в «Заказах» - дублировать
-  // его среди отправленных КП незачем. RLS отдаёт только такие заказы, поэтому
-  // чужой исход (КП не выбрано) отсюда не узнать, и экран этого не утверждает.
+  // После закрытия заказ пропадает из активных, но его КП уже не на рассмотрении.
+  // Запрашиваем только идентификаторы по своим КП. RLS по-прежнему скрывает
+  // заказы, в утверждённый план которых этот поставщик не вошёл.
   const requestsWithMyOrder = new Set(
     (orderRows ?? []).map((row) => row.request_id as string | null).filter(Boolean),
   );
+  const pastOrders = await readInBatches(
+    quotedRfqRows
+      .filter((row) => !requestsWithMyOrder.has(row.request_id))
+      .map((row) => row.request_id),
+    (ids) =>
+      readQueryRows(() =>
+        supabase
+          .from('orders')
+          .select('id, request_id')
+          .in('request_id', ids)
+          .in('state', ['closed', 'cancelled']),
+      ),
+  );
+  for (const order of pastOrders) requestsWithMyOrder.add(order.request_id);
   const quoteRows = await readInBatches(
     quotedRfqRows.filter((row) => !requestsWithMyOrder.has(row.request_id)).map((row) => row.id),
     (ids) =>
