@@ -24,8 +24,7 @@ const initial = Object.fromEntries(keys.map((k) => [k, fields[k][1]])) as Record
   keyof typeof fields,
   number
 >;
-const inputClass =
-  'mt-1 w-full min-w-0 rounded-lg border border-line bg-transparent px-2 py-2 text-ink tabular-nums';
+const inputClass = 'mt-1 field w-full numeric';
 function calculate(values: typeof initial, weeks: Week[], months: 3 | 6) {
   try {
     const { cost, pct, minutes, delivery, services, expense, fixed, opening } = values;

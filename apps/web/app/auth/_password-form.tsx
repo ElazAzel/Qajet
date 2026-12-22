@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@qajet/ui/primitives';
 import { useActionState } from 'react';
 import { setPassword } from './actions';
 
@@ -16,7 +17,7 @@ export function PasswordForm({ next }: { next?: string }) {
           minLength={8}
           required
           autoComplete="new-password"
-          className="mt-1 w-full rounded-control border border-rule bg-page px-3 py-2 text-sm text-ink"
+          className="field mt-1 w-full"
         />
       </label>
       <label className="text-fine text-muted">
@@ -27,17 +28,17 @@ export function PasswordForm({ next }: { next?: string }) {
           minLength={8}
           required
           autoComplete="new-password"
-          className="mt-1 w-full rounded-control border border-rule bg-page px-3 py-2 text-sm text-ink"
+          className="field mt-1 w-full"
         />
       </label>
-      {error && <p className="text-fine text-signal">{error}</p>}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-control bg-purple px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
-      >
+      {error && (
+        <p role="alert" className="text-fine text-signal">
+          {error}
+        </p>
+      )}
+      <Button type="submit" variant="primary" loading={pending}>
         {pending ? 'Сохраняю…' : 'Сохранить пароль'}
-      </button>
+      </Button>
     </form>
   );
 }

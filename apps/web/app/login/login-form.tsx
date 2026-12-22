@@ -1,6 +1,7 @@
 'use client';
 
 import { Wordmark } from '@qajet/ui/brand';
+import { Button } from '@qajet/ui/primitives';
 import Link from 'next/link';
 import { useActionState, useEffect, useState } from 'react';
 import {
@@ -31,58 +32,57 @@ export function LoginForm({ resumeProgramBrief = false }: { resumeProgramBrief?:
   }, [resumeProgramBrief]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-page px-6">
-      <section className="w-full max-w-sm rounded-card border border-rule bg-surface p-6">
-        <h1 className="text-lg font-extrabold text-ink">
-          <span className="sr-only">Вход в QAJET</span>
-          <Link href="/" aria-label="QAJET, главная" className="inline-flex min-h-11 items-center">
-            <Wordmark width={139} />
-          </Link>
-        </h1>
-        <p className="mt-1 text-fine text-muted">Один закупочный партнёр. Один вход.</p>
+    <div className="flex min-h-screen items-center justify-center bg-page px-4 py-8">
+      <section className="w-full max-w-sm rounded-card border border-rule bg-surface p-6 sm:p-8">
+        <Link href="/" aria-label="QAJET, главная" className="inline-flex min-h-11 items-center">
+          <Wordmark width={139} />
+        </Link>
+        <h1 className="mt-6 text-2xl font-bold tracking-tight">Вход в кабинет</h1>
         {brief && (
           <p className="mt-3 text-fine text-purple">
             После входа откроется подготовленная заявка. Перед отправкой вы проверите её состав.
           </p>
         )}
 
-        <form action={formAction} className="mt-6 space-y-3">
+        <form action={formAction} className="mt-6 space-y-4">
           {brief && <input type="hidden" name="brief" value={brief} />}
           <label className="block">
-            <span className="text-fine text-muted">Email</span>
+            <span className="text-sm font-medium">Email</span>
             <input
               type="email"
               name="email"
+              autoComplete="username"
               required
-              placeholder="buyer@demo.qajet.kz"
-              className="mt-1 w-full rounded-control border border-rule bg-page px-3 py-2 text-sm"
+              placeholder="name@company.kz"
+              className="field mt-1 w-full"
             />
           </label>
           <label className="block">
-            <span className="text-fine text-muted">Пароль</span>
+            <span className="text-sm font-medium">Пароль</span>
             <input
               type="password"
               name="password"
+              autoComplete="current-password"
               required
               placeholder="••••••••"
-              className="mt-1 w-full rounded-control border border-rule bg-page px-3 py-2 text-sm"
+              className="field mt-1 w-full"
             />
           </label>
 
-          {error ? <p className="text-fine text-signal">{error}</p> : null}
+          {error ? (
+            <p role="alert" className="text-fine text-signal">
+              {error}
+            </p>
+          ) : null}
 
-          <button
-            type="submit"
-            disabled={isPending}
-            className="w-full rounded-control bg-purple px-4 py-2 text-sm font-semibold text-white hover:bg-purple/90 disabled:opacity-60"
-          >
+          <Button variant="primary" type="submit" loading={isPending} className="w-full">
             {isPending ? 'Входим…' : 'Войти'}
-          </button>
+          </Button>
         </form>
 
         <Link
           href="/auth/recover"
-          className="mt-3 block text-center text-fine font-semibold text-purple"
+          className="mt-2 flex min-h-11 items-center justify-center text-sm font-semibold text-purple"
         >
           Забыли пароль?
         </Link>

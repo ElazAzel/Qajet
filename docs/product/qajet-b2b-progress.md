@@ -82,7 +82,7 @@ T27 по исходному плану требуется **до появлен�
 - Зависимости: нет.
 - Приёмка: у каждого изменяемого инварианта есть владелец, сценарий и команда проверки.
 - Ход работы: на `5b7041a` локальная ветка и удалённый main совпали, рабочее дерево было чистым. Для `dad564e` см. журнал передачи. Проверка приёмки T01 целиком — `NOT RUN`.
-- Следующий шаг — подтвердить на отдельной локальной БД доступ покупателя к планам через `get_buyer_plans` и сохранность согласованных сумм. Затем дополнить карту для T03.
+- На локальной БД проверены права на планы, неизменяемость согласованного плана и сверка при закрытии. Следующий шаг — повторить проверки планировщика в полном стеке и закончить карту T03.
 
 #### Карта регрессий для публичного брифа и смежных расчётов
 
@@ -91,6 +91,10 @@ T27 по исходному плану требуется **до появлен�
 | Состав, единицы и пределы тиража задаёт один каталог | `packages/engine/src/catalog` → `app/lib/catalog.ts` и `packages/db/src/seed/catalog.ts`. От них зависят подборки, форма заявки, разбор текста, подсказки, повтор закупки, аналитика, строки плана и демоданные. При переименовании проверить `buyer-reorder.ts`, где ключ ищется по названию. | `pnpm --filter @qajet/web exec vitest run app/lib/program-brief.test.ts app/lib/alias-hints.test.ts`. Для каждого набора проверить минимальный и максимальный тираж, для мероприятия — один баннер. |
 | Бюджет задаёт клиент. Равные целые лимиты не превышают общую сумму | `app/lib/program-brief.ts` → `collections/_brief-builder.tsx`, текст для копирования и ссылка WhatsApp. При переходе к входу бюджет не появляется в URL. | `pnpm ci:local --only=public-e2e`. Сравнить итог, текст и ссылку при 9 999 ₸ на 50 человек. Исправить невалидные поля на телефоне. |
 | Бриф не даёт права менять цену, комиссию или состояние заказа | `packages/engine/src` — `estimate`, `combine`, `allocateSupplierCosts`, `allocateCommission`, `calculateSettlement`. Комиссия по умолчанию 15%, диапазон 10–15%. В БД его проверяет `guard_plan_line_contract` из 0065. Исторические суммы не пересчитываем. | `pnpm --filter @qajet/engine test` для арифметики. На выделенной локальной БД — `pnpm --filter @qajet/db test:rls` для прав и целостности и `pnpm e2e` для цикла заказа. |
+| Перенос брифа без повторного входа доступен активному покупателю. Заполнение требует подтверждения | `apps/web/app/login/role-path.ts`, `login/page.tsx`, `buyer/requests/new` | `pnpm --filter @qajet/web exec playwright test e2e/program-brief.spec.ts e2e/workspace.spec.ts` на локальном стенде |
+| Все роли используют общую навигацию. Действия доступны с клавиатуры и на телефоне | [DESIGN.md](../../DESIGN.md), `packages/ui/src/shell`, `apps/web/app/globals.css` | `pnpm --filter @qajet/web exec playwright test e2e/accessibility.spec.ts e2e/buyer-journey.spec.ts` |
+| Покупатель получает сумму через ограниченный RPC. Чужие планы и строки скрыты, утверждённая сумма сохраняется | `packages/db/src/__tests__`, `apps/web/app/lib/buyer-plans.ts` | `pnpm --filter @qajet/db exec vitest run buyer-plan-confidentiality approved-plan-immutable supplier-isolation plan-lines-commission` с локальной БД |
+| Возврат или доплата учитываются при закрытии. Итоговая стоимость совпадает с утверждённым планом | `orders`, `payment_facts`, `plans` | `pnpm --filter @qajet/web exec playwright test e2e/order-lifecycle.spec.ts` на локальном стенде, затем сравнить подтверждённые платежи и остаток |
 | Пропуск не заменяет доказательство | `tools/ci/run-local.mjs` и `tools/dev/local-supabase-env.mjs`. Отсутствующая БД блокирует только зависимые задачи. | `node --test tools/ci/run-local.test.mjs` проверяет коды выхода, список пропусков и отметку пересева на синтетических данных. |
 
 Пути `app/` указаны относительно `apps/web/`. ADR-0002 и ADR-0003 определяют сборку для браузерных проверок, ADR-0006 и ADR-0007 — переходы заказа и изоляцию, ADR-0009 и ADR-0010 — видимость поставщика, адресацию заявки и ошибки.

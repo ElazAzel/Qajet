@@ -155,7 +155,7 @@ test.describe('мобильная ширина', () => {
       .getByRole('link')
       .evaluateAll(
         (links) =>
-          links.filter((a) => getComputedStyle(a).backgroundColor === 'rgb(104, 89, 203)').length,
+          links.filter((a) => getComputedStyle(a).backgroundColor === 'rgb(83, 56, 213)').length,
       );
     expect(purple).toBe(1);
   });

@@ -36,7 +36,7 @@ const ROLE_LABEL: Record<string, string> = {
   manager: 'Менеджер',
 };
 
-const inputClass = 'w-full rounded-control bg-page px-4 py-3 text-sm text-ink';
+const inputClass = 'field w-full';
 
 function splitName(fullName: string): { first: string; last: string } {
   const [first = '', ...rest] = fullName.trim().split(/\s+/);

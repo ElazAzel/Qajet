@@ -6,8 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { inviteTeamMember } from '../../lib/actions/team-actions';
 
-const inputClass =
-  'w-full rounded-control border border-transparent bg-page px-3 py-2 text-sm text-ink placeholder:text-muted focus-visible:border-purple';
+const inputClass = 'field w-full';
 
 export function InviteForm() {
   const router = useRouter();

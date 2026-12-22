@@ -1,11 +1,11 @@
 'use client';
 
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowDown, ArrowRight, Check } from 'lucide-react';
 import { useState } from 'react';
 import { Kit } from '../_landing/kit';
 import styles from '../_landing/showcase.module.css';
 import { CONTACTS } from '../lib/contacts';
-import { almatyToday } from '../lib/dates';
+import { almatyToday, formatDate, NUMERIC_DATE } from '../lib/dates';
 import {
   buildProgramBriefText,
   getProgram,
@@ -22,12 +22,12 @@ import {
   type ProgramId,
   parseProgramBrief,
   programBriefQuery,
+  programQuantity,
   recipientLimitText,
   totalBudgetKzt,
 } from '../lib/program-brief';
 
-const inputClass =
-  'mt-2 w-full rounded-control border border-rule bg-surface px-4 py-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple';
+const inputClass = 'mt-2 field w-full';
 
 export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) {
   const [programId, setProgramId] = useState(initialProgram);
@@ -81,11 +81,11 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
   }
 
   return (
-    <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_380px]">
+    <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
       <div className="min-w-0" onChange={() => setStatus('')}>
-        <fieldset>
+        <fieldset id="brief-options" className="scroll-mt-24">
           <legend className="text-xl font-bold">1. Для какого повода?</legend>
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="mt-3 grid gap-2 sm:grid-cols-3 sm:gap-3">
             {PROGRAMS.map((entry) => {
               return (
                 <button
@@ -93,9 +93,9 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
                   type="button"
                   aria-pressed={entry.id === programId}
                   onClick={() => chooseProgram(entry.id)}
-                  className={`${styles.press} flex items-center gap-3 rounded-[20px] border p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-purple sm:flex-col sm:items-start ${entry.id === programId ? 'border-purple bg-purple-10' : 'border-transparent bg-page hover:border-purple/50'}`}
+                  className={`${styles.press} flex items-center gap-3 rounded-card border p-2.5 sm:p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-purple sm:flex-col sm:items-start ${entry.id === programId ? 'border-purple bg-purple-10' : 'border-transparent bg-page hover:border-purple/50'}`}
                 >
-                  <span className="w-20 shrink-0 sm:mx-auto sm:w-4/5">
+                  <span className="w-16 shrink-0 sm:mx-auto sm:w-2/3">
                     <Kit program={entry.id} />
                   </span>
                   <span className="flex w-full flex-col gap-1">
@@ -114,11 +114,17 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
             })}
           </div>
         </fieldset>
-        <section className="mt-10" aria-labelledby="brief-constraints">
+        <a
+          href="#brief-summary"
+          className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-purple lg:hidden"
+        >
+          К итогу брифа <ArrowDown size={16} aria-hidden="true" />
+        </a>
+        <section className="mt-3 lg:mt-8" aria-labelledby="brief-constraints">
           <h2 id="brief-constraints" className="text-xl font-bold">
-            2. Масштаб, бюджет и дата
+            2. Условия закупки
           </h2>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <label className="text-fine font-semibold">
               Количество получателей
               <input
@@ -232,39 +238,8 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
             </label>
           </div>
         </section>
-        <section className="mt-10 border-rule border-t pt-8" aria-labelledby="brief-composition">
-          <h2 id="brief-composition" className="text-xl font-bold">
-            3. Предварительный состав
-          </h2>
-          <p className="mt-2 text-sm text-muted">
-            {program.description} Можно изменить состав вместе с консьержем или в заявке.
-          </p>
-          <ul className="mt-5 divide-y divide-rule rounded-card border border-rule bg-surface px-5">
-            {brief &&
-              getProgramItems(brief).map((line) => (
-                <li
-                  key={line.itemKey}
-                  className="flex items-start justify-between gap-4 py-4 text-sm"
-                >
-                  <span>{getProgramCatalogItem(line.itemKey).name}</span>
-                  <span className="shrink-0 font-semibold">
-                    {line.qty} {getProgramCatalogItem(line.itemKey).unit}
-                  </span>
-                </li>
-              ))}
-            {!brief && (
-              <li className="py-4 text-fine text-muted">
-                Состав появится после исправления полей выше.
-              </li>
-            )}
-          </ul>
-          <p className="mt-4 text-fine text-muted">
-            Это основа брифа, а не товар в наличии и не коммерческое предложение. Наполнение,
-            дизайн, цену и срок согласуем перед производством.
-          </p>
-        </section>
-        <details className="mt-8 rounded-card border border-rule bg-surface p-5">
-          <summary className="cursor-pointer text-sm font-semibold">
+        <details className="mt-5 border-t border-rule pt-2">
+          <summary className="cursor-pointer py-3 text-sm font-semibold">
             Текст брифа для согласования
           </summary>
           <label className="mt-4 block text-fine text-muted">
@@ -279,13 +254,19 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
         </details>
       </div>
       <aside
-        className="rounded-hero bg-ink p-6 text-white lg:sticky lg:top-26"
+        id="brief-summary"
+        tabIndex={-1}
+        className="scroll-mt-24 rounded-hero bg-ink p-5 text-white sm:p-6 lg:sticky lg:top-24"
         aria-label="Итог брифа"
       >
-        <p className="text-fine font-semibold text-lime">Ваша закупочная задача</p>
-        <h2 key={program.id} className={`${styles.change} mt-3 text-2xl font-bold`}>
+        <h2 key={program.id} className={`${styles.change} text-2xl font-bold`}>
           {program.title}
         </h2>
+        <p className="mt-2 text-fine text-white/80">
+          {brief
+            ? 'Предварительный состав можно изменить в заявке или с консьержем.'
+            : 'Исправьте поля, чтобы увидеть состав.'}
+        </p>
         {brief && (
           <ul
             key={`lines-${program.id}`}
@@ -294,14 +275,12 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
             {getProgramItems(brief).map((line) => (
               <li key={line.itemKey} className="flex justify-between gap-2">
                 <span>{getProgramCatalogItem(line.itemKey).name}</span>
-                <span className="shrink-0">
-                  {line.qty} {getProgramCatalogItem(line.itemKey).unit}
-                </span>
+                <span className="shrink-0">{programQuantity(line)}</span>
               </li>
             ))}
           </ul>
         )}
-        <dl className="mt-6 space-y-4 text-sm">
+        <dl className="mt-4 space-y-3 text-sm">
           <div className="flex justify-between gap-4">
             <dt className="text-white/70">Получателей</dt>
             <dd className="font-semibold">{qtyValid ? qty : 'Проверьте тираж'}</dd>
@@ -310,9 +289,15 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
             <dt className="text-white/70">Город</dt>
             <dd>{PROGRAM_CITIES[city]}</dd>
           </div>
+          {brief?.deadlineDate && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-white/70">Желаемая дата</dt>
+              <dd>{formatDate(brief.deadlineDate, NUMERIC_DATE)}</dd>
+            </div>
+          )}
           <div className="border-t border-white/15 pt-4">
             <dt className="text-white/70">Ваш бюджет на закупку</dt>
-            <dd className="mt-2 text-3xl font-extrabold text-lime">
+            <dd className="numeric mt-1 text-2xl font-bold text-lime">
               {brief?.budgetKzt ? `${brief.budgetKzt.toLocaleString('ru-RU')} ₸` : 'Обсудим вместе'}
             </dd>
           </div>
@@ -326,8 +311,7 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
           )}
         </dl>
         <p className="mt-5 text-fine text-white/70">
-          Это ваш бюджет, не цена заказа. Консьерж согласует оценку и условия предоплаты. Итоговую
-          цену и срок зафиксируем в плане заказа.
+          Консьерж согласует состав, цену, сроки и предоплату до начала производства.
         </p>
         {brief ? (
           <a
@@ -350,26 +334,33 @@ export function BriefBuilder({ initialProgram }: { initialProgram: ProgramId }) 
         <p className="mt-2 text-micro text-white/70">
           Откроется WhatsApp. Вы проверите сообщение перед отправкой.
         </p>
-        <button
-          type="button"
-          disabled={!brief}
-          onClick={copyBrief}
-          className="mt-4 min-h-11 w-full rounded-control border border-white/30 px-4 py-2 text-sm font-semibold disabled:opacity-50"
-        >
-          Скопировать бриф
-        </button>
+
         <button
           type="button"
           disabled={!brief}
           onClick={continueInAccount}
-          className="mt-4 min-h-11 w-full text-sm font-semibold text-white underline decoration-white/40 underline-offset-4 disabled:opacity-50"
+          className="mt-4 min-h-11 w-full rounded-control border border-white/40 px-3 text-sm font-semibold hover:bg-white/10 disabled:opacity-50"
         >
           Открыть заявку в кабинете
         </button>
         <p className="mt-2 text-micro text-white/70">
           Бриф сохранится в этой вкладке для переноса в кабинет.
         </p>
-        <p role="status" aria-live="polite" className="mt-4 text-fine text-lime">
+        <button
+          type="button"
+          disabled={!brief}
+          onClick={copyBrief}
+          className="mt-2 min-h-11 w-full rounded-control px-4 py-2 text-sm font-semibold hover:bg-white/10 disabled:opacity-50"
+        >
+          Скопировать бриф
+        </button>
+        <a
+          href="#brief-options"
+          className="flex min-h-11 items-center justify-center text-sm text-white/80 underline underline-offset-4 lg:hidden"
+        >
+          Изменить условия
+        </a>
+        <p role="status" aria-live="polite" className="text-fine text-lime empty:hidden">
           {status}
         </p>
       </aside>

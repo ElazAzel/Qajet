@@ -22,8 +22,7 @@ interface LineDraft {
   capabilityConfirmed: boolean;
 }
 
-const inputClass =
-  'w-full rounded-control border border-transparent bg-page px-3 py-2 text-sm text-ink placeholder:text-muted focus-visible:border-purple';
+const inputClass = 'field w-full';
 
 const warningId = (itemId: string) => `capability-warning-${itemId}`;
 const fieldErrorId = (itemId: string) => `line-error-${itemId}`;

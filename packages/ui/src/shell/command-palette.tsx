@@ -1,15 +1,10 @@
 'use client';
 
 import { Command } from 'cmdk';
-import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useEffect, useState } from 'react';
-import { easing, seconds } from '../motion/tokens';
+import { Search, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-/**
- * Командная палитра консьержа (⌘K) - часть ощущения «настольного
- * приложения», не декор. Открывает заказы, переключает стадии,
- * выполняет действия без мыши.
- */
+/** Быстрый переход между разделами текущей роли. */
 export interface CommandPaletteItem {
   key: string;
   label: string;
@@ -46,11 +41,13 @@ export function CommandPalette({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
+      if (
+        (event.code === 'KeyK' || event.key.toLowerCase() === 'k') &&
+        (event.metaKey || event.ctrlKey)
+      ) {
         event.preventDefault();
         setOpen((prev) => !prev);
       }
-      if (event.key === 'Escape') setOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -75,63 +72,76 @@ export function CommandPalette({
 
   const groups = groupBy(items, (item) => item.group);
 
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node) return;
+    if (open) {
+      node.showModal();
+      node.querySelector('input')?.focus();
+    } else {
+      node.close();
+    }
+  }, [open]);
+
   return (
-    <AnimatePresence>
+    <dialog
+      ref={dialog}
+      aria-label="Найти раздел"
+      className="shadow-overlay mx-auto mt-[12dvh] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-card bg-surface text-ink backdrop:bg-ink/40"
+      onCancel={() => setOpen(false)}
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget) setOpen(false);
+      }}
+    >
       {open && (
-        <motion.div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-ink/40 pt-[15vh]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={() => setOpen(false)}
-        >
-          <motion.div
-            className="shadow-overlay w-full max-w-lg overflow-hidden rounded-card bg-surface"
-            initial={{ opacity: 0, scale: 0.97, y: -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: -8 }}
-            transition={{ duration: seconds('quick'), ease: easing.decelerate }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Command label="Командная палитра">
-              <Command.Input
-                autoFocus
-                placeholder="Заказ, поставщик, действие…"
-                className="w-full border-b border-rule px-4 py-3 text-sm outline-none placeholder:text-muted"
-              />
-              <Command.List className="max-h-80 overflow-y-auto p-2">
-                <Command.Empty className="px-3 py-6 text-center text-fine text-muted">
-                  Ничего не найдено
-                </Command.Empty>
-                {Object.entries(groups).map(([group, groupItems]) => (
-                  <Command.Group
-                    key={group}
-                    heading={group}
-                    className="px-1 py-1 text-micro text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5"
+        <Command label="Найти раздел">
+          <div className="flex items-center gap-3 border-b border-rule px-3 py-1">
+            <Search size={18} className="text-muted" aria-hidden="true" />
+            <Command.Input
+              placeholder="Название раздела"
+              className="min-h-11 min-w-0 flex-1 text-base placeholder:text-muted"
+            />
+            <button
+              type="button"
+              aria-label="Закрыть"
+              className="grid size-11 place-items-center rounded-control text-muted hover:bg-page"
+              onClick={() => setOpen(false)}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+          <Command.List className="max-h-[min(50dvh,22rem)] overflow-y-auto p-2">
+            <Command.Empty className="px-3 py-6 text-center text-fine text-muted">
+              Нет такого раздела. Попробуйте другое название.
+            </Command.Empty>
+            {Object.entries(groups).map(([group, groupItems]) => (
+              <Command.Group
+                key={group}
+                heading={group}
+                className="px-1 py-1 text-micro text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5"
+              >
+                {groupItems.map((item) => (
+                  <Command.Item
+                    key={item.key}
+                    onSelect={() => {
+                      item.onSelect();
+                      setOpen(false);
+                    }}
+                    className="flex min-h-11 cursor-pointer items-center justify-between rounded-control px-3 py-2 text-sm text-ink data-[selected=true]:bg-purple-10 data-[selected=true]:text-purple"
                   >
-                    {groupItems.map((item) => (
-                      <Command.Item
-                        key={item.key}
-                        onSelect={() => {
-                          item.onSelect();
-                          setOpen(false);
-                        }}
-                        className="flex cursor-pointer items-center justify-between rounded-control px-2 py-2 text-sm data-[selected=true]:bg-purple-10"
-                      >
-                        <span>{item.label}</span>
-                        {item.hint && (
-                          <span className="numeric text-micro text-muted">{item.hint}</span>
-                        )}
-                      </Command.Item>
-                    ))}
-                  </Command.Group>
+                    <span>{item.label}</span>
+                    {item.hint && (
+                      <span className="numeric text-micro text-muted">{item.hint}</span>
+                    )}
+                  </Command.Item>
                 ))}
-              </Command.List>
-            </Command>
-          </motion.div>
-        </motion.div>
+              </Command.Group>
+            ))}
+          </Command.List>
+        </Command>
       )}
-    </AnimatePresence>
+    </dialog>
   );
 }
 

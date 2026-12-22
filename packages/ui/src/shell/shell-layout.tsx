@@ -3,7 +3,7 @@
 import { Bell, MoreHorizontal, Search } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Wordmark } from '../brand';
 import { cn } from '../lib/cn';
 import { CommandPalette, type CommandPaletteItem } from './command-palette';
@@ -41,11 +41,19 @@ export interface ShellNavItem {
  */
 const MAX_MOBILE_TABS = 6;
 
-/** Корневой пункт роли ("/buyer") подсвечивается только на точном совпадении,
- *  иначе он горел бы активным на любой вложенной подстранице тоже. */
-function isNavItemActive(pathname: string, href: string): boolean {
-  const isRoot = href.split('/').filter(Boolean).length <= 1;
-  return isRoot ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+function subscribeToHash(onChange: () => void) {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+}
+
+function currentSection(path: string, hash: string) {
+  if (path === '/supplier' && hash === '#orders') return '/supplier#orders';
+  if (path.startsWith('/supplier/orders/')) return '/supplier#orders';
+  if (path.startsWith('/supplier/rfq/')) return '/supplier';
+  if (/^\/buyer\/(orders|requests)\/[^/]+/.test(path) && path !== '/buyer/requests/new')
+    return '/buyer';
+  if (path.startsWith('/concierge/orders/')) return '/concierge';
+  return path;
 }
 
 export interface ShellUser {
@@ -66,7 +74,7 @@ export interface ShellLayoutProps {
   brand?: ReactNode;
   /** Карточка внизу сайдбара - промо/апсейл, только на десктопе. */
   promo?: ReactNode;
-  /** Поиск в хедере с подсказкой хоткея - сейчас только у покупателя (⌘K). */
+  /** Подписи быстрого перехода по разделам. */
   search?: ShellSearch;
   /** Контент слева в хедере рядом с поиском - заголовок экрана и т.п. */
   headerTitle?: ReactNode;
@@ -79,12 +87,22 @@ export function ShellLayout({
   tone = 'light',
   brand,
   promo,
-  search,
+  search = { placeholder: 'Найти раздел', shortcut: 'Ctrl / ⌘ K' },
   headerTitle,
 }: ShellLayoutProps) {
   const dark = tone === 'dark';
   const pathname = usePathname();
   const router = useRouter();
+  const hash = useSyncExternalStore(
+    subscribeToHash,
+    () => window.location.hash,
+    () => '',
+  );
+  const section = currentSection(pathname, hash);
+  const isActive = (item: ShellNavItem) =>
+    item.active ??
+    (section === item.href ||
+      (item.href.split('/').length > 2 && section.startsWith(`${item.href}/`)));
   const ordersHref = navItems[0]?.href;
   const messagesHref = navItems.find((item) => item.key === 'messages')?.href;
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -94,14 +112,15 @@ export function ShellLayout({
   const hasMore = navItems.length > MAX_MOBILE_TABS;
   const mobileTabs = hasMore ? navItems.slice(0, MAX_MOBILE_TABS - 1) : navItems;
   const moreItems = hasMore ? navItems.slice(MAX_MOBILE_TABS - 1) : [];
-  const moreActive = moreItems.some((item) => item.active ?? isNavItemActive(pathname, item.href));
+  const moreActive = moreItems.some((item) => isActive(item));
 
   // Меню «Ещё» закрывается при переходе, по Escape (фокус возвращается на кнопку)
   // и по нажатию вне него.
   // biome-ignore lint/correctness/useExhaustiveDependencies: закрыть при смене адреса
   useEffect(() => {
     setMoreOpen(false);
-  }, [pathname]);
+    setPaletteOpen(false);
+  }, [pathname, hash]);
   useEffect(() => {
     if (!moreOpen) return;
     function onKeyDown(event: KeyboardEvent) {
@@ -133,11 +152,12 @@ export function ShellLayout({
       navItems.map((item) => ({
         key: item.key,
         label: item.label,
-        hint: item.href,
+
         group: 'Навигация',
         onSelect: () => {
           setPaletteOpen(false);
-          router.push(item.href);
+          if (item.href.includes('#')) window.location.assign(item.href);
+          else router.push(item.href);
         },
       })),
     [navItems, router],
@@ -185,7 +205,7 @@ export function ShellLayout({
       <CommandPalette items={paletteItems} open={paletteOpen} onOpenChange={setPaletteOpen} />
       <aside
         className={cn(
-          'hidden w-60 shrink-0 flex-col border-r px-4 py-6 md:flex',
+          'sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto border-r px-4 py-6 md:flex',
           dark ? 'border-white/10 bg-ink text-white' : 'border-rule bg-surface text-ink',
         )}
       >
@@ -194,14 +214,14 @@ export function ShellLayout({
         </div>
         <nav aria-label="Разделы" className="mt-8 flex flex-col gap-1">
           {navItems.map((item) => {
-            const active = item.active ?? isNavItemActive(pathname, item.href);
+            const active = isActive(item);
             return (
               <a
                 key={item.key}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium transition-colors',
+                  'flex min-h-11 items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium transition-colors',
                   active
                     ? dark
                       ? 'bg-lime text-ink'
@@ -231,53 +251,60 @@ export function ShellLayout({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-20 shrink-0 items-center justify-between gap-4 border-b border-rule bg-surface px-6">
-          <div className="flex min-w-0 items-center gap-4">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-rule bg-surface px-4 md:h-20 md:px-6">
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-2 md:justify-start">
             {/* На телефоне сайдбара нет, и шапка была пустой слева: название
                 сервиса возвращает ориентир, где человек находится. */}
             <span className="text-lg font-extrabold text-ink md:hidden">
               {brand === undefined ? <Wordmark width={90} /> : brand}
             </span>
             {headerTitle}
-            {search && (
-              <button
-                type="button"
-                onClick={() => setPaletteOpen(true)}
-                className="hidden items-center gap-2 rounded-pill border border-rule bg-page px-4 py-2 text-sm text-muted md:flex"
-              >
-                <Search size={16} aria-hidden="true" />
-                <span className="truncate">{search.placeholder}</span>
-                {search.shortcut && (
-                  <span className="ml-2 rounded-control border border-rule px-1.5 py-0.5 text-[11px] text-muted">
-                    {search.shortcut}
-                  </span>
-                )}
-              </button>
-            )}
+            <button
+              type="button"
+              aria-label={search.placeholder}
+              aria-haspopup="dialog"
+              aria-expanded={paletteOpen}
+              aria-keyshortcuts="Control+k Meta+k"
+              onClick={() => {
+                setMoreOpen(false);
+                setPaletteOpen(true);
+              }}
+              className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control text-muted hover:bg-purple-10 hover:text-purple md:border md:border-rule md:bg-page md:px-3 md:text-sm"
+            >
+              <Search size={18} aria-hidden="true" />
+              <span className="hidden whitespace-nowrap md:block">{search.placeholder}</span>
+              {search.shortcut && (
+                <kbd className="ml-6 hidden rounded-md border border-rule bg-surface px-1.5 py-0.5 font-sans text-xs lg:block">
+                  {search.shortcut}
+                </kbd>
+              )}
+            </button>
           </div>
-          <div className="flex shrink-0 items-center gap-4">
+          <div className="flex min-w-0 items-center gap-2 md:gap-4">
             {messagesHref && (
               <a
                 href={messagesHref}
                 aria-label="Открыть сообщения"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-page hover:text-ink"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-page hover:text-ink"
               >
                 <Bell size={18} aria-hidden="true" />
               </a>
             )}
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-10 text-sm font-semibold text-purple">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-purple-10 text-sm font-semibold text-purple">
                 {initials(user.name)}
               </span>
-              <span className="hidden text-left text-sm leading-tight sm:block">
-                <span className="block font-medium text-ink">{user.name}</span>
-                <span className="block text-fine text-muted">{user.meta}</span>
+              <span className="hidden min-w-0 text-left text-sm leading-tight sm:block">
+                <span className="block truncate font-medium text-ink">{user.name}</span>
+                <span className="block truncate text-fine text-muted">{user.meta}</span>
               </span>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-6 py-6 pb-24 md:pb-6">{children}</main>
+        <main className="min-w-0 flex-1 px-4 pt-5 pb-[calc(6rem+var(--safe-bottom,0px))] md:px-6 md:py-6">
+          {children}
+        </main>
       </div>
 
       <nav
@@ -289,7 +316,7 @@ export function ShellLayout({
         style={{ paddingBottom: 'var(--safe-bottom)' }}
       >
         {mobileTabs.map((item) => {
-          const active = item.active ?? isNavItemActive(pathname, item.href);
+          const active = isActive(item);
           return (
             <a
               key={item.key}
@@ -333,13 +360,13 @@ export function ShellLayout({
                 ref={moreMenuRef}
                 id="shell-more-menu"
                 className={cn(
-                  'absolute inset-x-0 bottom-full border-t p-2 shadow-lg',
+                  'absolute inset-x-0 bottom-full border-t p-2 shadow-overlay',
                   dark ? 'border-white/10 bg-ink' : 'border-rule bg-surface',
                 )}
               >
                 <ul className="grid grid-cols-2 gap-1">
                   {moreItems.map((item) => {
-                    const active = item.active ?? isNavItemActive(pathname, item.href);
+                    const active = isActive(item);
                     return (
                       <li key={item.key}>
                         <a

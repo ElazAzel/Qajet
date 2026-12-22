@@ -28,7 +28,7 @@ export function PlanChangeForm({ orderId }: { orderId: string }) {
             rows={2}
             maxLength={2000}
             required
-            className="mt-1 w-full rounded-control border border-rule bg-page px-3 py-2 text-sm text-ink"
+            className="field mt-1 w-full"
             placeholder="Например: нужен другой цвет упаковки"
           />
         </label>
@@ -38,7 +38,7 @@ export function PlanChangeForm({ orderId }: { orderId: string }) {
             type="number"
             value={supplierDelta}
             onChange={(event) => setSupplierDelta(event.target.value)}
-            className="mt-1 w-full rounded-control border border-rule bg-page px-3 py-2 text-sm text-ink"
+            className="field mt-1 w-full"
           />
         </label>
         <label className="text-fine text-muted">
@@ -47,7 +47,7 @@ export function PlanChangeForm({ orderId }: { orderId: string }) {
             type="number"
             value={deliveryDelta}
             onChange={(event) => setDeliveryDelta(event.target.value)}
-            className="mt-1 w-full rounded-control border border-rule bg-page px-3 py-2 text-sm text-ink"
+            className="field mt-1 w-full"
           />
         </label>
       </div>

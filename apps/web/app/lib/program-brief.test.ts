@@ -52,6 +52,7 @@ describe('публичный бриф закупки', () => {
     expect(message).toContain('10 000');
     expect(message).toContain('2026-12-01');
     expect(message).toContain('Welcome-набор');
+    expect(message).toContain('50 наборов');
     expect(message).not.toMatch(/стоимость заказа|доставим за|23%|23 %/i);
   });
 

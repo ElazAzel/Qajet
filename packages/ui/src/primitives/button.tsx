@@ -16,7 +16,7 @@ const base =
   'transition-colors duration-[var(--duration-instant)] disabled:pointer-events-none disabled:opacity-40';
 
 const variantClass: Record<ButtonVariant, string> = {
-  primary: 'bg-purple text-white hover:bg-purple/90',
+  primary: 'bg-purple text-white hover:bg-purple-hover',
   dark: 'bg-ink text-white hover:bg-ink/90',
   lime: 'bg-lime text-ink hover:bg-lime/90',
   secondary: 'border border-rule bg-surface text-ink hover:bg-page',
@@ -25,8 +25,8 @@ const variantClass: Record<ButtonVariant, string> = {
 };
 
 const sizeClass: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-fine',
-  md: 'h-10 px-4 text-sm',
+  sm: 'min-h-11 px-3 py-1.5 text-fine md:min-h-9',
+  md: 'min-h-11 px-4 py-2 text-sm',
 };
 
 /**

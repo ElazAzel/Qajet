@@ -1,5 +1,6 @@
 import { CATALOG_BY_KEY } from './catalog';
 import { almatyToday } from './dates';
+import { pluralizeRu } from './pluralize';
 
 export const PROGRAM_CITIES = { almaty: 'Алматы', astana: 'Астана', shymkent: 'Шымкент' } as const;
 export type ProgramCity = keyof typeof PROGRAM_CITIES;
@@ -132,6 +133,11 @@ export function getProgramItems(brief: ProgramBrief): { itemKey: string; qty: nu
     qty: item.perRecipient ? brief.qty : 1,
   }));
 }
+export function programQuantity({ itemKey, qty }: { itemKey: string; qty: number }): string {
+  const unit = getProgramCatalogItem(itemKey).unit;
+  return `${qty} ${unit === 'набор' ? pluralizeRu(qty, 'набор', 'набора', 'наборов') : unit}`;
+}
+
 export function buildProgramBriefText(brief: ProgramBrief): string {
   const money = (value: number) => value.toLocaleString('ru-RU', { maximumFractionDigits: 0 });
   return [
@@ -145,8 +151,7 @@ export function buildProgramBriefText(brief: ProgramBrief): string {
       : 'Бюджет нужно согласовать.',
     'Предварительный состав:',
     ...getProgramItems(brief).map(
-      (line) =>
-        `- ${getProgramCatalogItem(line.itemKey).name}: ${line.qty} ${getProgramCatalogItem(line.itemKey).unit}`,
+      (line) => `- ${getProgramCatalogItem(line.itemKey).name}: ${programQuantity(line)}`,
     ),
     'Нужно согласовать наполнение, макет, полную цену с доставкой и дату получения. Производство начнётся после согласования плана. Условия предоплаты обсудим отдельно.',
   ].join('\n');

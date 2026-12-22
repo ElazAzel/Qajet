@@ -70,8 +70,7 @@ function newItemRow(): ItemRow {
   };
 }
 
-const inputClass =
-  'w-full rounded-control border border-transparent bg-page px-4 py-3 text-sm text-ink placeholder:text-muted focus-visible:border-purple aria-[invalid=true]:border-danger';
+const inputClass = 'field w-full';
 
 const secondaryLinkClass =
   'inline-flex h-10 items-center justify-center gap-2 rounded-control border border-rule bg-surface px-4 text-sm font-medium text-ink transition-colors duration-[var(--duration-instant)] hover:bg-page';

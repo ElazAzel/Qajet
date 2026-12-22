@@ -7,8 +7,7 @@ import { useState } from 'react';
 import { mergeRequestItems } from '../../../../lib/actions/item-actions';
 import { ItemCard, type ItemCardData } from './_item-card';
 
-const inputClass =
-  'w-full rounded-control border border-transparent bg-page px-3 py-2 text-fine text-ink focus-visible:border-purple';
+const inputClass = 'field w-full';
 
 /**
  * Список позиций заявки + merge (Dependency Engine, agents.md §8A, шаг 8

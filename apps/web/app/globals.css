@@ -36,23 +36,22 @@
 @theme {
   /* --- Палитра §12 --- */
   --color-ink: #14141a; /* текст, тёмный сайдбар админа, тёмные кнопки и hero-блоки */
-  --color-purple: #6859cb; /* основной акцент: CTA, активный пункт навигации */
+  --color-purple: #5338d5; /* основной акцент: CTA, активный пункт навигации */
   --color-lime: #d6ff3f; /* акцент ТОЛЬКО на тёмном фоне */
-  --color-purple-10: #edebfb; /* заливка иконок-чипов, лёгкие пилюли */
-  --color-page: #f4f4f6; /* фон страницы */
+  --color-purple-10: #efedff; /* заливка иконок-чипов, лёгкие пилюли */
+  --color-page: #f6f6fa; /* фон страницы */
   --color-surface: #ffffff; /* карточки, поля, header, светлый сайдбар */
-  --color-rule: rgba(20, 20, 26, 0.08); /* границы карточек и разделители */
-  /* .5 не проходит WCAG AA (4.5:1) на --color-page/--color-surface для
-     12.5-13px текста, которым --muted написан почти везде (agents.md §12)
-     - .62 даёт ~5:1, найдено и исправлено в UX/UI-аудите фазы 7. */
-  --color-muted: rgba(20, 20, 26, 0.62); /* вторичный текст */
+  --color-rule: rgba(33, 28, 65, 0.12); /* границы карточек и разделители */
+  --color-control: #898798;
+  --color-purple-hover: #4127b9;
+  --color-muted: #605e70; /* вторичный текст */
   --color-signal: #ba3838; /* отклонено, спор, высокий приоритет - единственный блокер-цвет */
 
   /* Статусные пары - agents.md §12, таблица "Статусные пары". */
   /* Цвета текста статусов и фиолетовый подобраны под WCAG AA (≥ 4.5:1) на своей
      заливке и на белом; e2e/accessibility.spec.ts держит контраст в гейте. */
-  --color-status-progress-bg: #edebfb;
-  --color-status-progress-fg: #6859cb;
+  --color-status-progress-bg: var(--color-purple-10);
+  --color-status-progress-fg: var(--color-purple);
   --color-status-success-bg: #dff7e3;
   --color-status-success-fg: #1c7c35;
   --color-status-pending-bg: #ffefd6;
@@ -111,6 +110,39 @@
     "zero" 1;
 }
 
+/* Общие поля брифа, входа и кабинетов. Плотные таблицы задают ширину отдельно. */
+@utility field {
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-control);
+  padding: 0.625rem 0.875rem;
+  background: var(--color-surface);
+  font-size: 1rem;
+  line-height: 1.375rem;
+  font-weight: 400;
+  color: var(--color-ink);
+  caret-color: var(--color-purple);
+
+  @media (min-width: 48rem) {
+    font-size: 0.875rem;
+  }
+
+  &::placeholder {
+    color: var(--color-muted);
+  }
+  &:focus {
+    border-color: var(--color-purple);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--color-signal);
+  }
+  &:disabled {
+    background: var(--color-page);
+    color: var(--color-muted);
+  }
+}
+
 @layer base {
   *,
   *::before,
@@ -150,6 +182,15 @@
     outline: 2px solid var(--color-purple);
     outline-offset: 2px;
     border-radius: var(--radius-control);
+  }
+
+  :where(.bg-ink) :focus-visible {
+    outline-color: var(--color-lime);
+  }
+
+  button:enabled,
+  summary {
+    cursor: pointer;
   }
 
   table {

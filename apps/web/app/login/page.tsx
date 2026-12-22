@@ -1,5 +1,9 @@
+import { redirect } from 'next/navigation';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { AccessLayout } from '../_components/access-layout';
+import { programRequestUrl } from '../lib/program-brief';
 import { LoginForm } from './login-form';
+import { redirectPathFor } from './role-path';
 
 /**
  * Вход в QAJET | Supabase Auth (agents.md §5, §13).
@@ -20,9 +24,21 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ prepared?: string | string[] }>;
 }) {
+  const prepared = (await searchParams).prepared === 'program';
+  if (
+    prepared &&
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  ) {
+    const client = await createSupabaseServerClient();
+    const { data } = await client.auth.getUser();
+    if (data.user && (await redirectPathFor(client, data.user.id)) === '/buyer') {
+      redirect(programRequestUrl());
+    }
+  }
   return (
     <AccessLayout>
-      <LoginForm resumeProgramBrief={(await searchParams).prepared === 'program'} />
+      <LoginForm resumeProgramBrief={prepared} />
     </AccessLayout>
   );
 }

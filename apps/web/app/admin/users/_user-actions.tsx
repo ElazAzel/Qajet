@@ -11,8 +11,7 @@ import {
   updateUser,
 } from '../../lib/actions/user-actions';
 
-const inputClass =
-  'w-full rounded-control border border-rule bg-page px-3 py-2 text-sm text-ink placeholder:text-muted focus-visible:border-purple';
+const inputClass = 'field w-full';
 
 const ROLE_OPTIONS = [
   { value: 'manager', label: 'Сотрудник компании' },

@@ -19,13 +19,12 @@ export default async function CollectionsPage({
   return (
     <div className="min-h-screen bg-white text-ink">
       <PublicHeader />
-      <main className="mx-auto max-w-6xl px-5 pt-10 pb-20 sm:px-8 sm:pt-10">
-        <h1 className="text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">
+      <main className="mx-auto max-w-6xl px-5 pt-6 pb-12 sm:px-8 sm:pt-10">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
           Соберите закупку под вашу задачу
         </h1>
         <p className="mt-3 max-w-2xl text-base text-muted">
-          Выберите повод и тираж. Состав обновится сразу. Бюджет можно указать на человека или сразу
-          на всю закупку.
+          Выберите повод и тираж. Бюджет и дату можно уточнить позже.
         </p>
         <BriefBuilder initialProgram={program.id} />
       </main>

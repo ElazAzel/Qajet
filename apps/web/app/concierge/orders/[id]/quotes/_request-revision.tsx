@@ -23,7 +23,7 @@ export function RequestQuoteRevision({ rfqId }: { rfqId: string }) {
           onChange={(event) => setNote(event.target.value)}
           rows={2}
           maxLength={2000}
-          className="mt-1 w-full rounded-control border border-rule bg-page px-3 py-2 text-sm text-ink"
+          className="field mt-1 w-full"
           placeholder="Например: добавьте стоимость нанесения и подтвердите срок"
         />
       </label>

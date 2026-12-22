@@ -7,8 +7,7 @@ import { useState } from 'react';
 import { correctItemClassification, splitRequestItem } from '../../../../lib/actions/item-actions';
 import { CATALOG, CATEGORY_LABEL, type CatalogCategory } from '../../../../lib/catalog';
 
-const inputClass =
-  'w-full rounded-control border border-transparent bg-page px-3 py-2 text-fine text-ink focus-visible:border-purple';
+const inputClass = 'field w-full';
 
 export interface ItemCardData {
   id: string;

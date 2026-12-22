@@ -29,6 +29,8 @@ test('собирает бриф без входа и передаёт его в 
 test('ошибки бюджета и даты связаны с полями и исчезают после исправления', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/collections');
+  await page.getByRole('link', { name: 'К итогу брифа' }).click();
+  await expect(page.getByRole('complementary', { name: 'Итог брифа' })).toBeFocused();
   const budget = page.getByLabel('Общий бюджет, ₸');
   const date = page.getByLabel('Желаемая дата получения');
   const copy = page.getByRole('button', { name: 'Скопировать бриф' });

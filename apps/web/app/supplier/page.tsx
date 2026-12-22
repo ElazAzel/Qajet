@@ -47,7 +47,7 @@ export default async function SupplierHome({
   const awaitingCount = home.sentQuotes.filter((row) => row.unconfirmedCount > 0).length;
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6">
+    <div className="flex flex-col gap-5">
       <Reveal>
         <h1 className="text-2xl font-extrabold">
           Здравствуйте, {user.companyName ?? user.fullName}
@@ -84,7 +84,7 @@ export default async function SupplierHome({
                 key={r.id}
                 className="flex flex-col gap-3 border-rule border-b px-5 py-4 last:border-b-0 sm:flex-row sm:items-center"
               >
-                <div className="min-w-0 flex-1">
+                <div className="w-full min-w-0 [overflow-wrap:anywhere] sm:flex-1">
                   <p className="flex items-center gap-2 text-sm font-semibold">
                     {r.requestTitle}
                     {r.isExploration && (
@@ -134,10 +134,13 @@ export default async function SupplierHome({
             </p>
             <ul className="flex flex-col gap-3.5">
               {home.sentQuotes.map((row) => (
-                <li key={row.rfqId} className="flex items-start gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-fine font-semibold">{row.requestTitle}</p>
-                    <p className="text-micro text-muted">
+                <li
+                  key={row.rfqId}
+                  className="flex flex-col items-start gap-2 border-t border-rule pt-4 first:border-0 first:pt-0 sm:flex-row sm:gap-4"
+                >
+                  <div className="w-full min-w-0 [overflow-wrap:anywhere] sm:flex-1">
+                    <p className="text-sm font-semibold">{row.requestTitle}</p>
+                    <p className="text-fine text-muted">
                       Отправлено {formatDate(row.submittedAt)}
                       {row.unconfirmedCount > 0 &&
                         ` · ${row.unconfirmedCount} ${pluralizeRu(row.unconfirmedCount, 'позиция', 'позиции', 'позиций')} без отметки «могу исполнить»`}
@@ -162,19 +165,22 @@ export default async function SupplierHome({
         ) : (
           <ul className="flex flex-col gap-3.5">
             {home.activeOrders.map((o) => (
-              <li key={o.id} className="flex items-center gap-3">
-                <div className="min-w-0 flex-1">
+              <li
+                key={o.id}
+                className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3"
+              >
+                <div className="w-full min-w-0 [overflow-wrap:anywhere] sm:flex-1">
                   <p className="text-fine font-semibold">
                     {o.title} - {o.buyerCompany}
                   </p>
-                  <p className="text-micro text-muted">{etaLine(o.etaDate)}</p>
+                  <p className="text-fine text-muted">{etaLine(o.etaDate)}</p>
                 </div>
                 <Stamp tone={ORDER_STATE_TONE[o.state as OrderState]} className="shrink-0">
                   {ORDER_STATE_LABEL[o.state as OrderState]}
                 </Stamp>
                 <Link
                   href={`/supplier/orders/${o.id}`}
-                  className="text-fine font-semibold text-ink underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center text-sm font-semibold text-purple underline-offset-4 hover:underline"
                 >
                   Открыть
                 </Link>

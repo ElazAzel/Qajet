@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@qajet/ui/primitives';
 import { useActionState } from 'react';
 import { requestPasswordReset } from './actions';
 
@@ -14,21 +15,19 @@ export function RecoveryRequestForm() {
           name="email"
           required
           autoComplete="email"
-          className="mt-1 w-full rounded-control border border-rule bg-page px-3 py-2 text-sm text-ink"
+          className="field mt-1 w-full"
         />
       </label>
       {error ? (
-        <p className="text-fine text-signal">{error}</p>
+        <p role="alert" className="text-fine text-signal">
+          {error}
+        </p>
       ) : (
         <p className="text-fine text-muted">Если адрес зарегистрирован, на него придёт письмо.</p>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-control bg-purple px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
-      >
+      <Button type="submit" variant="primary" loading={pending}>
         {pending ? 'Отправляю…' : 'Отправить ссылку'}
-      </button>
+      </Button>
     </form>
   );
 }

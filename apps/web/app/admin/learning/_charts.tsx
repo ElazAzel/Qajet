@@ -56,7 +56,7 @@ export function MapeMarginChart({ points }: { points: LearningPoint[] }) {
         <Line
           type="monotone"
           dataKey="MAPE, %"
-          stroke="#6859CB"
+          stroke="var(--color-purple)"
           strokeWidth={2}
           dot={false}
           connectNulls
@@ -140,7 +140,7 @@ export function ExplorationChart({ points }: { points: ExplorationPoint[] }) {
         <Line
           type="monotone"
           dataKey="Слоты исследования"
-          stroke="#6859CB"
+          stroke="var(--color-purple)"
           strokeWidth={2}
           dot={{ r: 3 }}
         />
