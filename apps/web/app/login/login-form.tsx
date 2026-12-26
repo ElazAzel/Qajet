@@ -18,7 +18,13 @@ const DEMO_ACCOUNTS = [
   { email: 'admin@demo.qajet.kz', label: 'Админ' },
 ] as const;
 
-export function LoginForm({ resumeProgramBrief = false }: { resumeProgramBrief?: boolean }) {
+export function LoginForm({
+  resumeProgramBrief = false,
+  linkExpired = false,
+}: {
+  resumeProgramBrief?: boolean;
+  linkExpired?: boolean;
+}) {
   const [error, formAction, isPending] = useActionState(signIn, null);
   const [brief, setBrief] = useState<string | null>(null);
   useEffect(() => {
@@ -41,6 +47,13 @@ export function LoginForm({ resumeProgramBrief = false }: { resumeProgramBrief?:
         {brief && (
           <p className="mt-3 text-fine text-purple">
             После входа откроется подготовленная заявка. Перед отправкой вы проверите её состав.
+          </p>
+        )}
+
+        {linkExpired && (
+          <p role="alert" className="mt-3 text-fine text-signal">
+            Ссылка уже использована или устарела. Если пароль задан, войдите. Если нет, нажмите
+            «Забыли пароль?» или попросите новое приглашение.
           </p>
         )}
 

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { actionFailure } from '../action-result';
 import { orderActorFor, requireCurrentUser } from '../current-user';
+import { createInvitationLink, queueInvitationEmail, refuseTakenEmail } from '../invitations';
 import type { ActionResult } from './request-actions';
 
 const companyInputSchema = z
@@ -16,12 +17,15 @@ const companyInputSchema = z
       .trim()
       .regex(/^\d{12}$/, 'БИН должен содержать 12 цифр'),
     city: z.string().trim().min(2).max(120),
-    ownerEmail: z.string().trim().email().max(320),
+    ownerEmail: z.string().trim().toLowerCase().email().max(320),
     ownerFullName: z.string().trim().min(2).max(120),
   })
   .strict();
 
 export type CompanyInput = z.infer<typeof companyInputSchema>;
+
+/** `inviteLink` - одноразовая ссылка входа: админ передаёт её сам, если письмо не дошло. */
+export type InviteResult = ActionResult & { inviteLink?: string };
 
 async function requireAdmin() {
   const user = await requireCurrentUser();
@@ -30,7 +34,7 @@ async function requireAdmin() {
 
 /** Создаёт пилотную B2B-компанию и её первого owner-а одним управляемым
  * admin-потоком. Публичная форма регистрации этого не делает. */
-export async function createCompanyWithOwner(rawInput: CompanyInput): Promise<ActionResult> {
+export async function createCompanyWithOwner(rawInput: CompanyInput): Promise<InviteResult> {
   const adminUser = await requireAdmin();
   if (!adminUser) return { ok: false, error: 'Только админ QAJET может подключать компании' };
   const parsed = companyInputSchema.safeParse(rawInput);
@@ -44,6 +48,12 @@ export async function createCompanyWithOwner(rawInput: CompanyInput): Promise<Ac
   }
 
   const input = parsed.data;
+  const refusal = await refuseTakenEmail(
+    service,
+    'company.createCompanyWithOwner',
+    input.ownerEmail,
+  );
+  if (refusal) return refusal;
   const { data: company, error: companyError } = await service
     .from('companies')
     .insert({
@@ -63,58 +73,62 @@ export async function createCompanyWithOwner(rawInput: CompanyInput): Promise<Ac
     );
   }
 
-  const { data: invited, error: inviteError } = await service.auth.admin.inviteUserByEmail(
-    input.ownerEmail,
-    {
-      data: {
-        full_name: input.ownerFullName,
-        company_id: company.id,
-        company_type: input.type,
-        role: 'owner',
-      },
-    },
-  );
-  if (inviteError || !invited.user) {
+  const invited = await createInvitationLink(service, 'invite', input.ownerEmail, {
+    full_name: input.ownerFullName,
+    company_id: company.id,
+    company_type: input.type,
+    role: 'owner',
+  });
+  const { userId, link } = invited;
+  if (!userId || !link) {
     await service.from('companies').delete().eq('id', company.id);
     return actionFailure(
       'company.createCompanyWithOwner',
-      inviteError,
-      'Не удалось отправить приглашение owner-у',
+      invited.error,
+      'Не удалось создать приглашение owner-у',
     );
   }
 
+  // Компания без owner-а или owner без письма - тупик, из которого форма не
+  // выводит: повтор упрётся в занятые БИН и email. Поэтому откат целиком.
+  const rollback = async (error: unknown) => {
+    await service.auth.admin.deleteUser(userId);
+    await service.from('users').delete().eq('id', userId);
+    await service.from('companies').delete().eq('id', company.id);
+    return actionFailure('company.createCompanyWithOwner', error);
+  };
+
   const { error: profileError } = await service.from('users').insert({
-    id: invited.user.id,
+    id: userId,
     company_id: company.id,
     email: input.ownerEmail,
     full_name: input.ownerFullName,
     role: 'owner',
     is_active: true,
   });
-  if (profileError) {
-    await service.auth.admin.deleteUser(invited.user.id);
-    await service.from('companies').delete().eq('id', company.id);
-    return actionFailure('company.createCompanyWithOwner', profileError);
-  }
+  if (profileError) return rollback(profileError);
 
   if (input.type === 'supplier') {
-    const { error: profileError } = await service.from('supplier_profiles').insert({
+    const { error: supplierError } = await service.from('supplier_profiles').insert({
       company_id: company.id,
       categories: [],
       capabilities: [],
       portfolio_urls: [],
     });
-    if (profileError) {
-      await service.auth.admin.deleteUser(invited.user.id);
-      await service.from('users').delete().eq('id', invited.user.id);
-      await service.from('companies').delete().eq('id', company.id);
-      return actionFailure('company.createCompanyWithOwner', profileError);
-    }
+    if (supplierError) return rollback(supplierError);
   }
+
+  const emailError = await queueInvitationEmail(service, {
+    userId,
+    email: input.ownerEmail,
+    companyName: input.name,
+    link,
+  });
+  if (emailError) return rollback(emailError);
 
   revalidatePath('/admin');
   revalidatePath('/admin/companies');
-  return { ok: true };
+  return { ok: true, inviteLink: link };
 }
 
 export async function verifySupplierCompany(
@@ -152,8 +166,10 @@ export async function verifySupplierCompany(
 }
 
 /** Повторное приглашение не создаёт вторую public.users-строку: Auth
- * генерирует новую одноразовую ссылку, а отправку кладём в outbox. */
-export async function resendOwnerInvite(userId: string): Promise<ActionResult> {
+ * генерирует новую одноразовую ссылку, а отправку кладём в outbox. Пока owner не
+ * входил, ссылку видит и админ. После первого входа это уже чужой кабинет:
+ * ссылка на новый пароль уходит только на почту owner-а. */
+export async function resendOwnerInvite(userId: string): Promise<InviteResult> {
   const adminUser = await requireAdmin();
   if (!adminUser) return { ok: false, error: 'Только админ QAJET может повторить приглашение' };
   if (!z.string().uuid().safeParse(userId).success)
@@ -172,30 +188,23 @@ export async function resendOwnerInvite(userId: string): Promise<ActionResult> {
     .maybeSingle();
   if (ownerError || !owner)
     return actionFailure('company.resendOwnerInvite', ownerError, 'Owner не найден');
-  const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ?? 'http://localhost:3000';
-  const { data: link, error: linkError } = await service.auth.admin.generateLink({
-    type: 'invite',
-    email: owner.email,
-    options: {
-      redirectTo: `${origin}/auth/confirm?next=${encodeURIComponent('/auth/set-password')}`,
-    },
-  });
-  if (linkError || !link.properties?.action_link) {
+  let invited = await createInvitationLink(service, 'invite', owner.email);
+  const alreadyEntered = (invited.error as { code?: string } | null)?.code === 'email_exists';
+  if (alreadyEntered) invited = await createInvitationLink(service, 'recovery', owner.email);
+  if (!invited.link) {
     return actionFailure(
       'company.resendOwnerInvite',
-      linkError,
+      invited.error,
       'Не удалось создать ссылку приглашения',
     );
   }
   const company = Array.isArray(owner.companies) ? owner.companies[0] : owner.companies;
-  const { error: outboxError } = await service.from('outbox').insert({
-    kind: 'company_owner_invite',
-    recipient: owner.email,
-    subject: `QAJET: приглашение в ${company?.name ?? 'рабочий кабинет'}`,
-    body: `Откройте одноразовую ссылку и установите пароль: ${link.properties.action_link}`,
-    payload: { userId: owner.id, actionLink: link.properties.action_link },
-    status: 'pending',
+  const emailError = await queueInvitationEmail(service, {
+    userId: owner.id,
+    email: owner.email,
+    companyName: company?.name,
+    link: invited.link,
   });
-  if (outboxError) return actionFailure('company.resendOwnerInvite', outboxError);
-  return { ok: true };
+  if (emailError) return actionFailure('company.resendOwnerInvite', emailError);
+  return alreadyEntered ? { ok: true } : { ok: true, inviteLink: invited.link };
 }

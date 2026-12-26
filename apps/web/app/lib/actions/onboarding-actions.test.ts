@@ -18,6 +18,7 @@ vi.mock('../server-log', () => ({ logActionFailure: mocks.logFailure }));
 
 import { type CompanyInput, createCompanyWithOwner, resendOwnerInvite } from './company-actions';
 import { inviteTeamMember } from './team-actions';
+import { createUser } from './user-actions';
 
 const companyId = '10000000-0000-4000-8000-000000000001';
 const ownerId = '10000000-0000-4000-8000-000000000002';
@@ -34,18 +35,19 @@ const managerInput = {
   fullName: ' E2E   Test Manager ',
   approvalLimitKzt: 0,
 };
+const inviteHash = 'E2E-local-invite-hash';
+const inviteLink = `http://localhost:3000/auth/invite?token_hash=${inviteHash}&type=invite`;
 const privateError = { message: 'E2E-private-provider-detail', code: 'XX000' };
 
 type Row = Record<string, unknown>;
 type Operation = { table: string; kind: string; value?: Row; filters: Array<[string, unknown]> };
 
 // An in-memory action transport, not a database or an RLS emulator.
-function serviceFixture(fail?: string) {
+function serviceFixture(fail?: string, existingEmail = false) {
   const operations: Operation[] = [];
-  const invite = vi.fn().mockResolvedValue({ data: { user: { id: ownerId } }, error: null });
   const removeUser = vi.fn().mockResolvedValue({ error: null });
   const link = vi.fn().mockResolvedValue({
-    data: { properties: { action_link: 'http://localhost:54321/E2E-invite' } },
+    data: { user: { id: ownerId }, properties: { hashed_token: inviteHash } },
     error: null,
   });
   const from = vi.fn((table: string) => {
@@ -55,6 +57,9 @@ function serviceFixture(fail?: string) {
       if (`${table}.${op.kind}` === fail) return { data: null, error: privateError };
       if (table === 'companies' && op.kind === 'insert')
         return { data: { id: companyId }, error: null };
+      if (table === 'users' && op.filters.some(([key]) => key === 'email')) {
+        return { data: existingEmail ? { id: ownerId } : null, error: null };
+      }
       if (table === 'users' && op.kind === 'select') {
         return {
           data: { id: ownerId, email: input.ownerEmail, companies: { name: input.name } },
@@ -92,13 +97,15 @@ function serviceFixture(fail?: string) {
   });
   mocks.createAdmin.mockReturnValue({
     from,
-    auth: { admin: { inviteUserByEmail: invite, deleteUser: removeUser, generateLink: link } },
+    auth: { admin: { deleteUser: removeUser, generateLink: link } },
   });
-  return { operations, invite, removeUser, link, from };
+  const writes = () => operations.filter((op) => op.kind !== 'select');
+  return { operations, writes, removeUser, link, from };
 }
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'http://localhost:3000/');
   vi.stubGlobal(
     'fetch',
     vi.fn(() => {
@@ -152,16 +159,20 @@ describe('company and first owner onboarding', () => {
     'creates the %s company and owner with server-owned role and IDs',
     async (type) => {
       const f = serviceFixture();
-      expect(await createCompanyWithOwner({ ...input, type })).toEqual({ ok: true });
-      expect(f.invite).toHaveBeenCalledExactlyOnceWith(input.ownerEmail, {
-        data: {
-          full_name: input.ownerFullName,
-          company_id: companyId,
-          company_type: type,
-          role: 'owner',
+      expect(await createCompanyWithOwner({ ...input, type })).toEqual({ ok: true, inviteLink });
+      expect(f.link).toHaveBeenCalledExactlyOnceWith({
+        type: 'invite',
+        email: input.ownerEmail,
+        options: {
+          data: {
+            full_name: input.ownerFullName,
+            company_id: companyId,
+            company_type: type,
+            role: 'owner',
+          },
         },
       });
-      expect(f.operations[0]).toMatchObject({
+      expect(f.writes()[0]).toMatchObject({
         table: 'companies',
         kind: 'insert',
         value: {
@@ -172,7 +183,7 @@ describe('company and first owner onboarding', () => {
           is_active: true,
         },
       });
-      expect(f.operations[1]).toMatchObject({
+      expect(f.writes()[1]).toMatchObject({
         table: 'users',
         kind: 'insert',
         value: {
@@ -184,13 +195,49 @@ describe('company and first owner onboarding', () => {
           is_active: true,
         },
       });
-      expect(f.operations.map((op) => op.table)).toEqual(
-        type === 'supplier' ? ['companies', 'users', 'supplier_profiles'] : ['companies', 'users'],
+      expect(f.writes().map((op) => op.table)).toEqual(
+        type === 'supplier'
+          ? ['companies', 'users', 'supplier_profiles', 'outbox']
+          : ['companies', 'users', 'outbox'],
       );
+      // Письмо несёт одноразовую ссылку входа, поэтому вид записи - только для админа (0060).
+      expect(f.writes().at(-1)?.value).toMatchObject({
+        kind: 'company_owner_invite',
+        recipient: input.ownerEmail,
+        status: 'pending',
+        payload: { userId: ownerId, actionLink: inviteLink },
+      });
+      expect(f.writes().at(-1)?.value?.body).toContain(inviteLink);
       expect(f.removeUser).not.toHaveBeenCalled();
       expect(mocks.revalidate.mock.calls).toEqual([['/admin'], ['/admin/companies']]);
     },
   );
+
+  it('does not touch the account when the email already belongs to someone', async () => {
+    const f = serviceFixture(undefined, true);
+    expect(await createCompanyWithOwner(input)).toMatchObject({ ok: false, code: 'conflict' });
+    expect(f.writes()).toEqual([]);
+    expect(f.link).not.toHaveBeenCalled();
+    expect(f.removeUser).not.toHaveBeenCalled();
+  });
+
+  it('stops before Auth when the email check itself fails', async () => {
+    const f = serviceFixture('users.select');
+    const result = await createCompanyWithOwner(input);
+    expect(result).toMatchObject({ ok: false });
+    expect(JSON.stringify(result)).not.toContain(privateError.message);
+    expect(f.link).not.toHaveBeenCalled();
+    expect(f.writes()).toEqual([]);
+  });
+
+  it('rolls everything back when the invitation email cannot be queued', async () => {
+    const f = serviceFixture('outbox.insert');
+    const result = await createCompanyWithOwner(input);
+    expect(result).toMatchObject({ ok: false });
+    expect(result).not.toHaveProperty('inviteLink');
+    expect(f.removeUser).toHaveBeenCalledExactlyOnceWith(ownerId);
+    expect(f.operations.at(-1)).toMatchObject({ table: 'companies', kind: 'delete' });
+  });
 
   it('returns a safe error when the Admin API is unavailable', async () => {
     mocks.createAdmin.mockImplementation(() => {
@@ -206,18 +253,18 @@ describe('company and first owner onboarding', () => {
     const f = serviceFixture('companies.insert');
     const result = await createCompanyWithOwner(input);
     expect(result.ok).toBe(false);
-    expect(f.invite).not.toHaveBeenCalled();
+    expect(f.link).not.toHaveBeenCalled();
     expect(f.removeUser).not.toHaveBeenCalled();
-    expect(f.operations).toHaveLength(1);
+    expect(f.writes()).toHaveLength(1);
     expect(JSON.stringify(result)).not.toContain(privateError.message);
   });
 
   it('removes only the created company when the invitation fails', async () => {
     const f = serviceFixture();
-    f.invite.mockResolvedValue({ data: { user: null }, error: privateError });
+    f.link.mockResolvedValue({ data: { user: null, properties: null }, error: privateError });
     expect(await createCompanyWithOwner(input)).toMatchObject({ ok: false });
-    expect(f.operations).toHaveLength(2);
-    expect(f.operations[1]).toMatchObject({
+    expect(f.writes()).toHaveLength(2);
+    expect(f.writes()[1]).toMatchObject({
       table: 'companies',
       kind: 'delete',
       filters: [['id', companyId]],
@@ -270,16 +317,29 @@ describe('team invitation onboarding', () => {
       mocks.currentUser.mockResolvedValue({ role: 'owner', companyId, companyType });
       const f = serviceFixture();
       const forgedInput = { ...managerInput, company_id: 'E2E-foreign-company', role: 'admin' };
+      // Ссылку входа владелец не видит: она уходит только на почту сотрудника.
       expect(await inviteTeamMember(forgedInput)).toEqual({ ok: true });
-      expect(f.invite).toHaveBeenCalledExactlyOnceWith('e2e-manager@example.invalid', {
-        data: {
-          full_name: 'E2E Test Manager',
-          company_id: companyId,
-          role: 'manager',
-          company_type: companyType,
+      expect(f.link).toHaveBeenCalledExactlyOnceWith({
+        type: 'invite',
+        email: 'e2e-manager@example.invalid',
+        options: {
+          data: {
+            full_name: 'E2E Test Manager',
+            company_id: companyId,
+            role: 'manager',
+            company_type: companyType,
+          },
         },
       });
-      expect(f.operations[0]).toMatchObject({
+      expect(f.writes()[1]).toMatchObject({
+        table: 'outbox',
+        value: {
+          kind: 'company_owner_invite',
+          recipient: 'e2e-manager@example.invalid',
+          payload: { actionLink: inviteLink },
+        },
+      });
+      expect(f.writes()[0]).toMatchObject({
         table: 'users',
         kind: 'insert',
         value: {
@@ -321,9 +381,9 @@ describe('team invitation onboarding', () => {
   it('does not create a public manager profile on invitation failure', async () => {
     mocks.currentUser.mockResolvedValue({ role: 'owner', companyId, companyType: 'buyer' });
     const f = serviceFixture();
-    f.invite.mockResolvedValue({ data: { user: null }, error: privateError });
+    f.link.mockResolvedValue({ data: { user: null, properties: null }, error: privateError });
     expect(await inviteTeamMember(managerInput)).toMatchObject({ ok: false });
-    expect(f.from).not.toHaveBeenCalled();
+    expect(f.writes()).toEqual([]);
     expect(f.removeUser).not.toHaveBeenCalled();
   });
 
@@ -333,9 +393,31 @@ describe('team invitation onboarding', () => {
     const result = await inviteTeamMember(managerInput);
     expect(result.ok).toBe(false);
     expect(f.removeUser).toHaveBeenCalledExactlyOnceWith(ownerId);
-    expect(f.operations).toHaveLength(1);
+    expect(f.writes().filter((op) => op.table === 'outbox')).toEqual([]);
     expect(JSON.stringify(result)).not.toContain(privateError.message);
     expect(mocks.revalidate).not.toHaveBeenCalled();
+  });
+});
+
+describe('staff and employee accounts created by admin', () => {
+  const staffInput = {
+    email: 'e2e-staff@example.invalid',
+    fullName: 'E2E Test Staff',
+    role: 'concierge' as const,
+    companyId: null,
+  };
+
+  it('creates the profile, queues the email and shows the admin the link', async () => {
+    const f = serviceFixture();
+    expect(await createUser(staffInput)).toEqual({ ok: true, inviteLink });
+    expect(f.writes().map((op) => op.table)).toEqual(['users', 'outbox']);
+    expect(f.writes()[0]?.value).toMatchObject({ id: ownerId, role: 'concierge' });
+  });
+
+  it('removes the new Auth identity when the email cannot be queued', async () => {
+    const f = serviceFixture('outbox.insert');
+    expect(await createUser(staffInput)).toMatchObject({ ok: false });
+    expect(f.removeUser).toHaveBeenCalledExactlyOnceWith(ownerId);
   });
 });
 
@@ -347,49 +429,59 @@ describe('owner invitation resend', () => {
     expect(mocks.createAdmin).not.toHaveBeenCalled();
   });
 
-  it('queues a fresh link without creating another user or sending mail from the action', async () => {
-    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'http://localhost:3000/');
+  it('queues a fresh link and shows it to the admin while the owner has not entered yet', async () => {
     const f = serviceFixture();
-    expect(await resendOwnerInvite(ownerId)).toEqual({ ok: true });
+    expect(await resendOwnerInvite(ownerId)).toEqual({ ok: true, inviteLink });
     expect(f.operations[0]?.filters).toEqual([
       ['id', ownerId],
       ['role', 'owner'],
     ]);
-    expect(f.link).toHaveBeenCalledExactlyOnceWith({
-      type: 'invite',
-      email: input.ownerEmail,
-      options: {
-        redirectTo: 'http://localhost:3000/auth/confirm?next=%2Fauth%2Fset-password',
+    expect(f.link).toHaveBeenCalledExactlyOnceWith({ type: 'invite', email: input.ownerEmail });
+    expect(f.writes()).toMatchObject([
+      {
+        table: 'outbox',
+        kind: 'insert',
+        value: {
+          kind: 'company_owner_invite',
+          recipient: input.ownerEmail,
+          status: 'pending',
+          payload: { userId: ownerId, actionLink: inviteLink },
+        },
       },
-    });
-    expect(f.operations[1]).toMatchObject({
-      table: 'outbox',
-      kind: 'insert',
-      value: {
-        kind: 'company_owner_invite',
-        recipient: input.ownerEmail,
-        status: 'pending',
-        payload: { userId: ownerId, actionLink: 'http://localhost:54321/E2E-invite' },
-      },
-    });
-    expect(f.invite).not.toHaveBeenCalled();
+    ]);
     expect(f.removeUser).not.toHaveBeenCalled();
+  });
+
+  it('sends an owner who already entered a recovery link by email only', async () => {
+    const f = serviceFixture();
+    f.link.mockResolvedValueOnce({
+      data: { user: null, properties: null },
+      error: { message: 'already registered', code: 'email_exists' },
+    });
+    // Ссылка в действующий кабинет - это чужой вход: админ её не получает.
+    expect(await resendOwnerInvite(ownerId)).toEqual({ ok: true });
+    expect(f.link).toHaveBeenLastCalledWith({ type: 'recovery', email: input.ownerEmail });
+    expect(f.writes()[0]?.value).toMatchObject({
+      payload: {
+        actionLink: `http://localhost:3000/auth/invite?token_hash=${inviteHash}&type=recovery`,
+      },
+    });
   });
 
   it('does not queue a message when Auth cannot generate the link', async () => {
     const f = serviceFixture();
-    f.link.mockResolvedValue({ data: { properties: null }, error: privateError });
+    f.link.mockResolvedValue({ data: { user: null, properties: null }, error: privateError });
     const result = await resendOwnerInvite(ownerId);
     expect(result.ok).toBe(false);
-    expect(f.operations).toHaveLength(1);
+    expect(f.writes()).toEqual([]);
     expect(JSON.stringify(result)).not.toContain(privateError.message);
   });
 
   it('reports queue failure safely without pretending the invitation was sent', async () => {
-    const f = serviceFixture('outbox.insert');
+    serviceFixture('outbox.insert');
     const result = await resendOwnerInvite(ownerId);
     expect(result.ok).toBe(false);
     expect(JSON.stringify(result)).not.toContain(privateError.message);
-    expect(f.invite).not.toHaveBeenCalled();
+    expect(JSON.stringify(result)).not.toContain(inviteHash);
   });
 });

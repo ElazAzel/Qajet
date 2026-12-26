@@ -82,33 +82,31 @@ const createRequestSchema = z
   })
   .strict();
 
-export async function createRequest(
+/**
+ * Проверка формы и сборка аргументов RPC - общие для покупателя и консьержа:
+ * заявка за клиента проходит ровно те же фильтры, что и его собственная.
+ */
+function prepareRequest(
   input: CreateRequestInput,
-): Promise<ActionResult & { requestId?: string }> {
-  const user = await requireCurrentUser();
-  if (orderActorFor(user) !== 'buyer') {
-    return { ok: false, error: 'Только покупатель может создать заявку' };
-  }
-  if (!user.companyId) {
-    return { ok: false, error: 'У пользователя нет компании' };
-  }
+): { refusal: ActionResult } | { args: Record<string, unknown> } {
+  const refuse = (refusal: ActionResult) => ({ refusal });
   const parsedInput = createRequestSchema.safeParse(input);
   if (!parsedInput.success) {
-    return {
+    return refuse({
       ok: false,
       code: 'invalid',
       error: 'Проверьте выделенные поля',
       fieldErrors: requestFieldErrors(parsedInput.error.issues),
-    };
+    });
   }
   const requestInput = parsedInput.data;
   if (requestInput.deadlineDate && isDeadlineInPast(requestInput.deadlineDate)) {
-    return {
+    return refuse({
       ok: false,
       code: 'invalid',
       error: 'Проверьте выделенные поля',
       fieldErrors: { deadlineDate: 'Срок не может быть в прошлом' },
-    };
+    });
   }
 
   // Жёсткий фильтр категорий (agents.md §11.5) - именно здесь, в валидаторе
@@ -119,7 +117,12 @@ export async function createRequest(
   const restricted = findRestrictedCategory(requestInput.title, requestInput.description);
   if (restricted) {
     const message = restrictedCategoryMessage(restricted);
-    return { ok: false, code: 'invalid', error: message, fieldErrors: { title: message } };
+    return refuse({
+      ok: false,
+      code: 'invalid',
+      error: message,
+      fieldErrors: { title: message },
+    });
   }
 
   const resolvedItems: {
@@ -129,33 +132,94 @@ export async function createRequest(
   }[] = [];
   for (const item of requestInput.items) {
     const catalogItem = CATALOG_BY_KEY.get(item.itemKey);
-    if (!catalogItem) return { ok: false, error: `Неизвестная позиция каталога: ${item.itemKey}` };
+    if (!catalogItem) {
+      return refuse({ ok: false, error: `Неизвестная позиция каталога: ${item.itemKey}` });
+    }
     resolvedItems.push({ catalogItem, qty: item.qty, sourceText: item.sourceText });
   }
 
-  const supabase = await createSupabaseServerClient();
+  return {
+    args: {
+      p_title: requestInput.title,
+      p_raw_text: requestInput.description.trim(),
+      p_deadline_date: requestInput.deadlineDate || null,
+      p_budget_kzt: requestInput.budgetKzt ?? null,
+      p_delivery_address: requestInput.deliveryAddress?.trim() || null,
+      p_city: requestInput.city,
+      p_items: resolvedItems.map(({ catalogItem, qty, sourceText }) => ({
+        name: catalogItem.name,
+        category: catalogItem.category,
+        qty,
+        unit: catalogItem.unit,
+        specs: sourceText
+          ? { itemKey: catalogItem.itemKey, sourceText }
+          : { itemKey: catalogItem.itemKey },
+        required_capabilities: catalogItem.requiredCapabilities,
+      })),
+      ...(requestInput.submissionKey ? { p_submission_key: requestInput.submissionKey } : {}),
+    },
+  };
+}
 
-  const { data: requestId, error: requestError } = await supabase.rpc('create_request_with_items', {
-    p_title: requestInput.title,
-    p_raw_text: requestInput.description.trim(),
-    p_deadline_date: requestInput.deadlineDate || null,
-    p_budget_kzt: requestInput.budgetKzt ?? null,
-    p_delivery_address: requestInput.deliveryAddress?.trim() || null,
-    p_city: requestInput.city,
-    p_items: resolvedItems.map(({ catalogItem, qty, sourceText }) => ({
-      name: catalogItem.name,
-      category: catalogItem.category,
-      qty,
-      unit: catalogItem.unit,
-      specs: sourceText
-        ? { itemKey: catalogItem.itemKey, sourceText }
-        : { itemKey: catalogItem.itemKey },
-      required_capabilities: catalogItem.requiredCapabilities,
-    })),
-    ...(requestInput.submissionKey ? { p_submission_key: requestInput.submissionKey } : {}),
-  });
+export async function createRequest(
+  input: CreateRequestInput,
+): Promise<ActionResult & { requestId?: string }> {
+  const user = await requireCurrentUser();
+  if (orderActorFor(user) !== 'buyer') {
+    return { ok: false, error: 'Только покупатель может создать заявку' };
+  }
+  if (!user.companyId) {
+    return { ok: false, error: 'У пользователя нет компании' };
+  }
+  const prepared = prepareRequest(input);
+  if ('refusal' in prepared) return prepared.refusal;
+
+  const supabase = await createSupabaseServerClient();
+  const { data: requestId, error: requestError } = await supabase.rpc(
+    'create_request_with_items',
+    prepared.args,
+  );
   if (requestError || !requestId) {
     return actionFailure('request.createRequest', requestError, 'Не удалось создать заявку');
+  }
+
+  revalidatePath('/buyer');
+  revalidatePath('/concierge');
+  return { ok: true, requestId: requestId as string };
+}
+
+/**
+ * Заявка за клиента, который написал в WhatsApp или позвонил. Автором остаётся
+ * сотрудник, компания-покупатель проверяется в базе (0066), план по-прежнему
+ * утверждает сам клиент в своём кабинете.
+ */
+export async function createRequestForCompany(
+  buyerCompanyId: string,
+  input: CreateRequestInput,
+): Promise<ActionResult & { requestId?: string }> {
+  const actor = orderActorFor(await requireCurrentUser());
+  if (actor !== 'concierge' && actor !== 'admin') {
+    return { ok: false, error: 'Только сотрудник QAJET может создать заявку за клиента' };
+  }
+  const prepared = prepareRequest(input);
+  const companyMissing = !z.string().uuid().safeParse(buyerCompanyId).success;
+  if (companyMissing || 'refusal' in prepared) {
+    const refusal: ActionResult =
+      'refusal' in prepared
+        ? prepared.refusal
+        : { ok: false, code: 'invalid', error: 'Проверьте выделенные поля' };
+    return companyMissing
+      ? { ...refusal, fieldErrors: { ...refusal.fieldErrors, company: 'Выберите клиента' } }
+      : refusal;
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: requestId, error } = await supabase.rpc('create_request_for_company', {
+    p_buyer_company_id: buyerCompanyId,
+    ...prepared.args,
+  });
+  if (error || !requestId) {
+    return actionFailure('request.createRequestForCompany', error, 'Не удалось создать заявку');
   }
 
   revalidatePath('/buyer');

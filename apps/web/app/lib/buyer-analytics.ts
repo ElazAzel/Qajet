@@ -73,7 +73,7 @@ export async function loadBuyerAnalytics(supabase: SupabaseClient): Promise<Buye
     const author = Array.isArray(request.users) ? request.users[0] : request.users;
     const employee = byEmployeeMap.get(request.created_by) ?? {
       userId: request.created_by,
-      fullName: author?.full_name ?? '-',
+      fullName: author?.full_name ?? 'Через консьержа QAJET',
       ordersCount: 0,
       totalKzt: 0,
     };

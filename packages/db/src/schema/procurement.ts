@@ -800,6 +800,8 @@ export const orderSupplierDeliveries = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
     confirmedAt: timestamp('confirmed_at', { withTimezone: true }).notNull().defaultNow(),
+    /** Основание, если доставку записал сотрудник за поставщика без кабинета (0066). */
+    basisNote: text('basis_note'),
     ...timestamps,
   },
   (t) => [

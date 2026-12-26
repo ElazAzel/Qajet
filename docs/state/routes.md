@@ -2,7 +2,7 @@
 
 # Инвентарь маршрутов apps/web
 
-Найдено файлов маршрутизации: 62. Сегментов: 53.
+Найдено файлов маршрутизации: 64. Сегментов: 55.
 
 | Маршрут | Файлы |
 | --- | --- |
@@ -22,6 +22,7 @@
 | `/api/jobs/outbox` | `route` |
 | `/api/ready` | `route` |
 | `/auth/confirm` | `route` |
+| `/auth/invite` | `page` |
 | `/auth/recover` | `page` |
 | `/auth/set-password` | `page` |
 | `/buyer` | `layout`, `page` |
@@ -42,6 +43,7 @@
 | `/concierge/orders/[id]/items` | `page` |
 | `/concierge/orders/[id]/messages` | `page` |
 | `/concierge/orders/[id]/quotes` | `page` |
+| `/concierge/requests/new` | `page` |
 | `/demo` | `page` |
 | `/documents/[id]` | `page` |
 | `/icons/[size]` | `route` |

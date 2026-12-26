@@ -6,6 +6,7 @@ import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { actionFailure } from '../action-result';
 import { orderActorFor, requireCurrentUser } from '../current-user';
+import { createInvitationLink, queueInvitationEmail, refuseTakenEmail } from '../invitations';
 import type { ActionResult } from './request-actions';
 
 /**
@@ -26,7 +27,7 @@ const ROLES = ['owner', 'manager', 'concierge', 'admin'] as const;
 
 const createUserSchema = z
   .object({
-    email: z.string().trim().email().max(320),
+    email: z.string().trim().toLowerCase().email().max(320),
     fullName: z.string().trim().min(2).max(120),
     role: z.enum(ROLES),
     /** Пусто для персонала QAJET: consierge и admin живут вне компаний. */
@@ -49,9 +50,12 @@ const DENIED = 'Только админ QAJET может управлять уч
 
 /**
  * Заводит учётную запись и отправляет приглашение. Пароль не задаётся и не
- * генерируется здесь: человек задаёт его сам по ссылке из письма.
+ * генерируется здесь: человек задаёт его сам по одноразовой ссылке. Ссылку получает и админ: если
+ * письмо не дошло, он передаёт её сам.
  */
-export async function createUser(rawInput: CreateUserInput): Promise<ActionResult> {
+export async function createUser(
+  rawInput: CreateUserInput,
+): Promise<ActionResult & { inviteLink?: string }> {
   if (!(await requireAdmin())) return { ok: false, error: DENIED, code: 'forbidden' };
 
   const parsed = createUserSchema.safeParse(rawInput);
@@ -71,37 +75,41 @@ export async function createUser(rawInput: CreateUserInput): Promise<ActionResul
     return actionFailure('user.createUser', error, 'Admin API недоступен');
   }
 
-  const { data: invited, error: inviteError } = await service.auth.admin.inviteUserByEmail(
-    input.email,
-    {
-      data: {
-        full_name: input.fullName,
-        company_id: input.companyId,
-        role: input.role,
-      },
-    },
-  );
-  if (inviteError || !invited.user) {
-    return actionFailure('user.createUser', inviteError, 'Не удалось отправить приглашение');
+  const refusal = await refuseTakenEmail(service, 'user.createUser', input.email);
+  if (refusal) return refusal;
+  const {
+    userId,
+    link,
+    error: inviteError,
+  } = await createInvitationLink(service, 'invite', input.email, {
+    full_name: input.fullName,
+    company_id: input.companyId,
+    role: input.role,
+  });
+  if (!userId || !link) {
+    return actionFailure('user.createUser', inviteError, 'Не удалось создать приглашение');
   }
 
   const { error: profileError } = await service.from('users').insert({
-    id: invited.user.id,
+    id: userId,
     company_id: input.companyId,
     email: input.email,
     full_name: input.fullName,
     role: input.role,
     is_active: true,
   });
-  if (profileError) {
+  const failed =
+    profileError ?? (await queueInvitationEmail(service, { userId, email: input.email, link }));
+  if (failed) {
     // Учётная запись Auth без профиля - мусор, который потом блокирует повторное
     // приглашение на тот же адрес. Убираем её сразу.
-    await service.auth.admin.deleteUser(invited.user.id);
-    return actionFailure('user.createUser', profileError, 'Не удалось создать учётную запись');
+    await service.auth.admin.deleteUser(userId);
+    await service.from('users').delete().eq('id', userId);
+    return actionFailure('user.createUser', failed, 'Не удалось создать учётную запись');
   }
 
   revalidatePath('/admin/users');
-  return { ok: true };
+  return { ok: true, inviteLink: link };
 }
 
 /** Блокирует или разблокирует учётную запись. Строка не удаляется: история действий сохраняется. */

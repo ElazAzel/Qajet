@@ -8,6 +8,7 @@
  */
 
 export type RequestField =
+  | 'company'
   | 'title'
   | 'city'
   | 'description'
@@ -20,6 +21,7 @@ export type RequestFieldErrors = Partial<Record<RequestField, string>>;
 
 /** Порядок полей на странице сверху вниз - по нему выбирается «первое с ошибкой». */
 export const REQUEST_FIELD_ORDER: readonly RequestField[] = [
+  'company',
   'title',
   'city',
   'items',
@@ -30,6 +32,7 @@ export const REQUEST_FIELD_ORDER: readonly RequestField[] = [
 ];
 
 const MESSAGE: Record<RequestField, string> = {
+  company: 'Выберите клиента',
   title: 'Введите название заявки',
   city: 'Укажите город доставки',
   description: 'Описание слишком длинное - не больше 5000 символов',

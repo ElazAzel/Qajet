@@ -6,6 +6,7 @@ import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { actionFailure } from '../action-result';
 import { requireCurrentUser } from '../current-user';
+import { createInvitationLink, queueInvitationEmail, refuseTakenEmail } from '../invitations';
 import type { ActionResult } from './request-actions';
 import { type InviteTeamMemberInput, normalizeInviteTeamMemberInput } from './team-invitation';
 
@@ -44,20 +45,24 @@ export async function inviteTeamMember(input: InviteTeamMemberInput): Promise<Ac
     return actionFailure('team.inviteTeamMember', error, 'Приглашения отключены');
   }
 
-  const { data, error: inviteError } = await admin.auth.admin.inviteUserByEmail(normalized.email, {
-    data: {
-      full_name: normalized.fullName,
-      company_id: gate.companyId,
-      role: 'manager',
-      company_type: gate.companyType,
-    },
+  const refusal = await refuseTakenEmail(admin, 'team.inviteTeamMember', normalized.email);
+  if (refusal) return refusal;
+  const {
+    userId,
+    link,
+    error: inviteError,
+  } = await createInvitationLink(admin, 'invite', normalized.email, {
+    full_name: normalized.fullName,
+    company_id: gate.companyId,
+    role: 'manager',
+    company_type: gate.companyType,
   });
-  if (inviteError || !data.user) {
+  if (!userId || !link) {
     return actionFailure('team.inviteTeamMember', inviteError, 'Не удалось создать приглашение');
   }
 
   const { error: profileError } = await admin.from('users').insert({
-    id: data.user.id,
+    id: userId,
     company_id: gate.companyId,
     email: normalized.email,
     full_name: normalized.fullName,
@@ -65,10 +70,13 @@ export async function inviteTeamMember(input: InviteTeamMemberInput): Promise<Ac
     approval_limit_kzt: normalized.approvalLimitKzt,
     is_active: true,
   });
-  if (profileError) {
-    // Не оставлять auth-пользователя без профиля при сбое записи профиля.
-    await admin.auth.admin.deleteUser(data.user.id);
-    return actionFailure('team.inviteTeamMember', profileError);
+  const failed =
+    profileError ?? (await queueInvitationEmail(admin, { userId, email: normalized.email, link }));
+  if (failed) {
+    // Не оставлять учётную запись, в которую человек не сможет войти.
+    await admin.auth.admin.deleteUser(userId);
+    await admin.from('users').delete().eq('id', userId);
+    return actionFailure('team.inviteTeamMember', failed);
   }
 
   revalidatePath('/buyer/team');

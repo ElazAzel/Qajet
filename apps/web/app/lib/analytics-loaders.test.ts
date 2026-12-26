@@ -10,6 +10,7 @@ function database(
   failPage = false,
   failCounts = false,
   concurrentClose = false,
+  author: { full_name: string } | null = { full_name: 'E2E employee' },
 ) {
   const rows = Array.from({ length: orderCount }, (_, n) => ({
     id: String(n).padStart(8, '0'),
@@ -18,7 +19,7 @@ function database(
     closed_at: new Date().toISOString(),
     requests: {
       created_by: 'employee',
-      users: { full_name: 'E2E employee' },
+      users: author,
       request_items: [{ category: 'merch' }],
     },
   }));
@@ -138,6 +139,11 @@ describe('complete analytics histories', () => {
     expect(result.ordersCount).toBe(1001);
     expect(result.totalKzt).toBe(10010);
     expect(result.byEmployee[0]?.ordersCount).toBe(1001);
+  });
+  it('names orders entered by QAJET staff instead of showing an empty employee', async () => {
+    // RLS не показывает покупателю сотрудников QAJET: автор приходит пустым.
+    const result = await loadBuyerAnalytics(database(1, 0, false, false, false, null));
+    expect(result.byEmployee[0]?.fullName).toBe('Через консьержа QAJET');
   });
   it('counts only active unverified suppliers across the complete mixed company set', async () => {
     const result = await loadAdminHome(database());

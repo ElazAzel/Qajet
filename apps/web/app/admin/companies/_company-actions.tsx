@@ -10,6 +10,7 @@ import {
   resendOwnerInvite,
   verifySupplierCompany,
 } from '../../lib/actions/company-actions';
+import { InviteLink } from '../_invite-link';
 
 const inputClass = 'field w-full';
 
@@ -21,7 +22,11 @@ export function CompanyCreateForm() {
   const [city, setCity] = useState('');
   const [ownerEmail, setOwnerEmail] = useState('');
   const [ownerFullName, setOwnerFullName] = useState('');
-  const { run, pending, error } = useAsyncAction(createCompanyWithOwner, () => router.refresh());
+  const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const { run, pending, error } = useAsyncAction(createCompanyWithOwner, (result) => {
+    setInviteLink(result.inviteLink ?? null);
+    router.refresh();
+  });
   return (
     <div className="mt-4 grid gap-3 md:grid-cols-2">
       <label className="text-fine text-muted">
@@ -72,11 +77,19 @@ export function CompanyCreateForm() {
       <div className="md:col-span-2">
         <Button
           loading={pending}
-          onClick={() => run({ type, name, bin, city, ownerEmail, ownerFullName })}
+          onClick={() => {
+            setInviteLink(null);
+            run({ type, name, bin, city, ownerEmail, ownerFullName });
+          }}
         >
           {pending ? 'Создаю…' : 'Создать компанию и отправить приглашение'}
         </Button>
         {error && <p className="mt-2 text-fine text-signal">{error}</p>}
+        {inviteLink && (
+          <div className="mt-3 max-w-xl">
+            <InviteLink link={inviteLink} />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -118,15 +131,34 @@ export function SupplierVerificationActions({ companyId }: { companyId: string }
 }
 
 export function ResendInviteButton({ userId }: { userId: string }) {
-  const resend = useAsyncAction(resendOwnerInvite);
+  const [sent, setSent] = useState<{ link: string | null } | null>(null);
+  const resend = useAsyncAction(resendOwnerInvite, (result) =>
+    setSent({ link: result.inviteLink ?? null }),
+  );
   return (
-    <Button
-      size="sm"
-      variant="secondary"
-      loading={resend.pending}
-      onClick={() => resend.run(userId)}
-    >
-      {resend.error ? 'Повторить' : 'Повторить приглашение'}
-    </Button>
+    <div className="flex max-w-xs flex-col items-start gap-2">
+      <Button
+        size="sm"
+        variant="secondary"
+        loading={resend.pending}
+        onClick={() => {
+          setSent(null);
+          resend.run(userId);
+        }}
+      >
+        {resend.error ? 'Повторить' : 'Повторить приглашение'}
+      </Button>
+      {resend.error && (
+        <p role="alert" className="text-fine text-signal">
+          {resend.error}
+        </p>
+      )}
+      {sent?.link && <InviteLink link={sent.link} />}
+      {sent && !sent.link && (
+        <p role="status" className="text-fine text-muted">
+          Owner уже входил в кабинет. Ссылка на новый пароль уйдёт только на его почту.
+        </p>
+      )}
+    </div>
   );
 }

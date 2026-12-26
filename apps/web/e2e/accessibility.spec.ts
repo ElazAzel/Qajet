@@ -20,11 +20,17 @@ test.skip(!canRunLive, skipLiveReason);
 const SCREENS: { name: string; path: string; email: string | null }[] = [
   { name: 'посадочная', path: '/', email: null },
   { name: 'вход', path: '/login', email: null },
+  { name: 'приглашение', path: '/auth/invite?token_hash=E2E&type=invite', email: null },
   { name: 'покупатель: главная', path: '/buyer', email: 'buyer@demo.qajet.kz' },
   { name: 'покупатель: новая заявка', path: '/buyer/requests/new', email: 'buyer@demo.qajet.kz' },
   { name: 'поставщик: главная', path: '/supplier', email: 'supplier@demo.qajet.kz' },
   { name: 'поставщик: сообщения', path: '/supplier/messages', email: 'supplier@demo.qajet.kz' },
   { name: 'консьерж: доска', path: '/concierge', email: 'concierge@demo.qajet.kz' },
+  {
+    name: 'консьерж: заявка за клиента',
+    path: '/concierge/requests/new',
+    email: 'concierge@demo.qajet.kz',
+  },
   { name: 'админ: главная', path: '/admin', email: 'admin@demo.qajet.kz' },
   { name: 'админ: компании', path: '/admin/companies', email: 'admin@demo.qajet.kz' },
   { name: 'админ: параметры', path: '/admin/settings', email: 'admin@demo.qajet.kz' },

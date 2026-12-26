@@ -111,7 +111,10 @@ export async function declineRfq(rfqId: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** Доставка подтверждается поставщиком, а не консьержем или платформой. */
+/**
+ * Доставка подтверждается поставщиком, а не консьержем или платформой.
+ * Исключение - confirmDeliveryForSupplier ниже: поставщик без кабинета.
+ */
 export async function confirmSupplierDelivery(
   orderId: string,
 ): Promise<ActionResult & { delivered?: boolean }> {
@@ -131,6 +134,45 @@ export async function confirmSupplierDelivery(
 
   revalidatePath('/supplier');
   revalidatePath(`/supplier/orders/${orderId}`);
+  revalidatePath(`/concierge/orders/${orderId}`);
+  revalidatePath(`/buyer/orders/${orderId}`);
+  return { ok: true, delivered: data === true };
+}
+
+/**
+ * Доставка за поставщика, который отвечает по ссылке и в кабинет не входил.
+ * База (0066) отклоняет подтверждение за поставщика с рабочим кабинетом и
+ * хранит основание рядом с именем сотрудника.
+ */
+export async function confirmDeliveryForSupplier(
+  orderId: string,
+  supplierCompanyId: string,
+  basis: string,
+): Promise<ActionResult & { delivered?: boolean }> {
+  const actor = orderActorFor(await requireCurrentUser());
+  if (actor !== 'concierge' && actor !== 'admin') {
+    return { ok: false, error: 'Только сотрудник QAJET может подтвердить доставку за поставщика' };
+  }
+  if (!UUID_RE.test(orderId) || !UUID_RE.test(supplierCompanyId)) {
+    return { ok: false, error: 'Заказ или поставщик указан некорректно' };
+  }
+  const cleanBasis = basis.trim();
+  if (!cleanBasis) {
+    return {
+      ok: false,
+      code: 'invalid',
+      error: 'Укажите основание: накладная, фото или подтверждение клиента',
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc('confirm_delivery_for_supplier', {
+    p_order_id: orderId,
+    p_supplier_company_id: supplierCompanyId,
+    p_basis: cleanBasis,
+  });
+  if (error) return actionFailure('supplier.confirmDeliveryForSupplier', error);
+
   revalidatePath(`/concierge/orders/${orderId}`);
   revalidatePath(`/buyer/orders/${orderId}`);
   return { ok: true, delivered: data === true };

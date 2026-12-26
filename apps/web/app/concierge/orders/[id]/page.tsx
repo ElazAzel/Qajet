@@ -34,6 +34,7 @@ import { PlanChangeActions } from './_plan-change-actions';
 import { PlanLinesReview } from './_plan-lines';
 import { ProposePlanButton } from './_propose-plan-button';
 import { StageAdvanceButton } from './_stage-advance-button';
+import { SupplierDeliveries, type SupplierDelivery } from './_supplier-deliveries';
 import { TimeTracking } from './_time-tracking';
 
 /**
@@ -140,9 +141,15 @@ export default async function ConciergeOrderPage({ params }: { params: Promise<{
     const nextStates = nextStatesFor(state, actor);
     const rfqLinks =
       state === 'rfq_sent' ? await loadRfqResponseLinks(supabase, order.request_id) : [];
+    const deliveries = state === 'shipped' ? await loadSupplierDeliveries(supabase, order.id) : [];
     return (
       <>
         {header}
+        {deliveries.length > 0 && (
+          <div className="mb-6 max-w-md">
+            <SupplierDeliveries orderId={order.id} deliveries={deliveries} />
+          </div>
+        )}
         <OrderStagePanel
           state={state}
           orderId={order.id}
@@ -631,6 +638,20 @@ function OrderHeader({
       </p>
     </header>
   );
+}
+
+async function loadSupplierDeliveries(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  orderId: string,
+): Promise<SupplierDelivery[]> {
+  const { data } = await supabase.rpc('get_order_deliveries', { p_order_id: orderId });
+  return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+    supplierCompanyId: row.supplier_company_id as string,
+    supplierName: row.supplier_name as string,
+    hasAccount: row.has_account === true,
+    confirmedAt: (row.confirmed_at as string | null) ?? null,
+    basisNote: (row.basis_note as string | null) ?? null,
+  }));
 }
 
 async function loadRfqResponseLinks(

@@ -42,7 +42,7 @@ describe('firstFieldWithError', () => {
   });
 
   it('порядок полей покрывает все поля сообщений', () => {
-    expect(new Set(REQUEST_FIELD_ORDER).size).toBe(7);
+    expect(new Set(REQUEST_FIELD_ORDER).size).toBe(8);
   });
 });
 

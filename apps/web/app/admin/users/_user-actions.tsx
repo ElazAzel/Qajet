@@ -10,6 +10,7 @@ import {
   setUserActive,
   updateUser,
 } from '../../lib/actions/user-actions';
+import { InviteLink } from '../_invite-link';
 
 const inputClass = 'field w-full';
 
@@ -33,12 +34,12 @@ export function UserCreateForm({ companies }: { companies: CompanyOption[] }) {
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState<string>('manager');
   const [companyId, setCompanyId] = useState('');
-  const [done, setDone] = useState(false);
+  const [inviteLink, setInviteLink] = useState<string | null>(null);
 
   const { run, pending, error } = useAsyncAction(
     (input: CreateUserInput) => createUser(input),
-    () => {
-      setDone(true);
+    (result) => {
+      setInviteLink(result.inviteLink ?? null);
       setEmail('');
       setFullName('');
       setCompanyId('');
@@ -113,7 +114,7 @@ export function UserCreateForm({ companies }: { companies: CompanyOption[] }) {
           variant="primary"
           loading={pending}
           onClick={() => {
-            setDone(false);
+            setInviteLink(null);
             run({
               email,
               fullName,
@@ -122,10 +123,10 @@ export function UserCreateForm({ companies }: { companies: CompanyOption[] }) {
             });
           }}
         >
-          {pending ? 'Отправляю приглашение…' : 'Пригласить'}
+          {pending ? 'Создаю приглашение…' : 'Пригласить'}
         </Button>
-        {done && <p className="text-fine text-status-success-fg">Приглашение отправлено.</p>}
       </div>
+      {inviteLink && <InviteLink link={inviteLink} />}
       {error && (
         <p role="alert" className="text-fine text-signal">
           {error}

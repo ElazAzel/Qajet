@@ -4,12 +4,12 @@ import { Reveal, Stagger } from '@qajet/ui/motion';
 import { Button, Card } from '@qajet/ui/primitives';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   parseRequestTextAction,
   type RequestDraftPreview,
 } from '../../../lib/actions/intake-actions';
-import { createRequest } from '../../../lib/actions/request-actions';
+import { createRequest, createRequestForCompany } from '../../../lib/actions/request-actions';
 import { CATALOG, CATEGORY_LABEL, type CatalogCategory } from '../../../lib/catalog';
 import { almatyToday } from '../../../lib/dates';
 import {
@@ -77,6 +77,7 @@ const secondaryLinkClass =
 
 /** id поля, на которое уходит фокус при ошибке. */
 const FIELD_ID: Record<RequestField, string> = {
+  company: 'request-company',
   title: 'request-title',
   city: 'request-city',
   items: 'request-items',
@@ -105,8 +106,22 @@ const NEXT_STEPS = [
   },
 ];
 
-export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBrief?: boolean }) {
+export function NewRequestForm({
+  resumeProgramBrief = false,
+  onBehalfOf,
+}: {
+  resumeProgramBrief?: boolean;
+  /** Консьерж заполняет заявку за клиента: список компаний-покупателей на выбор. */
+  onBehalfOf?: { id: string; name: string }[];
+}) {
   const router = useRouter();
+  // Оболочка консьержа держит в DOM две копии экрана (широкую и мобильную):
+  // с общими id подпись и фокус попадали бы в скрытую.
+  const instanceId = useId();
+  const fieldId = (field: RequestField) =>
+    onBehalfOf ? `${FIELD_ID[field]}-${instanceId}` : FIELD_ID[field];
+  const homeHref = onBehalfOf ? '/concierge' : '/buyer';
+  const [companyId, setCompanyId] = useState('');
   const [title, setTitle] = useState('');
   const [city, setCity] = useState('Алматы');
   const [description, setDescription] = useState('');
@@ -164,9 +179,9 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
   function fieldProps(field: RequestField) {
     const message = fieldErrors[field];
     return {
-      id: FIELD_ID[field],
+      id: fieldId(field),
       'aria-invalid': message ? (true as const) : undefined,
-      'aria-describedby': message ? `${FIELD_ID[field]}-error` : undefined,
+      'aria-describedby': message ? `${fieldId(field)}-error` : undefined,
     };
   }
 
@@ -229,7 +244,7 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
 
   function focusField(field: RequestField) {
     // Дожидаемся перерисовки: атрибуты aria-invalid и текст ошибки уже в DOM.
-    requestAnimationFrame(() => document.getElementById(FIELD_ID[field])?.focus());
+    requestAnimationFrame(() => document.getElementById(fieldId(field))?.focus());
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -241,7 +256,7 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
     setError(null);
     setFieldErrors({});
     try {
-      const result = await createRequest({
+      const input = {
         title,
         city,
         description,
@@ -254,10 +269,15 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
           qty: row.qty,
           sourceText: row.sourceText,
         })),
-      });
+      };
+      const result = onBehalfOf
+        ? await createRequestForCompany(companyId, input)
+        : await createRequest(input);
       if (result.ok && result.requestId) {
         // Кнопка остаётся заблокированной: до перехода вторая отправка не нужна.
-        router.push(`/buyer/requests/${result.requestId}`);
+        router.push(
+          onBehalfOf ? '/concierge?created=request' : `/buyer/requests/${result.requestId}`,
+        );
         return;
       }
       const errors = (result.fieldErrors ?? {}) as RequestFieldErrors;
@@ -279,21 +299,31 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
   return (
     <div>
       <p className="mb-4 text-fine text-muted">
-        <Link href="/buyer" className="hover:text-ink">
-          Закупки
+        <Link href={homeHref} className="hover:text-ink">
+          {onBehalfOf ? 'Заказы' : 'Закупки'}
         </Link>
         <span className="mx-1.5">›</span>
-        <span className="font-medium text-ink">Новая заявка</span>
+        <span className="font-medium text-ink">
+          {onBehalfOf ? 'Заявка за клиента' : 'Новая заявка'}
+        </span>
       </p>
 
       <Reveal className="mb-7">
-        <h1 className="text-3xl font-extrabold">Новая заявка</h1>
+        <h1 className="text-3xl font-extrabold">
+          {onBehalfOf ? 'Заявка за клиента' : 'Новая заявка'}
+        </h1>
         <p className="mt-2 text-sm text-muted">
-          Опишите задачу и добавьте позиции. Консьерж оценит стоимость и подберёт исполнителей.
+          {onBehalfOf
+            ? 'Клиент написал в WhatsApp или позвонил. Заявка появится в его кабинете, а план он утвердит сам.'
+            : 'Опишите задачу и добавьте позиции. Консьерж оценит стоимость и подберёт исполнителей.'}
         </p>
       </Reveal>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
+      <div
+        className={
+          onBehalfOf ? 'max-w-3xl' : 'grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]'
+        }
+      >
         <Reveal delay={0.06}>
           <Card className="p-7">
             <form onSubmit={handleSubmit} noValidate>
@@ -331,8 +361,39 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
                 обязательны. Остальное поможет точнее оценить сроки.
               </p>
 
+              {onBehalfOf && (
+                <div className="mb-4">
+                  <Field
+                    id={fieldId('company')}
+                    label="Клиент"
+                    required
+                    error={fieldErrors.company}
+                  >
+                    <select
+                      {...fieldProps('company')}
+                      value={companyId}
+                      onChange={(e) => {
+                        setCompanyId(e.target.value);
+                        clearFieldError('company');
+                      }}
+                      className={inputClass}
+                    >
+                      <option value="">Выберите компанию</option>
+                      {onBehalfOf.map((company) => (
+                        <option key={company.id} value={company.id}>
+                          {company.name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+              )}
+
               <div className="mb-3 rounded-control border border-rule bg-page p-3">
-                <label htmlFor="request-quick-text" className="mb-1 block text-sm font-bold">
+                <label
+                  htmlFor={`request-quick-text${instanceId}`}
+                  className="mb-1 block text-sm font-bold"
+                >
                   Что нужно закупить?
                 </label>
                 <p className="mb-2 text-fine text-muted">
@@ -341,7 +402,7 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
                 </p>
                 <div className="flex flex-col gap-2">
                   <textarea
-                    id="request-quick-text"
+                    id={`request-quick-text${instanceId}`}
                     rows={3}
                     value={quickText}
                     onChange={(e) => {
@@ -443,7 +504,7 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
 
               <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field
-                  id={FIELD_ID.title}
+                  id={fieldId('title')}
                   label="Название заявки"
                   required
                   error={fieldErrors.title}
@@ -460,7 +521,12 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
                     className={inputClass}
                   />
                 </Field>
-                <Field id={FIELD_ID.city} label="Город доставки" required error={fieldErrors.city}>
+                <Field
+                  id={fieldId('city')}
+                  label="Город доставки"
+                  required
+                  error={fieldErrors.city}
+                >
                   <select
                     {...fieldProps('city')}
                     value={city}
@@ -479,7 +545,7 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
 
               <div className="mb-4">
                 <Field
-                  id={FIELD_ID.description}
+                  id={fieldId('description')}
                   label="Описание заявки"
                   error={fieldErrors.description}
                 >
@@ -499,7 +565,7 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
 
               <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <Field
-                  id={FIELD_ID.budgetKzt}
+                  id={fieldId('budgetKzt')}
                   label="Бюджет, ориентировочно"
                   error={fieldErrors.budgetKzt}
                 >
@@ -517,7 +583,7 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
                   />
                 </Field>
                 <Field
-                  id={FIELD_ID.deadlineDate}
+                  id={fieldId('deadlineDate')}
                   label="Нужна дата доставки"
                   error={fieldErrors.deadlineDate}
                 >
@@ -534,7 +600,7 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
                   />
                 </Field>
                 <Field
-                  id={FIELD_ID.deliveryAddress}
+                  id={fieldId('deliveryAddress')}
                   label="Адрес доставки"
                   error={fieldErrors.deliveryAddress}
                 >
@@ -553,10 +619,10 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
               </div>
 
               <fieldset
-                id={FIELD_ID.items}
+                id={fieldId('items')}
                 tabIndex={-1}
                 aria-invalid={fieldErrors.items ? true : undefined}
-                aria-describedby={fieldErrors.items ? `${FIELD_ID.items}-error` : undefined}
+                aria-describedby={fieldErrors.items ? `${fieldId('items')}-error` : undefined}
                 className="mb-6 min-w-0 border-0 p-0 focus-visible:outline-none"
               >
                 <legend className="mb-2 p-0 text-fine font-semibold">
@@ -640,14 +706,14 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
                   </div>
                 )}
                 {fieldErrors.items && (
-                  <p id={`${FIELD_ID.items}-error`} className="mt-2 text-fine text-danger">
+                  <p id={`${fieldId('items')}-error`} className="mt-2 text-fine text-danger">
                     {fieldErrors.items}
                   </p>
                 )}
               </fieldset>
 
               <div className="flex items-center justify-between">
-                <Link href="/buyer" className={secondaryLinkClass}>
+                <Link href={homeHref} className={secondaryLinkClass}>
                   Отмена
                 </Link>
                 <Button type="submit" variant="primary" loading={pending}>
@@ -663,49 +729,51 @@ export function NewRequestForm({ resumeProgramBrief = false }: { resumeProgramBr
           </Card>
         </Reveal>
 
-        <Stagger className="flex flex-col gap-4" as="div">
-          {[
-            <Card key="summary" padding="sm">
-              <h3 className="mb-4 text-sm font-semibold">Кратко о заявке</h3>
-              <dl className="flex flex-col gap-2.5 text-fine">
-                <div className="flex justify-between border-t border-rule pt-2.5">
-                  <dt className="text-muted">Позиций</dt>
-                  <dd className="font-semibold">{items.length}</dd>
-                </div>
-                <div className="flex justify-between border-t border-rule pt-2.5">
-                  <dt className="text-muted">Город доставки</dt>
-                  <dd className="font-semibold">{city}</dd>
-                </div>
-                <div className="flex justify-between border-t border-rule pt-2.5">
-                  <dt className="text-muted">Планируемая дата</dt>
-                  <dd className="font-semibold text-muted">{deadlineDate || 'Не указана'}</dd>
-                </div>
-                <div className="flex justify-between border-t border-rule pt-2.5">
-                  <dt className="text-muted">Бюджет</dt>
-                  <dd className="font-semibold text-muted">
-                    {budget ? `${budget} ₸` : 'Не указан'}
-                  </dd>
-                </div>
-              </dl>
-            </Card>,
-            <div key="next" className="rounded-card border border-rule bg-surface p-5">
-              <h3 className="mb-4 text-sm font-semibold">Что дальше?</h3>
-              <div className="flex flex-col gap-4">
-                {NEXT_STEPS.map((step, i) => (
-                  <div key={step.title} className="flex gap-3">
-                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-page text-micro font-semibold text-muted">
-                      {i + 1}
-                    </div>
-                    <div>
-                      <p className="text-fine font-semibold">{step.title}</p>
-                      <p className="text-micro text-muted">{step.sub}</p>
-                    </div>
+        {!onBehalfOf && (
+          <Stagger className="flex flex-col gap-4" as="div">
+            {[
+              <Card key="summary" padding="sm">
+                <h3 className="mb-4 text-sm font-semibold">Кратко о заявке</h3>
+                <dl className="flex flex-col gap-2.5 text-fine">
+                  <div className="flex justify-between border-t border-rule pt-2.5">
+                    <dt className="text-muted">Позиций</dt>
+                    <dd className="font-semibold">{items.length}</dd>
                   </div>
-                ))}
-              </div>
-            </div>,
-          ]}
-        </Stagger>
+                  <div className="flex justify-between border-t border-rule pt-2.5">
+                    <dt className="text-muted">Город доставки</dt>
+                    <dd className="font-semibold">{city}</dd>
+                  </div>
+                  <div className="flex justify-between border-t border-rule pt-2.5">
+                    <dt className="text-muted">Планируемая дата</dt>
+                    <dd className="font-semibold text-muted">{deadlineDate || 'Не указана'}</dd>
+                  </div>
+                  <div className="flex justify-between border-t border-rule pt-2.5">
+                    <dt className="text-muted">Бюджет</dt>
+                    <dd className="font-semibold text-muted">
+                      {budget ? `${budget} ₸` : 'Не указан'}
+                    </dd>
+                  </div>
+                </dl>
+              </Card>,
+              <div key="next" className="rounded-card border border-rule bg-surface p-5">
+                <h3 className="mb-4 text-sm font-semibold">Что дальше?</h3>
+                <div className="flex flex-col gap-4">
+                  {NEXT_STEPS.map((step, i) => (
+                    <div key={step.title} className="flex gap-3">
+                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-page text-micro font-semibold text-muted">
+                        {i + 1}
+                      </div>
+                      <div>
+                        <p className="text-fine font-semibold">{step.title}</p>
+                        <p className="text-micro text-muted">{step.sub}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>,
+            ]}
+          </Stagger>
+        )}
       </div>
     </div>
   );

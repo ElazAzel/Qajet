@@ -22,9 +22,10 @@ export const dynamic = 'force-dynamic';
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ prepared?: string | string[] }>;
+  searchParams: Promise<{ prepared?: string | string[]; auth_error?: string | string[] }>;
 }) {
-  const prepared = (await searchParams).prepared === 'program';
+  const params = await searchParams;
+  const prepared = params.prepared === 'program';
   if (
     prepared &&
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -38,7 +39,7 @@ export default async function LoginPage({
   }
   return (
     <AccessLayout>
-      <LoginForm resumeProgramBrief={prepared} />
+      <LoginForm resumeProgramBrief={prepared} linkExpired={params.auth_error === '1'} />
     </AccessLayout>
   );
 }

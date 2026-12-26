@@ -1,6 +1,7 @@
 import { Stamp } from '@qajet/ui/motion';
 import { ConciergeShell, KeyboardListNav } from '@qajet/ui/shell';
 import { AlertCircle, LayoutList } from 'lucide-react';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { formatBoardDeadline } from '../lib/board-row';
@@ -154,6 +155,12 @@ export default async function ConciergeLayout({ children }: { children: ReactNod
             </div>
           )}
           <div className="border-b border-rule p-4">
+            <Link
+              href="/concierge/requests/new"
+              className="mb-3 inline-flex min-h-11 items-center text-fine font-semibold text-purple hover:underline"
+            >
+              + Заявка за клиента
+            </Link>
             <p className="text-micro tracking-wide text-muted uppercase">
               Доска заказов · {board.length} активных
             </p>
